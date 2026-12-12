@@ -6,11 +6,16 @@ import { souzu } from './souzu.mjs';
 import { circles } from './circles.mjs';
 import { draw, plans } from './joined.mjs';
 import { engrave, raster } from './cut.mjs';
+import { frames, glossy } from './views.mjs';
+import { previews } from './previews.mjs';
 
 const base=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,base),'utf8');
 const write=(path,data)=>writeFileSync(new URL(path,base),data);
-for (const dir of ['flat','engraved','faces']) mkdirSync(new URL(dir,base), {recursive:true});
+function makeFolders(prefix, folders) {
+  for (const dir of folders) mkdirSync(new URL(prefix + dir,base), {recursive:true});
+}
+makeFolders('', ['flat','engraved','faces']);
 const shell=read('src/ivory.svg').split('</svg>')[0];
 const open='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" role="img">';
 const marksFrom=path=>read(path).match(/<g data-layer="face"[^>]*>([\s\S]+)<\/g>\s*<\/svg>/)[1].trim();
@@ -53,13 +58,41 @@ function exportTile(code,label,marks,dir='') {
   return {label,flat,cut};
 }
 for(const code of ids.flat()) data[code]=exportTile(code,titles(code),suits[code[1]][code]);
-for (const dir of ['flat','engraved','faces']) mkdirSync(new URL('alternate/'+dir,base),{recursive:true});
+makeFolders('alternate/', ['flat','engraved','faces']);
 exportTile('7p-linked','七筒',draw(plans['7p-linked']),'alternate/');
+
+// Fit the dot into each design's open space, in the original 120 × 160
+// coordinates. Adding it before engraving keeps its light and depth consistent.
+const dots = {'0m':[22,29], '0p':[20,79], '0s':[60,140]};
+makeFolders('dotted/', ['flat','engraved','faces']);
+const red = {};
+for (const [code,[cx,cy]] of Object.entries(dots)) {
+  const dot = `<circle data-part="red-dot" cx="${cx}" cy="${cy}" r="7" fill="#B3262E"/>`;
+  red[code] = exportTile(code, titles(code), suits[code[1]][code]+'\n'+dot, 'dotted/');
+}
+
+const views = glossy(frames, data);
+const dottedViews = glossy(frames, red, false);
+for (const [prefix, groups] of [['', views], ['dotted/', dottedViews]]) {
+  for (const [view, set] of Object.entries(groups)) {
+    const dir = prefix + view + '/';
+    makeFolders(dir, ['flat','engraved']);
+    for (const [code, {flat,cut}] of Object.entries(set)) {
+      if (code === 'back') {
+        write(dir+'back.svg',flat);
+      } else {
+        write(dir+'flat/'+code+'.svg',flat);
+        write(dir+'engraved/'+code+'.svg',cut);
+      }
+    }
+  }
+}
 
 const previous=body('old','五筒')+marksFrom('src/earlier-five.svg')+'</svg>';
 if (existsSync(new URL('src/viewer.html',base))) {
-  const payload=JSON.stringify({ids,data,previous}).replaceAll('<','\\u003c');
-  write('index.html',read('src/viewer.html').replace('/*@payload*/',()=>payload));
+  const payload=JSON.stringify({ids,data,previous,frames,red}).replaceAll('<','\\u003c');
+  write('index.html',read('src/viewer.html')
+    .replace('/*@glossy*/',()=>glossy.toString()).replace('/*@payload*/',()=>payload));
 }
 
 // Lay out each independently rendered SVG on the same background.
@@ -81,5 +114,6 @@ sheet('set.png',ids.map(row=>row.map(key=>data[key].cut)),120,10,1.5);
 sheet('circles.png',[ids[1].map(key=>data[key].cut)],132,10,1.6);
 sheet('pair.png',[[data['1z'].flat,data['1z'].cut,data['5p'].flat,data['5p'].cut]],240,4,1.5);
 sheet('five.png',[[previous,data['5p'].flat,data['5p'].cut]],240,3,1.5);
-console.log('Wrote '+Object.keys(data).length+' designs.');
+previews(write, ids, views, dottedViews);
+console.log('Wrote '+Object.keys(data).length+' designs in three views, both backs and dotted red fives.');
 if (existsSync(new URL('comparison-67/viewer.mjs',base))) await import('../comparison-67/viewer.mjs');

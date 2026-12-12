@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 180" role="img">
+  <title>中</title>
+  <defs>
+    <linearGradient id="wall-laid-7z" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4dfd7" stop-opacity="1"/>
+      <stop offset="0.13636363636363635" stop-color="#dbd7d0" stop-opacity="1"/>
+      <stop offset="0.22727272727272727" stop-color="#ccc8c2" stop-opacity="1"/>
+      <stop offset="0.38636363636363635" stop-color="#b5b3ae" stop-opacity="1"/>
+      <stop offset="0.6590909090909091" stop-color="#a5a39e" stop-opacity="1"/>
+      <stop offset="0.7954545454545454" stop-color="#b0a79d" stop-opacity="1"/>
+      <stop offset="0.8181818181818182" stop-color="#b6a699" stop-opacity="1"/>
+      <stop offset="0.8181818181818182" stop-color="#b28f76" stop-opacity="1"/>
+      <stop offset="0.8636363636363636" stop-color="#9e7761" stop-opacity="1"/>
+      <stop offset="0.9545454545454546" stop-color="#846457" stop-opacity="1"/>
+      <stop offset="1" stop-color="#674c43" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="edge-laid-7z" x2="1" y2="0">
+      <stop offset="0" stop-color="#483728" stop-opacity="0.31"/>
+      <stop offset="0.024" stop-color="#fffcf4" stop-opacity="0.16"/>
+      <stop offset="0.065" stop-color="#fffcf4" stop-opacity="0.44"/>
+      <stop offset="0.15" stop-color="#fffaf4" stop-opacity="0.29"/>
+      <stop offset="0.34" stop-color="#fffaf4" stop-opacity="0.08"/>
+      <stop offset="0.58" stop-color="#342526" stop-opacity="0.035"/>
+      <stop offset="0.85" stop-color="#342526" stop-opacity="0"/>
+      <stop offset="0.96" stop-color="#ffefe5" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#513632" stop-opacity="0.32"/>
+    </linearGradient>
+  </defs>
+  <g data-layer="side" transform="translate(0 135)">
+    <path d="M1 0H119V37.5a6.5 6.5 0 0 1-6.5 6.5H7.5A6.5 6.5 0 0 1 1 37.5Z" fill="url(#wall-laid-7z)"/>
+    <path d="M1 0H119V37.5a6.5 6.5 0 0 1-6.5 6.5H7.5A6.5 6.5 0 0 1 1 37.5Z" fill="url(#edge-laid-7z)"/>
+  </g>
+  <g data-layer="plane" transform="scale(1 0.8875)">
+  <defs>
+    <linearGradient id="surface-laid-7z" x2="0" y2="1">
+      <stop offset="0" stop-color="#d1c9bb" stop-opacity="1"/>
+      <stop offset="0.009" stop-color="#fffefa" stop-opacity="1"/>
+      <stop offset="0.048" stop-color="#faf9f5" stop-opacity="1"/>
+      <stop offset="0.17" stop-color="#f4f2eb" stop-opacity="1"/>
+      <stop offset="0.46" stop-color="#f0ede5" stop-opacity="1"/>
+      <stop offset="0.78" stop-color="#ebe7de" stop-opacity="1"/>
+      <stop offset="0.947" stop-color="#e3e0d9" stop-opacity="1"/>
+      <stop offset="0.987" stop-color="#dedbd5" stop-opacity="1"/>
+      <stop offset="1" stop-color="#d9d5ce" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="bevel-laid-7z" x2="1" y2="0">
+      <stop offset="0" stop-color="#61493c" stop-opacity="0.24"/>
+      <stop offset="0.012" stop-color="#fff" stop-opacity="0.26"/>
+      <stop offset="0.025" stop-color="#fff" stop-opacity="0.52"/>
+      <stop offset="0.055" stop-color="#fff" stop-opacity="0.27"/>
+      <stop offset="0.16" stop-color="#fff" stop-opacity="0.075"/>
+      <stop offset="0.37" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#594034" stop-opacity="0"/>
+      <stop offset="0.973" stop-color="#584134" stop-opacity="0.04"/>
+      <stop offset="0.99" stop-color="#fff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#523c34" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="rim-laid-7z" gradientUnits="userSpaceOnUse" x1="1" y1="1" x2="55" y2="66">
+      <stop stop-color="#fff" stop-opacity=".95"/>
+      <stop offset=".42" stop-color="#fff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g data-layer="polished-body">
+    <rect x="1" y="1" width="118" height="158" rx="6.5" fill="url(#surface-laid-7z)"/>
+    <rect x="1" y="1" width="118" height="158" rx="6.5" fill="url(#bevel-laid-7z)"/>
+    <rect x="2.65" y="2.65" width="114.7" height="154.7" rx="5"
+      fill="none" stroke="url(#rim-laid-7z)" stroke-width="1.15"/>
+  </g>
+<g data-layer="face" id="marks-7z">
+<g data-character="中" fill="#B3262E">
+  <path d="M20 58 Q20 55 23 59 Q28 65 37 70 Q42 77 47 85 L40 88 C37 81 29 78 23 72 C18 71 21 65 20 58 Z"/>
+  <path d="M32 68 Q47 62 61 59 C68 57 76 55 81 52 C84 49 91 59 98 67 Q101 71 97 71 C92 70 84 76 76 86 L71 85 C75 78 84 69 82 63 C81 58 72 62 65 63 C53 65 47 69 35 73 Z"/>
+  <path d="M40 85 C49 83 63 83 74 83 L79 88 Q81 91 77 90 Q60 86 43 90 C39 92 36 92 40 88 Z"/>
+  <path d="M51 42 Q47 43 49 38 L56 30 Q59 26 62 29 Q66 34 69 35 C73 37 74 44 71 45 C63 49 63 57 63 73 Q62 105 64 120 L61 136 Q59 143 57 136 C54 131 57 110 56 103 Q57 67 56 47 Q56 40 51 42 Z"/>
+</g>
+</g>
+
+  </g>
+</svg>

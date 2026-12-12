@@ -19,8 +19,11 @@
   button{background:none;border:0;padding:0}
   button:focus-visible,a:focus-visible{outline:3px solid #bf8738;outline-offset:4px}
   .controls,.select{display:flex;justify-content:space-between;gap:12px;align-items:center}
-  .controls{margin-bottom:clamp(24px,2.4vw,39px)}
+  .controls{flex-wrap:wrap;margin-bottom:clamp(24px,2.4vw,39px)}
+  .controls:first-child{margin-bottom:10px}
   .controls>span{font-size:14px;font-weight:550}
+  .controls label{display:inline-flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;padding:6px 0}
+  .controls input{accent-color:var(--gold);height:16px;width:16px;margin:0;cursor:pointer}
   .toggle{font-size:13px;background:#092d267a;border-radius:7px;display:flex;padding:3px;gap:3px}
   .toggle button{padding:6px 14px;border-radius:5px}
   .toggle [aria-pressed=true]{background:var(--paper);color:var(--jade);font-weight:550}
@@ -32,6 +35,7 @@
     background:var(--gold);border-radius:3px;left:28%;right:28%}
   .row:last-child{margin-bottom:1.1%}
   img{display:block;width:100%;aspect-ratio:3/4}
+  main[data-view=laid] img{aspect-ratio:2/3}
   .row img{filter:drop-shadow(0 2px 1.6px #001b1866)}
   aside{display:flex;flex-direction:column;justify-content:center}
   .select{border-bottom:1px solid #cdd2c9;padding-bottom:18px}
@@ -58,8 +62,9 @@
     .controls{margin-bottom:20px}.select{padding-bottom:12px}h2{font-size:32px}}
   @media(max-width:600px){header{padding:18px 5%}header span{letter-spacing:.08em;font-size:10px;padding-left:15px}
     main{padding:13px;gap:22px}h1{font-size:29px}section{padding:14px 9px 18px}
-    .controls{padding:0 5px;gap:6px;margin-bottom:15px}.controls>span{font-size:12px}
-    .toggle button{padding:5px 10px}.row+.row{margin-top:4.3%}.row button[aria-pressed=true]:after{height:2px;bottom:-14%}
+    .controls{padding:0 5px;gap:6px;margin-bottom:15px}.controls:first-child{margin-bottom:5px}
+    .controls>span,.controls label,.toggle{font-size:12px}
+    .toggle button{padding:6px 8px}.row+.row{margin-top:4.3%}.row button[aria-pressed=true]:after{height:2px;bottom:-14%}
     .pair{gap:3.5%}figcaption{font-size:13px}a{font-size:12px;padding:9px 8px}a svg{display:none}aside{padding:0 5px}
     p{font-size:13px}.select h2{gap:10px}}
   @media(prefers-reduced-motion:reduce){.row button{transition:none}}
@@ -69,6 +74,14 @@
   <section aria-label="Tile selection">
     <div class="controls">
       <span>Full set</span>
+      <div class="toggle" role="group" aria-label="Tile view">
+        <button data-view="classic" aria-pressed="true">Classic</button>
+        <button data-view="upright" aria-pressed="false">Upright</button>
+        <button data-view="laid" aria-pressed="false">Laid down</button>
+      </div>
+    </div>
+    <div class="controls">
+      <label><input id="dots" type="checkbox">Dot on red fives</label>
       <div class="toggle" role="group" aria-label="Full set finish">
         <button id="flat" aria-pressed="false">Flat</button><button id="cut" aria-pressed="true">Engraved</button>
       </div>
@@ -89,26 +102,32 @@
       <figure id="carved"><img alt=""><figcaption>Engraved</figcaption><a download>Save SVG</a></figure>
     </div>
     <p id="note"></p>
-    <div class="shortcuts"><span>Compare</span><button id="east">東</button><button id="five">五筒</button></div>
+    <div class="shortcuts"><span>Compare</span><button id="east">東</button><button id="five">五筒</button><button id="red">赤五筒</button></div>
   </aside>
 </main>
 <script>
-const {ids,data,previous} = /*@payload*/;
+/*@glossy*/
+const {ids,data,previous,frames,red} = /*@payload*/;
+const views = glossy(frames, data);
+const dotted = {classic:red, ...glossy(frames, red, false)};
 const $=s=>document.querySelector(s);
 const toURL=svg=>URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
-const buttons={},tiles=ids.flat();
-let selected='5p';
+const sets={classic:data,...views}, dots=$('#dots');
+const buttons={}, rows=ids.map((row,i)=>i===ids.length-1 ? [...row,'back'] : row);
+let selected='5p', view='classic', mode='cut';
+const itemFor=key=>(dots.checked && dotted[view][key]) || sets[view][key];
+// Generate URLs only for designs and finishes shown during this session.
+const urls=new WeakMap();
+function imageURL(item,variant){
+  if(!urls.has(item)) urls.set(item,{});
+  return urls.get(item)[variant] ??= toURL(item[variant]);
+}
 $('#old img').src=toURL(previous);
-for (const row of ids){
+for (const row of rows){
   const div=document.createElement('div');
   div.className='row';
   for (const key of row) {
-    const item=data[key];
-    item.flat=toURL(item.flat);
-    item.cut=toURL(item.cut);
     const button=document.createElement('button'), img=new Image();
-    img.alt=item.label;
-    button.title=item.label+' · '+key;
     button.append(img);
     button.onclick=()=>select(key);
     div.append(button);
@@ -119,26 +138,44 @@ for (const row of ids){
 for(const a of document.querySelectorAll('a')){
   a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>');
 }
-function finish(mode){
-  for(const key of tiles) buttons[key].firstChild.src=data[key][mode];
+function refresh(){
+  $('main').dataset.view=view;
+  for(const button of document.querySelectorAll('button[data-view]')){
+    button.setAttribute('aria-pressed',button.dataset.view===view);
+  }
+  for(const [key,button] of Object.entries(buttons)){
+    const item=itemFor(key);
+    button.hidden=!item;
+    if(!item) continue;
+    const img=button.firstChild;
+    img.src=imageURL(item,key==='back' ? 'flat' : mode);
+    img.alt=key==='back' ? 'Tile back' : item.label;
+    button.title=img.alt+' · '+key;
+  }
   for(const v of ['flat','cut']) $('#'+v).setAttribute('aria-pressed',mode===v);
+  select(itemFor(selected) ? selected : '5p');
 }
 function select(key) {
   selected=key;
-  for(const k of tiles) buttons[k].setAttribute('aria-pressed',k===key);
-  const item=data[key];
-  $('#label').textContent=item.label;
+  for(const [k,button] of Object.entries(buttons)) button.setAttribute('aria-pressed',k===key);
+  const item=itemFor(key), isBack=key==='back', hasDot=dots.checked && !!dotted[view][key];
+  $('#label').textContent=isBack ? '裏面' : item.label;
   $('#code').textContent=key;
-  $('#old').hidden=key!=='5p';
+  $('#old').hidden=view!=='classic' || key!=='5p';
+  $('#carved').hidden=isBack;
+  $('#smooth figcaption').textContent=isBack ? 'Tile back' : 'Flat';
   for(const [el,variant,word] of [['#smooth','flat','flat'],['#carved','cut','engraved']]){
     const img=$(el+' img'), a=$(el+' a');
-    img.alt=item.label+' · '+word;
-    img.src=a.href=item[variant];
-    a.download=key+'-'+word+'.svg';
-    a.setAttribute('aria-label','Save '+word+' '+item.label+' SVG');
+    if(isBack && variant==='cut') continue;
+    img.alt=isBack ? 'Tile back' : item.label+' · '+word+(hasDot ? ' with dot' : '');
+    img.src=a.href=imageURL(item,variant);
+    a.download=[view!=='classic' && view,key,hasDot && 'dotted',!isBack && word].filter(Boolean).join('-')+'.svg';
+    a.setAttribute('aria-label','Save '+img.alt+' SVG');
   }
-  $('#note').textContent=({
-    '5p':'The new design closes the dark ring around each flower and halves the gap between the upper circles.',
+  $('#note').textContent=dotted[view][key] ? 'Use “Dot on red fives” to compare the two versions of this red five.' : ({
+    'back':'Both finishes share this back.',
+    '5p':view==='classic' ? 'The new design closes the dark ring around each flower and halves the gap between the upper circles.' :
+      'Each flower has a closed outer ring. The two finishes share the same spacing.',
     '6p':'The circles are 41 units across. A band of ivory separates the upper pair from the four red flowers.',
     '7p':'All seven circles are 39 units across. A small gap separates the diagonal from the red square.',
     '1z':'Light catches the bottom of the cut and changes direction where the strokes meet.',
@@ -146,6 +183,7 @@ function select(key) {
   })[key] || 'Both finishes use the same outlines. Use the arrow keys to browse.';
 }
 function step(delta){
+  const tiles=Object.keys(buttons).filter(key=>!buttons[key].hidden);
   const key=tiles[(tiles.indexOf(selected)+delta+tiles.length)%tiles.length];
   if($('#rack').contains(document.activeElement)) buttons[key].focus();
   select(key);
@@ -155,13 +193,24 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')step(1);
   if(e.key==='ArrowLeft')step(-1);
 });
-$('#flat').onclick=()=>finish('flat');
-$('#cut').onclick=()=>finish('cut');
+for(const button of document.querySelectorAll('button[data-view]')){
+  button.onclick=()=>{view=button.dataset.view;refresh();};
+}
+for(const finish of ['flat','cut']){
+  $('#'+finish).onclick=()=>{mode=finish;refresh();};
+}
+dots.onchange=()=>{
+  if(dots.checked){
+    const red='0'+selected[1];
+    selected=dotted[view][red] ? red : '0p';
+  }
+  refresh();
+};
 $('#next').onclick=()=>step(1);
 $('#prev').onclick=()=>step(-1);
 $('#east').onclick=()=>select('1z');
 $('#five').onclick=()=>select('5p');
-finish('cut');
-select(selected);
+$('#red').onclick=()=>select('0p');
+refresh();
 </script>
 </html>

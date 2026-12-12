@@ -41,6 +41,59 @@ for (const name of ids) {
   }
 }
 console.log('All 111 SVGs passed at 36, 120 and 240 px. Outlines match across all three folders.');
+
+// Check both the isolated artwork and the assembled tiles, including their
+// internal filter references and their projected height on the table.
+const redFives = ['0m.svg','0p.svg','0s.svg'];
+function checkView(path, view, dotted) {
+  const svg = read(path);
+  const laid = view === 'laid/';
+  assert.equal(svg.includes('data-layer="side"'),laid,path);
+  assert.equal(svg.includes('data-layer="polished-body"'),view!=='',path);
+  assert.equal((svg.match(/data-part="red-dot"/g)||[]).length, dotted ? 1 : 0,path);
+  assert.doesNotMatch(svg,/NaN|undefined|Infinity|\{(code|label|art)\}|<(?:image|text|script)\b|href="(?!#)/i);
+  for (const [,id] of svg.matchAll(/(?:url\(#|href="#)([\w-]+)/g))
+    assert.ok(svg.includes('id="'+id+'"'),path+' #'+id);
+  for (const zoom of [.3,1,2]) {
+    const {width,height,pixels} = raster(svg,zoom);
+    assert.equal(width,120*zoom,path);
+    assert.equal(height,(laid?180:160)*zoom,path);
+    if (!path.includes('faces/')) assert.ok(coverage(pixels)>90,path);
+  }
+}
+for (const name of redFives) {
+  const path = 'dotted/faces/'+name, svg = read(path);
+  const dot = svg.match(/\n<circle data-part="red-dot"[^>]+\/>/)[0];
+  assert.ok(svg.replace(dot,'')===read('faces/'+name),path+' changed the base artwork');
+  const [,cx,cy,r] = dot.match(/cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/).map(Number);
+  const {width,pixels} = raster(read('faces/'+name),2);
+  for (let i=3;i<pixels.length;i+=4) {
+    if (pixels[i]<128) continue;
+    const n = (i-3)/4;
+    const distance = Math.hypot((n%width+.5)/2-cx,(Math.floor(n/width)+.5)/2-cy);
+    assert.ok(distance>r+4,path+' dot touches existing ink');
+  }
+  checkView(path,'',true);
+}
+for (const view of ['','upright/','laid/']) {
+  if (view) checkView(view+'back.svg',view,false);
+  for (const dotted of [false,true]) {
+    if (!view && !dotted) continue;
+    const dir = (dotted?'dotted/':'')+view;
+    for (const finish of ['flat/','engraved/']) {
+      const names = dotted ? redFives : ids;
+      assert.deepEqual(readdirSync(new URL(dir+finish,base)).filter(s=>s.endsWith('.svg')).sort(),names);
+      for (const name of names) {
+        const path = dir+finish+name;
+        checkView(path,view,dotted);
+        const classic = (dotted?'dotted/':'')+finish+name;
+        const art = read(classic).match(/<g data-layer="body">[\s\S]*?<\/g>([\s\S]*)<\/svg>/)[1];
+        assert.ok(read(path).includes(art.replace(/[ \t]+$/gm,'')),path+' lost artwork or engraving');
+      }
+    }
+  }
+}
+console.log('Both glossy views, backs and all 21 dotted options passed.');
 for (const file of ['src/earlier-five.svg','faces/5p.svg']) {
   console.log(file,coverage(raster(read(file),10).pixels).toFixed(3)+'% ink coverage');
 }
