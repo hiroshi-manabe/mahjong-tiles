@@ -1,0 +1,11 @@
+{
+  "name": "mahjong-tile-study",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": { "build": "node src/build.mjs" },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "d3-contour": "4.0.3",
+    "simplify-js": "1.2.4"
+  }
+}

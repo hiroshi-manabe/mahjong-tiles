@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160" role="img">
+  <title>南</title>
+  <defs>
+    <linearGradient id="ivory-2z" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFEFA"/>
+      <stop offset=".75" stop-color="#FFFDF5"/>
+      <stop offset="1" stop-color="#F1EEE4"/>
+    </linearGradient>
+  </defs>
+  <g data-layer="body">
+    <rect x="1" y="7" width="118" height="152" rx="9" fill="#A39A7C"/>
+    <rect x="1" y="4" width="118" height="152" rx="9" fill="#E1D0A7"/>
+    <rect x="1" y="1" width="118" height="153" rx="9" fill="url(#ivory-2z)" stroke="#C9CBBF" stroke-width=".8"/>
+    <path d="M11 3H109Q117 3 117 11" fill="none" stroke="#FFFFFF" stroke-width="1.2"/>
+  </g>
+<g data-layer="face" id="marks-2z">
+<g data-character="南" fill="#152E3C">
+  <path d="M42 65 C47 66 56 62 63 59 C69 57 71 56 72 52 Q73 49 75 52 L77 57 Q78 59 75 60 C67 61 52 65 47 68 Q43 70 42 65 Z"/>
+  <path d="M53 40 C59 38 62 34 62 29 Q62 25 65 29 C67 34 73 38 74 45 Q75 49 72 48 C66 47 64 51 63 55 C60 66 58 77 57 83 L53.5 84 C55 73 60 46 58 41 Q57 40 53 40 Z"/>
+  <path d="M19 86 Q18 84 21 85 Q29 87 34 94 C38 103 42 114 44 121 Q45 128 40 125 C35 122 33 111 29 102 C26 93 22 90 19 86 Z"/>
+  <path d="M31 93 C42 86 56 83 69 80 C76 78 81 76 85 76 C89 76 96 84 99 89 Q101 92 99 96 C95 108 87 120 77 132 Q74 135 71 133 C65 128 57 123 50 119 Q48 117 51 118 L65 123 Q70 126 73 123 C79 116 85 105 89 95 C91 90 85 84 81 81 C74 79 48 87 34 96 Z"/>
+  <path d="M29 77 Q27 76 29 74 C32 72 41 77 46 82 Q51 86 55 97 L52 98 C46 87 39 79 29 77 Z"/>
+  <path d="M57 74 C66 71 75 67 78 62 Q80 60 82 62 L85 68 Q86 70 83 69 C79 68 76 74 73 81 L65 95 L62 95 Q69 80 71 73 C69 71 63 75 57 76.5 Z"/>
+  <path d="M43 99 C50 99 60 95 64 94 Q69 93 72 91 Q75 91 77 95 Q79 98 75 97 C68 96 56 99 49 102 Q45 104 43 99 Z"/>
+  <path d="M46 108 Q53 108 65 104 Q69 103 71 101 Q73 100 75 104 Q77 107 74 107 C65 106 54 111 50 112 Q47 112 46 108 Z"/>
+  <path d="M55 98 Q59 94 64 96 C62 101 62 115 61 122 L57 121 L57 104 Q57 100 55 98 Z"/>
+</g>
+</g>
+</svg>

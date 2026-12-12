@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麻雀牌 · Japanese mahjong tiles</title>
+<style>
+  :root{--ink:#152e3c;--jade:#174b40;--paper:#f8f6ee;--gold:#edcc87}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.5 system-ui,sans-serif}
+  h1,h2{margin:0;font:normal 38px/1.2 "Hiragino Mincho ProN","Yu Mincho",serif}
+  header{display:flex;gap:22px;align-items:center;padding:24px 4%;border-bottom:1px solid #d9dad2}
+  header span{font-weight:600;font-size:12px;letter-spacing:.16em;text-transform:uppercase;
+    color:#93242c;border-left:1px solid #c9cbbf;padding-left:22px}
+  main{display:grid;grid-template-columns:58fr 42fr;max-width:1650px;margin:0 auto;padding:3.5vw;gap:3.8vw}
+  section,aside{min-width:0}
+  section{padding:clamp(17px,2.45vw,42px);background:radial-gradient(ellipse at 42% 12%,#22584d,#103b35);
+    color:var(--paper);border-radius:10px;box-shadow:inset 0 1px 6px #04191635}
+  button,a{cursor:pointer;font:inherit;color:inherit}
+  button{background:none;border:0;padding:0}
+  button:focus-visible,a:focus-visible{outline:3px solid #bf8738;outline-offset:4px}
+  .controls,.select{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .controls{margin-bottom:clamp(24px,2.4vw,39px)}
+  .controls>span{font-size:14px;font-weight:550}
+  .toggle{font-size:13px;background:#092d267a;border-radius:7px;display:flex;padding:3px;gap:3px}
+  .toggle button{padding:6px 14px;border-radius:5px}
+  .toggle [aria-pressed=true]{background:var(--paper);color:var(--jade);font-weight:550}
+  .row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:center;gap:1%}
+  .row+.row{margin-top:3%}
+  .row button{position:relative;transition:transform .15s}
+  .row button:hover{transform:translateY(-4px)}
+  .row button[aria-pressed=true]:after{content:"";position:absolute;bottom:-9%;height:3px;
+    background:var(--gold);border-radius:3px;left:28%;right:28%}
+  .row:last-child{margin-bottom:1.1%}
+  img{display:block;width:100%;aspect-ratio:3/4}
+  .row img{filter:drop-shadow(0 2px 1.6px #001b1866)}
+  aside{display:flex;flex-direction:column;justify-content:center}
+  .select{border-bottom:1px solid #cdd2c9;padding-bottom:18px}
+  .select h2{display:flex;align-items:center;gap:15px}
+  #code{font:500 14px/1.3 ui-monospace,monospace;color:#657269}
+  .select button{border:1px solid #bac6bd;width:38px;height:38px;border-radius:50%;margin-left:6px;font:23px/1 system-ui}
+  .select button:hover{background:white}
+  .pair{display:flex;gap:5%;justify-content:center;margin:28px 0 18px}
+  figure{margin:0;flex:1;min-width:0;text-align:center;max-width:244px}
+  figure img{filter:drop-shadow(0 7px 6px #3728031c)}
+  figcaption{margin:15px 0 10px;font-weight:550}
+  a{display:inline-flex;align-items:center;gap:9px;background:var(--jade);color:white;
+    border-radius:6px;padding:10px clamp(8px,1vw,18px);font-size:13px;font-weight:500;text-decoration:none}
+  a:hover{background:#236253}
+  a svg{width:16px;height:16px}
+  [hidden]{display:none!important}
+  p{min-height:3em;font-size:14px;color:#486058;margin:0;text-align:center}
+  .shortcuts{font-size:13px;color:#5a6960;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+  .shortcuts button{color:var(--jade);padding:5px 10px;border:1px solid #c6cdc2;border-radius:5px}
+  .shortcuts button:hover{background:white}
+  @media(min-width:1650px){main{padding:54px;gap:68px}}
+  @media(max-width:1060px){main{grid-template-columns:1fr;max-width:790px;gap:30px;padding:25px}
+    section{padding:26px}aside{margin:auto;width:min(100%,600px)}.pair{margin-top:20px}
+    .controls{margin-bottom:20px}.select{padding-bottom:12px}h2{font-size:32px}}
+  @media(max-width:600px){header{padding:18px 5%}header span{letter-spacing:.08em;font-size:10px;padding-left:15px}
+    main{padding:13px;gap:22px}h1{font-size:29px}section{padding:14px 9px 18px}
+    .controls{padding:0 5px;gap:6px;margin-bottom:15px}.controls>span{font-size:12px}
+    .toggle button{padding:5px 10px}.row+.row{margin-top:4.3%}.row button[aria-pressed=true]:after{height:2px;bottom:-14%}
+    .pair{gap:3.5%}figcaption{font-size:13px}a{font-size:12px;padding:9px 8px}a svg{display:none}aside{padding:0 5px}
+    p{font-size:13px}.select h2{gap:10px}}
+  @media(prefers-reduced-motion:reduce){.row button{transition:none}}
+</style>
+<header><h1 lang="ja">麻雀牌</h1><span>Japanese mahjong tiles</span></header>
+<main>
+  <section aria-label="Tile selection">
+    <div class="controls">
+      <span>Full set</span>
+      <div class="toggle" role="group" aria-label="Full set finish">
+        <button id="flat" aria-pressed="false">Flat</button><button id="cut" aria-pressed="true">Engraved</button>
+      </div>
+    </div>
+    <div id="rack"></div>
+  </section>
+  <aside aria-label="Compare finishes">
+    <div class="select">
+      <h2 aria-live="polite"><span id="label" lang="ja"></span><span id="code"></span></h2>
+      <div>
+        <button id="prev" aria-label="Previous tile">‹</button>
+        <button id="next" aria-label="Next tile">›</button>
+      </div>
+    </div>
+    <div class="pair">
+      <figure id="old"><img alt="Earlier five of circles"><figcaption>Earlier</figcaption></figure>
+      <figure id="smooth"><img alt=""><figcaption>Flat</figcaption><a download>Save SVG</a></figure>
+      <figure id="carved"><img alt=""><figcaption>Engraved</figcaption><a download>Save SVG</a></figure>
+    </div>
+    <p id="note"></p>
+    <div class="shortcuts"><span>Compare</span><button id="east">東</button><button id="five">五筒</button></div>
+  </aside>
+</main>
+<script>
+const {ids,data,previous} = /*@payload*/;
+const $=s=>document.querySelector(s);
+const toURL=svg=>URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+const buttons={},tiles=ids.flat();
+let selected='5p';
+$('#old img').src=toURL(previous);
+for (const row of ids){
+  const div=document.createElement('div');
+  div.className='row';
+  for (const key of row) {
+    const item=data[key];
+    item.flat=toURL(item.flat);
+    item.cut=toURL(item.cut);
+    const button=document.createElement('button'), img=new Image();
+    img.alt=item.label;
+    button.title=item.label+' · '+key;
+    button.append(img);
+    button.onclick=()=>select(key);
+    div.append(button);
+    buttons[key]=button;
+  }
+  $('#rack').append(div);
+}
+for(const a of document.querySelectorAll('a')){
+  a.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>');
+}
+function finish(mode){
+  for(const key of tiles) buttons[key].firstChild.src=data[key][mode];
+  for(const v of ['flat','cut']) $('#'+v).setAttribute('aria-pressed',mode===v);
+}
+function select(key) {
+  selected=key;
+  for(const k of tiles) buttons[k].setAttribute('aria-pressed',k===key);
+  const item=data[key];
+  $('#label').textContent=item.label;
+  $('#code').textContent=key;
+  $('#old').hidden=key!=='5p';
+  for(const [el,variant,word] of [['#smooth','flat','flat'],['#carved','cut','engraved']]){
+    const img=$(el+' img'), a=$(el+' a');
+    img.alt=item.label+' · '+word;
+    img.src=a.href=item[variant];
+    a.download=key+'-'+word+'.svg';
+    a.setAttribute('aria-label','Save '+word+' '+item.label+' SVG');
+  }
+  $('#note').textContent=({
+    '5p':'The new design closes the dark ring around each flower and halves the gap between the upper circles.',
+    '6p':'The circles are 41 units across. A band of ivory separates the upper pair from the four red flowers.',
+    '7p':'All seven circles are 39 units across. A small gap separates the diagonal from the red square.',
+    '1z':'Light catches the bottom of the cut and changes direction where the strokes meet.',
+    '5z':'The white dragon is blank in both finishes.'
+  })[key] || 'Both finishes use the same outlines. Use the arrow keys to browse.';
+}
+function step(delta){
+  const key=tiles[(tiles.indexOf(selected)+delta+tiles.length)%tiles.length];
+  if($('#rack').contains(document.activeElement)) buttons[key].focus();
+  select(key);
+}
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight')step(1);
+  if(e.key==='ArrowLeft')step(-1);
+});
+$('#flat').onclick=()=>finish('flat');
+$('#cut').onclick=()=>finish('cut');
+$('#next').onclick=()=>step(1);
+$('#prev').onclick=()=>step(-1);
+$('#east').onclick=()=>select('1z');
+$('#five').onclick=()=>select('5p');
+finish('cut');
+select(selected);
+</script>
+</html>
