@@ -4,6 +4,8 @@
 
 日本のリーチ麻雀向けの牌を、編集可能なSVGで描いたセットです。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。
 
+この牌を使った四人打ちリーチ麻雀ゲーム「[月影麻雀](https://github.com/hiroshi-manabe/tsukikage-mahjong)」を[ブラウザで遊べます](https://hiroshi-manabe.github.io/tsukikage-mahjong/)。
+
 ![彫りあり版の全牌一覧](set.png)
 
 ## 牌の向きと仕上げ

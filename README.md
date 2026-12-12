@@ -4,6 +4,8 @@
 
 Editable SVG artwork for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit.
 
+See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukikage-mahjong), a single-player riichi game you can [play in your browser](https://hiroshi-manabe.github.io/tsukikage-mahjong/).
+
 ![The complete engraved tile set](set.png)
 
 ## Views and finishes
