@@ -48,10 +48,11 @@ function exportTile(code,label,marks,dir='') {
   const flat=baseSVG+face+'\n</svg>\n';
   const transparent=open+'\n<title>'+label+'</title>\n'+face+'\n</svg>\n';
   const isPinzu=code[1]==='p';
+  const lettering=code[1]==='m' || code[1]==='z';
   const shade=ambient(code,isPinzu ? .49 : .275, isPinzu ? 2.2 : 2.05);
   if (/undefined|NaN|Infinity/.test(marks)) throw Error("Invalid mark "+code);
   const cut=marks ? baseSVG.replace('<svg ','<svg xmlns:xlink="http://www.w3.org/1999/xlink" ')+
-    shade+'\n'+face+'\n<g opacity="'+(isPinzu ? .69 : .95)+'">'+engrave(marks)+'</g>\n</svg>\n' : flat;
+    shade+'\n'+face+'\n<g opacity="'+(isPinzu ? .69 : .95)+'">'+engrave(marks,{lettering})+'</g>\n</svg>\n' : flat;
   write(dir+'flat/'+code+'.svg',flat);
   write(dir+'engraved/'+code+'.svg',cut);
   write(dir+'faces/'+code+'.svg',transparent);

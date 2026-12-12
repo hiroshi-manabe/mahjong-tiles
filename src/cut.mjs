@@ -77,7 +77,7 @@ function bands(field, thresholds, color, opacity) {
   return '<g fill="'+color+'" fill-rule="evenodd" transform="scale('+1/(10*zoom)+')">'+paths.join('\n')+'</g>';
 }
 
-export function engrave(marks) {
+export function engrave(marks, {lettering=false}={}) {
   if(!marks.trim()) return '';
   const src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">'+marks+'</svg>';
   const pixels=raster(src,zoom).pixels;
@@ -88,6 +88,11 @@ export function engrave(marks) {
   }
   distance(depth);
   for(let i=0;i<area;i++) depth[i]=Math.max(0,Math.sqrt(depth[i])-.42);
+  const shade=lettering ? shadeLettering : shadeSymbols;
+  return '<g data-layer="engraving">\n'+shade(depth,dark,gloss)+'\n</g>';
+}
+
+function shadeSymbols(depth,dark,gloss) {
   soften(depth,2); soften(depth,3); soften(depth,2);
   for(let i=0;i<area;i++) {
     if(!depth[i]) continue;
@@ -104,7 +109,33 @@ export function engrave(marks) {
     dark[i]=Math.min(1, .52-.37*key+.32*edge)*fade;
     gloss[i]=Math.min(1, Math.max(0, .090*key+.56*spec+.60*gleam+.45*floor) * Math.min(1,.57+d*.32))*fade;
   }
-  return '<g data-layer="engraving">\n'+
-    bands(dark,[.16,.38,.60,.84],'#030610',.59)+'\n'+
-    bands(gloss,[.065,.12,.22,.34,.47,.63,.8,.95],'#F8FDFF',.87)+'\n</g>';
+  return bands(dark,[.16,.38,.60,.84],'#030610',.59)+'\n'+
+    bands(gloss,[.065,.12,.22,.34,.47,.63,.8,.95],'#F8FDFF',.87);
+}
+
+// Brush strokes vary from fine tips to broad turns. Sample the groove at
+// two scales so a wide reflection can fall inside the thicker strokes
+// while the narrower profile keeps the edges and fine lines distinct.
+function shadeLettering(depth,dark,gloss) {
+  const wide=depth.slice();
+  soften(depth,3); soften(depth,4); soften(depth,3);
+  soften(wide,8); soften(wide,10); soften(wide,8);
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  for(let i=0;i<area;i++) {
+    if(!depth[i]) continue;
+    const d=depth[i]/zoom, fade=clamp(4*d);
+    const x=(depth[i+2]-depth[i-2])/4, y=(depth[i+2*w]-depth[i-2*w])/4;
+    const u=(wide[i+2]-wide[i-2])/4, v=(wide[i+2*w]-wide[i-2*w])/4;
+    const side=-.73*x-.68*y, wallLight=Math.max(0,-.69*u-.72*v);
+    const strong=clamp((d-.6)/2.55);
+    const edge=Math.max(0,1-d/.82);
+    const strip=Math.exp(-7*((x+.115)**2+(y+.16)**2));
+    const floor=Math.exp(-5.2*(x*x+y*y));
+    const pool=Math.exp(-6.1*((u+.25)**2+(v+.83)**2));
+    dark[i]=clamp(.56-.74*side+.28*edge)*fade;
+    gloss[i]=clamp((.15+.74*strong)*pool + (.09+.25*strong)*wallLight +
+      .14*strip + .05*floor)*fade;
+  }
+  return bands(dark,[.14,.32,.52,.72,.91],'#030610',.86)+'\n'+
+    bands(gloss,[.065,.12,.19,.275,.38,.52,.68,.84,.96],'#F8FDFF',.9);
 }
