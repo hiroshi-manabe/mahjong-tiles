@@ -1,0 +1,6 @@
+/index.html
+/*.blend
+/*.blend[0-9]*
+/textures/
+**/__pycache__/
+.venv/

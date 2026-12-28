@@ -1,14 +1,22 @@
-# 麻雀牌 SVG
+# 麻雀牌のSVGと3Dモデル
 
-[English](README.md)
+[English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.0.0)
 
-日本のリーチ麻雀向けの牌を、編集可能なSVGで描いたセットです。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。
+日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。
 
 この牌を使った四人打ちリーチ麻雀ゲーム「[月影麻雀](https://github.com/hiroshi-manabe/tsukikage-mahjong)」を[ブラウザで遊べます](https://hiroshi-manabe.github.io/tsukikage-mahjong/)。
 
 ![彫りあり版の全牌一覧](set.png)
 
-## 牌の向きと仕上げ
+## 3Dモデル
+
+全37種に、フラット、陰影の焼き込み、法線マップ、実際に溝を彫ったモデルの4種類があります。[3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-viewer.zip) では、牌を回したり光の向きを変えたりしながら、4種類を並べて比較できます。GLBは牌ごとにテクスチャを内蔵し、Blender版は仕上げごとにシーンを分けています。
+
+[GLB全148点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-glb.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles.blend) · [テクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-textures.zip) · [3Dモデルの仕様と全牌一覧](3d/README.ja.md)
+
+![東・五筒・一索・五萬の3Dモデル。各行の左からフラット、焼き込み、法線マップ、彫りあり](3d/finishes.png)
+
+## SVGの向きと仕上げ
 
 どのタイプでも、絵柄をベタ塗りで描いた「彫りなし」と、溝の内側の陰影や反射をSVGのパスとフィルターで描いた「彫りあり」を選べます。
 
@@ -24,7 +32,7 @@
 
 全牌のプレビューもあります。立てた牌は [彫りなし](upright/flat.png)・[彫りあり](upright/engraved.png)、倒した牌は [彫りなし](laid/flat.png)・[彫りあり](laid/engraved.png) をご覧ください。
 
-## 赤ドラのポッチ
+## SVG版の赤ドラのポッチ
 
 ![左がポッチなし、右がポッチありの赤五萬・赤五筒・赤五索](dotted/preview.png)
 
@@ -32,9 +40,9 @@
 
 `0m.svg`、`0p.svg`、`0s.svg` のパスの先頭に `dotted/` を付けると、同じ向き・仕上げのポッチ付きに切り替えられます。たとえば、[upright/engraved/0p.svg](upright/engraved/0p.svg) に対応するのは [dotted/upright/engraved/0p.svg](dotted/upright/engraved/0p.svg) です。[背景が透明な絵柄](dotted/faces/) もあります。
 
-## オフラインビューアー
+## SVGのオフラインビューアー
 
-[ZIPをダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/archive/refs/heads/main.zip) して展開し、[index.html](index.html) をブラウザーで開いてください。牌の向きを選び、**Dot on red fives** でポッチの有無を切り替えられます。彫りの有無も見比べながら、牌ごとにSVGを保存できます。
+[SVG一式をダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip) して展開し、[index.html](index.html) をブラウザーで開いてください。牌の向きを選び、**Dot on red fives** でポッチの有無を切り替えられます。彫りの有無も見比べながら、牌ごとにSVGを保存できます。
 
 ## ファイル名
 
@@ -46,6 +54,8 @@
 
 標準的な実物の麻雀牌やデジタル版を幅広く参照し、丸の大きさや間隔、伝統的な絵柄の特徴を検討しました。参照元の図案を写すことはせず、SVGの図形として一から描いています。
 
+フラット版では、すべての赤を中と同じ `#9C292E` に揃えています。彫り版では、小さなポッチから幅の広い筆画まで正面から見たときに同じ赤に見えるよう、陰影を重ねる前の[下地の色](src/reds.mjs)を絵柄ごとに調整しています。
+
 ## ビルド
 
 ```sh
@@ -54,8 +64,8 @@ npm run build
 node src/check.mjs
 ```
 
-[src](src/) のデータから、SVG、オフラインビューアー、プレビュー用PNGを再生成できます。
+[src](src/) のデータから、SVG、オフラインビューアー、プレビュー用PNGを再生成できます。3Dモデルとビューアーの作り方は [3D版の説明](3d/README.ja.md) にまとめています。
 
 ## ライセンス
 
-牌の画像（SVG・PNG）、オフラインビューアー、ソースコード、ドキュメントは [MITライセンス](LICENSE) で公開しています。商用・非商用を問わず、利用・改変・再配布が可能です。複製物や実質的な部分を配布する際は、[LICENSE](LICENSE) に記載の著作権表示と許諾文を添えてください。
+牌の画像（SVG・PNG）、GLBモデル、Blenderのシーン、ビューアー、ソースコード、ドキュメントは [MITライセンス](LICENSE) で公開しています。商用・非商用を問わず、利用・改変・再配布が可能です。複製物や実質的な部分を配布する際は、[LICENSE](LICENSE) に記載の著作権表示と許諾文を添えてください。

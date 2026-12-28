@@ -1,14 +1,22 @@
 # Japanese Mahjong Tiles
 
-[日本語](README.ja.md)
+[日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.0.0)
 
-Editable SVG artwork for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit.
+Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit.
 
 See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukikage-mahjong), a single-player riichi game you can [play in your browser](https://hiroshi-manabe.github.io/tsukikage-mahjong/).
 
 ![The complete engraved tile set](set.png)
 
-## Views and finishes
+## 3D tiles
+
+Each design comes in four finishes. Drag the tiles in the [offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-viewer.zip) to compare how their markings catch the light. The GLBs include their textures, and the Blender file has one scene per finish.
+
+[148 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-glb.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-textures.zip) · [3D guide and catalogues](3d/README.md)
+
+![East, five circles, one bamboo and five characters in four 3D finishes](3d/finishes.png)
+
+## SVG views and finishes
 
 Each view comes with flat or engraved markings. The engraved version uses SVG paths and filters to suggest recessed grooves under a fixed light.
 
@@ -24,7 +32,7 @@ The top row shows glossy upright tiles. In the bottom row the tile lies on the t
 
 Full previews of the glossy sets are available for [upright flat](upright/flat.png), [upright engraved](upright/engraved.png), [laid-down flat](laid/flat.png) and [laid-down engraved](laid/engraved.png).
 
-## Optional dot on red fives
+## Optional dot on red fives in SVG
 
 ![Red fives without dots on the left and with dots on the right](dotted/preview.png)
 
@@ -32,9 +40,9 @@ The default red fives are on the left. The [dotted versions](dotted/) on the rig
 
 For `0m.svg`, `0p.svg` and `0s.svg`, prefix the usual path with `dotted/`. For example, [upright/engraved/0p.svg](upright/engraved/0p.svg) becomes [dotted/upright/engraved/0p.svg](dotted/upright/engraved/0p.svg). The same convention works for [transparent markings](dotted/faces/).
 
-## Offline viewer
+## Offline SVG viewer
 
-[Download the repository](https://github.com/hiroshi-manabe/mahjong-tiles/archive/refs/heads/main.zip), unzip it and open [index.html](index.html) in a browser. Choose a view, toggle **Dot on red fives**, compare finishes and save individual SVGs.
+[Download the SVG set](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip), unzip it and open [index.html](index.html) in a browser. Choose a view, toggle **Dot on red fives**, compare finishes and save individual SVGs.
 
 ## File names
 
@@ -46,6 +54,8 @@ Use ranks `1` through `9` with `m` (characters), `p` (circles), or `s` (bamboo).
 
 The artwork was drawn as original SVG geometry. A range of standard physical and digital tile sets informed the proportions, spacing, and familiar motifs. The drawings were constructed independently from those references.
 
+The flat SVGs use the red of 中 (`#9C292E`) throughout. In the engraved SVGs, [the paint beneath the highlights and shadows](src/reds.mjs) varies with the shape so that a small dot and a broad brushstroke look the same red when viewed head-on.
+
 ## Build
 
 ```sh
@@ -54,8 +64,8 @@ npm run build
 node src/check.mjs
 ```
 
-The build regenerates the SVGs, offline viewer, and PNG previews from [src](src/).
+The build regenerates the SVGs, offline viewer, and PNG previews from [src](src/). See the [3D build instructions](3d/README.md#rebuild) for the models, Blender scenes and WebGL viewer.
 
 ## License
 
-The [MIT License](LICENSE) covers the tile artwork (SVGs and PNGs), offline viewer, source code, and documentation. You may use, modify, and redistribute them, including in commercial projects. Include the copyright and permission notices from [LICENSE](LICENSE) when distributing copies or substantial portions of the work.
+The [MIT License](LICENSE) covers the SVGs, PNGs, GLB models, Blender scenes, viewer code and documentation. You may use, modify, and redistribute them, including in commercial projects. Include the copyright and permission notices from [LICENSE](LICENSE) when distributing copies or substantial portions of the work.

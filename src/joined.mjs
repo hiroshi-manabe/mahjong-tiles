@@ -1,10 +1,11 @@
+import {red} from './reds.mjs';
 // Outer rim of a set of equal circles, joined wherever the discs intersect.
 // Each junction has two short concave arcs tangent to both outside circles.
 // Walking the rim also finds the central opening in a block of four.
 import assert from 'node:assert/strict';
 import {pip} from './pip.mjs';
 
-const navy='#152E3C', red='#B3262E';
+const navy='#152E3C';
 const tau=Math.PI*2;
 const pos=([x,y])=> +x.toFixed(5)+' '+ +y.toFixed(5);
 const wrap=a=>((a%tau)+tau)%tau;

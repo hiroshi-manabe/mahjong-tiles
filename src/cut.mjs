@@ -1,3 +1,4 @@
+import {red, redShadow} from './reds.mjs';
 import {Resvg} from '@resvg/resvg-js';
 import {contours} from 'd3-contour';
 import simplify from 'simplify-js';
@@ -77,7 +78,7 @@ function bands(field, thresholds, color, opacity) {
   return '<g fill="'+color+'" fill-rule="evenodd" transform="scale('+1/(10*zoom)+')">'+paths.join('\n')+'</g>';
 }
 
-export function engrave(marks, {lettering=false}={}) {
+export function engrave(marks, {lettering=false, pinzu=false}={}) {
   if(!marks.trim()) return '';
   const src='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">'+marks+'</svg>';
   const pixels=raster(src,zoom).pixels;
@@ -88,8 +89,32 @@ export function engrave(marks, {lettering=false}={}) {
   }
   distance(depth);
   for(let i=0;i<area;i++) depth[i]=Math.max(0,Math.sqrt(depth[i])-.42);
-  const shade=lettering ? shadeLettering : shadeSymbols;
-  return '<g data-layer="engraving">\n'+shade(depth,dark,gloss)+'\n</g>';
+  if(lettering) shadeLettering(depth,dark,gloss);
+  else shadeSymbols(depth,dark,gloss);
+
+  // Give only red grooves the warm shadow of 中. Split the shadow field
+  // after computing it so the contour, gloss and neighboring inks stay put.
+  const layers=[];
+  const shadow=(field,color)=>bands(field,lettering ? [.14,.32,.52,.72,.91] : [.16,.38,.60,.84],
+    color, lettering ? .86 : pinzu ? .78 : .59);
+  if(marks.includes(red)) {
+    const warm=new Float32Array(area);
+    let other=false;
+    for(let i=0;i<area;i++) {
+      if(!dark[i]) continue;
+      // In this palette red is the only ink with R > G.
+      if(pixels[4*i]>pixels[4*i+1]) {
+        warm[i]=dark[i];
+        dark[i]=0;
+      } else other=true;
+    }
+    if(other) layers.push(shadow(dark,'#030610'));
+    layers.push(shadow(warm,redShadow));
+  } else layers.push(shadow(dark,'#030610'));
+  layers.push(bands(gloss,lettering ? [.065,.12,.19,.275,.38,.52,.68,.84,.96] : [.065,.12,.22,.34,.47,.63,.8,.95],
+    '#F8FDFF', lettering ? .9 : pinzu ? .81 : .87));
+  const shade=layers.join('\n');
+  return '<g data-layer="engraving">\n'+shade+'\n</g>';
 }
 
 function shadeSymbols(depth,dark,gloss) {
@@ -109,8 +134,6 @@ function shadeSymbols(depth,dark,gloss) {
     dark[i]=Math.min(1, .52-.37*key+.32*edge)*fade;
     gloss[i]=Math.min(1, Math.max(0, .090*key+.56*spec+.60*gleam+.45*floor) * Math.min(1,.57+d*.32))*fade;
   }
-  return bands(dark,[.16,.38,.60,.84],'#030610',.59)+'\n'+
-    bands(gloss,[.065,.12,.22,.34,.47,.63,.8,.95],'#F8FDFF',.87);
 }
 
 // Brush strokes vary from fine tips to broad turns. Sample the groove at
@@ -136,6 +159,4 @@ function shadeLettering(depth,dark,gloss) {
     gloss[i]=clamp((.15+.74*strong)*pool + (.09+.25*strong)*wallLight +
       .14*strip + .05*floor)*fade;
   }
-  return bands(dark,[.14,.32,.52,.72,.91],'#030610',.86)+'\n'+
-    bands(gloss,[.065,.12,.19,.275,.38,.52,.68,.84,.96],'#F8FDFF',.9);
 }

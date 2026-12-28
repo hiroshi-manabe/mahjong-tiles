@@ -1,0 +1,826 @@
+{
+  "sizeMm": [
+    21,
+    28,
+    16
+  ],
+  "units": "metres",
+  "front": "+Z",
+  "up": "+Y",
+  "tiles": {
+    "1m": {
+      "name": "一萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/1m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/1m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/1m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/1m-engraved.glb",
+          "triangles": 50266
+        }
+      }
+    },
+    "2m": {
+      "name": "二萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/2m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/2m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/2m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/2m-engraved.glb",
+          "triangles": 54484
+        }
+      }
+    },
+    "3m": {
+      "name": "三萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/3m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/3m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/3m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/3m-engraved.glb",
+          "triangles": 56878
+        }
+      }
+    },
+    "4m": {
+      "name": "四萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/4m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/4m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/4m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/4m-engraved.glb",
+          "triangles": 60956
+        }
+      }
+    },
+    "5m": {
+      "name": "五萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/5m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/5m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/5m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/5m-engraved.glb",
+          "triangles": 66564
+        }
+      }
+    },
+    "6m": {
+      "name": "六萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/6m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/6m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/6m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/6m-engraved.glb",
+          "triangles": 59110
+        }
+      }
+    },
+    "7m": {
+      "name": "七萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/7m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/7m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/7m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/7m-engraved.glb",
+          "triangles": 56822
+        }
+      }
+    },
+    "8m": {
+      "name": "八萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/8m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/8m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/8m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/8m-engraved.glb",
+          "triangles": 51670
+        }
+      }
+    },
+    "9m": {
+      "name": "九萬",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/9m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/9m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/9m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/9m-engraved.glb",
+          "triangles": 56364
+        }
+      }
+    },
+    "0m": {
+      "name": "赤五萬",
+      "redFive": true,
+      "models": {
+        "textured": {
+          "file": "models/0m-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/0m-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/0m-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/0m-engraved.glb",
+          "triangles": 66552
+        }
+      }
+    },
+    "1p": {
+      "name": "一筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/1p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/1p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/1p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/1p-engraved.glb",
+          "triangles": 92964
+        }
+      }
+    },
+    "2p": {
+      "name": "二筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/2p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/2p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/2p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/2p-engraved.glb",
+          "triangles": 70618
+        }
+      }
+    },
+    "3p": {
+      "name": "三筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/3p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/3p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/3p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/3p-engraved.glb",
+          "triangles": 67510
+        }
+      }
+    },
+    "4p": {
+      "name": "四筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/4p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/4p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/4p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/4p-engraved.glb",
+          "triangles": 86618
+        }
+      }
+    },
+    "5p": {
+      "name": "五筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/5p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/5p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/5p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/5p-engraved.glb",
+          "triangles": 105720
+        }
+      }
+    },
+    "6p": {
+      "name": "六筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/6p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/6p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/6p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/6p-engraved.glb",
+          "triangles": 140768
+        }
+      }
+    },
+    "7p": {
+      "name": "七筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/7p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/7p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/7p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/7p-engraved.glb",
+          "triangles": 146080
+        }
+      }
+    },
+    "8p": {
+      "name": "八筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/8p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/8p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/8p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/8p-engraved.glb",
+          "triangles": 157366
+        }
+      }
+    },
+    "9p": {
+      "name": "九筒",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/9p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/9p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/9p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/9p-engraved.glb",
+          "triangles": 165096
+        }
+      }
+    },
+    "0p": {
+      "name": "赤五筒",
+      "redFive": true,
+      "models": {
+        "textured": {
+          "file": "models/0p-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/0p-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/0p-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/0p-engraved.glb",
+          "triangles": 105720
+        }
+      }
+    },
+    "1s": {
+      "name": "一索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/1s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/1s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/1s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/1s-engraved.glb",
+          "triangles": 119952
+        }
+      }
+    },
+    "2s": {
+      "name": "二索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/2s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/2s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/2s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/2s-engraved.glb",
+          "triangles": 37382
+        }
+      }
+    },
+    "3s": {
+      "name": "三索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/3s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/3s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/3s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/3s-engraved.glb",
+          "triangles": 50954
+        }
+      }
+    },
+    "4s": {
+      "name": "四索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/4s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/4s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/4s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/4s-engraved.glb",
+          "triangles": 64526
+        }
+      }
+    },
+    "5s": {
+      "name": "五索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/5s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/5s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/5s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/5s-engraved.glb",
+          "triangles": 78100
+        }
+      }
+    },
+    "6s": {
+      "name": "六索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/6s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/6s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/6s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/6s-engraved.glb",
+          "triangles": 91742
+        }
+      }
+    },
+    "7s": {
+      "name": "七索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/7s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/7s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/7s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/7s-engraved.glb",
+          "triangles": 66654
+        }
+      }
+    },
+    "8s": {
+      "name": "八索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/8s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/8s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/8s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/8s-engraved.glb",
+          "triangles": 86140
+        }
+      }
+    },
+    "9s": {
+      "name": "九索",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/9s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/9s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/9s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/9s-engraved.glb",
+          "triangles": 82766
+        }
+      }
+    },
+    "0s": {
+      "name": "赤五索",
+      "redFive": true,
+      "models": {
+        "textured": {
+          "file": "models/0s-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/0s-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/0s-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/0s-engraved.glb",
+          "triangles": 78134
+        }
+      }
+    },
+    "1z": {
+      "name": "東",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/1z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/1z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/1z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/1z-engraved.glb",
+          "triangles": 45272
+        }
+      }
+    },
+    "2z": {
+      "name": "南",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/2z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/2z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/2z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/2z-engraved.glb",
+          "triangles": 47132
+        }
+      }
+    },
+    "3z": {
+      "name": "西",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/3z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/3z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/3z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/3z-engraved.glb",
+          "triangles": 46646
+        }
+      }
+    },
+    "4z": {
+      "name": "北",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/4z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/4z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/4z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/4z-engraved.glb",
+          "triangles": 41058
+        }
+      }
+    },
+    "5z": {
+      "name": "白",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/5z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/5z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/5z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/5z-engraved.glb",
+          "triangles": 10206
+        }
+      }
+    },
+    "6z": {
+      "name": "發",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/6z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/6z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/6z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/6z-engraved.glb",
+          "triangles": 47448
+        }
+      }
+    },
+    "7z": {
+      "name": "中",
+      "redFive": false,
+      "models": {
+        "textured": {
+          "file": "models/7z-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/7z-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/7z-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/7z-engraved.glb",
+          "triangles": 40794
+        }
+      }
+    }
+  }
+}

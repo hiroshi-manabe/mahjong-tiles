@@ -1,7 +1,7 @@
+import {red} from './reds.mjs';
 // Brush contours on a 120 × 160 tile. Each stroke is a filled closed path.
 const ink = '#152E3C';
 const jade = '#115344';
-const red = '#B3262E';
 
 function character(name, pigment, strokes) {
   const paths = strokes.map(d => '  <path d="' + d + '"/>');

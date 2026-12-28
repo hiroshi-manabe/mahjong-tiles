@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Japanese mahjong · 37 tiles · Four finishes</title>
+<!--THREE-->
+<style>
+:root{color-scheme:light;--green:#143e37;--muted:#536a60;--paper:#f6f5ee;--line:#d6dcd1;--gold:#efc081;--soft:#e6e9df}
+*{box-sizing:border-box}body{margin:0;color:var(--green);background:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{max-width:1600px;margin:auto;padding:clamp(18px,3vw,38px) clamp(13px,3vw,40px) 20px}
+h1{font:400 clamp(28px,3.15vw,42px)/1.08 Georgia,"Times New Roman",serif;letter-spacing:-.045em;margin:0}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.17em;color:#9c5035;font-weight:700;margin-bottom:6px}
+header,.controls,.step,.switch,.stage-title,.light,.under,button,a{display:flex;align-items:center}
+header,.controls,.stage-title,.under{justify-content:space-between}
+header{margin-bottom:23px;gap:22px;position:relative;z-index:4}
+button,a{font:inherit;color:inherit;cursor:pointer;justify-content:center;text-decoration:none;gap:7px;user-select:none;touch-action:manipulation}
+button{border:1px solid transparent;background:transparent;padding:7px 11px;border-radius:7px;font-size:14px;font-weight:500;white-space:nowrap}
+button:focus-visible,a:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #df9741;outline-offset:2px}
+button:hover{background:#dce2d6}.switch{border-radius:9px;background:var(--soft);padding:3px;gap:2px}
+.switch [aria-pressed=true]{color:#fffff5;background:var(--green);box-shadow:0 1px 2px #143a3014}
+#identity{flex:0 0 240px}
+#selection,#current,.family,.row{display:flex;align-items:center}
+#selection{gap:6px;margin-top:13px}
+#selection .square{width:29px;height:29px}
+#current{font-size:14px;font-weight:550;gap:8px;min-width:0;line-height:1.22;padding:0;justify-content:start;flex:1}
+#current.red{color:#a92c2b}
+#jp{font:500 20px/1 "Hiragino Mincho ProN","Yu Mincho",serif;white-space:nowrap}
+#name{max-width:124px}
+#choose{display:none}
+#tiles{--gap:clamp(3px,.35vw,6px);display:grid;grid-template-columns:1fr 1fr auto;gap:12px clamp(16px,2vw,30px);flex:auto}
+.family{gap:9px;min-width:0}
+.family>span{width:68px;font-size:12px;font-weight:500;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--gap);flex:1}
+.family:nth-child(2n)>span{width:48px}
+.family:last-child{grid-column:3;grid-row:1/3;flex-direction:column;justify-content:center;padding-left:clamp(16px,2vw,30px);border-left:1px solid var(--line)}
+.family:last-child>span{width:auto;color:#9e372c;font-weight:620}
+.family:last-child .row{grid-template-columns:repeat(3,minmax(0,1fr));width:clamp(106px,9vw,141px);flex:none}
+#tiles button{padding:0;border-radius:5px;display:block;position:relative;width:100%;aspect-ratio:3/4;border:1px solid #d6d8ce;background:#fffdf6;box-shadow:0 2px 0 #d6c4a8}
+#tiles img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#tiles button:hover{background:#fff;box-shadow:0 2px 0 #b7966e;border-color:#b49567}
+#tiles button[aria-pressed=true]{background:#fff;border-color:#144739;box-shadow:0 0 0 1.5px #144739,0 3px 0 #144739}
+#tiles button:focus-visible{outline-offset:3px}
+#blank{font-size:13px;color:#914331}
+.stage{background:radial-gradient(ellipse at 50% 0%,#286157,#164b41 52%,#103831);border-radius:16px;color:#fffdf3;position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pane{position:relative;padding-bottom:19px;pointer-events:none}
+.pane+.pane::before,.pane::after{content:"";position:absolute;background:#ffffff26}
+.pane+.pane::before{left:0;top:19px;bottom:19px;width:1px}
+.stage-title{padding:19px clamp(13px,1.4vw,22px) 0;gap:4px;position:relative;z-index:1}
+h2{font-size:clamp(16px,1.4vw,19px);font-weight:580;letter-spacing:.005em;margin:0;line-height:1.3}
+.stage-title p{color:#cee0d9;margin:3px 0 0;font-size:13px;line-height:1.35}
+a{font-size:12px;letter-spacing:.035em;border:1px solid #d6ece54d;color:#e2efe8;border-radius:6px;padding:6px 9px;pointer-events:auto;line-height:1.5}
+a:hover{background:#e1f2ec1a}
+.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.viewport{height:clamp(225px,min(28vw,51vh),452px);margin-top:9px}
+#display{position:absolute;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;filter:drop-shadow(0 12px 12px #05272262)}canvas:active{cursor:grabbing}
+#status{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:2;padding:25px;font-size:15px;background:var(--green)}#status[hidden]{display:none}
+#status.loading{background:#123e364a;text-shadow:0 1px 5px #143e37;color:#fff;pointer-events:none}
+.fallback #status{position:static;grid-column:1/-1}
+.fallback #display,.fallback .viewport,.controls[hidden],.under[hidden]{display:none}
+.stage[aria-busy=true] a{pointer-events:none;opacity:.4}
+.controls{padding:18px 0;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.choices{display:contents}
+.step,.light{gap:10px;font-size:14px}
+.step b{font-variant-numeric:tabular-nums;min-width:43px;text-align:center;font-weight:500}
+.light{gap:11px}
+input{cursor:pointer;margin:0}input[type=range]{width:clamp(88px,12vw,165px);accent-color:#236355}
+.border{border-color:#cad3c9;background:#fffef9}
+.border[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.square{width:34px;height:34px;padding:0}
+#sweep[aria-pressed=false] .pause,#sweep[aria-pressed=true] .play{display:none}
+.under{font-size:13px;color:var(--muted);gap:12px;margin-top:14px;flex-wrap:wrap}
+.under strong{font-weight:600;color:var(--green)}.sep{opacity:.65;padding:0 6px}
+@media(max-width:1210px){
+ header{display:block}.kicker{margin-bottom:4px}
+ #identity{display:flex;align-items:center;justify-content:space-between;gap:9px}
+ #selection{margin-top:0;width:258px}
+ #name{max-width:none}
+ #tiles{margin-top:19px}
+}
+@media(max-width:980px){
+ .controls{justify-content:center;gap:12px 16px}.step{gap:5px}
+ .light{order:5;justify-content:center;flex:auto}input[type=range]{flex:1}
+ .switch button{padding:6px 10px}.stage-title{padding:16px 14px 0}
+ a span{display:none}.stage-title a{padding:8px}
+ .family>span{width:62px;font-size:11px}.family:nth-child(2n)>span{width:42px}
+ .family:last-child .row{width:95px}
+}
+@media(max-width:899px){
+ main{padding-top:20px}
+ header{margin-bottom:15px}
+ #choose{display:flex;width:auto;height:34px;padding:0 9px;gap:5px}
+ #choose[aria-expanded=true]{background:var(--green);color:#fff}
+ #selection{width:auto;gap:9px}
+ #selection .square{width:34px;height:34px}
+ #current{white-space:nowrap;padding-right:5px}
+ #tiles{display:none;position:absolute;right:0;top:100%;margin-top:7px;max-height:78vh;overflow:auto;width:min(510px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 18px 34px #062f2a40,0 1px 4px #062f2a20}
+ #tiles.open{display:flex;flex-direction:column;gap:13px}
+ .family,.family:last-child{display:flex;padding:0;gap:9px;align-items:center;flex-direction:row;border:0}
+ .family>span,.family:nth-child(2n)>span,.family:last-child>span{width:69px;font-size:12px}
+ .family:last-child .row{grid-template-columns:repeat(9,minmax(0,1fr));width:auto;flex:1}
+ #tiles{--gap:5px}
+ .stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pane:nth-child(3)::before{display:none}
+ .pane:nth-child(n+3)::after{top:0;left:14px;right:14px;height:1px}
+ .viewport{height:clamp(190px,min(42vw,31vh),340px)}
+}
+@media(max-width:650px){
+ h1{font-size:29px}.kicker{font-size:10px;margin:0}
+ #identity{display:block}
+ #identity>div:first-child{display:flex;align-items:baseline;justify-content:space-between;flex-direction:row-reverse;gap:8px}
+ #selection{margin-top:15px;gap:7px}
+ #selection .square{width:31px;height:32px}
+ #choose{font-size:13px;height:32px}
+ #name{white-space:normal}
+ .pane{padding-bottom:12px}.viewport{height:clamp(151px,min(47vw,26vh),278px);margin-top:5px}
+ .stage-title{padding:12px 11px 0}.pane+.pane::before{top:14px;bottom:14px}
+ h2{font-size:14px}.stage-title p{font-size:11.5px;margin-top:2px}.stage-title a{font-size:10px;padding:5px 6px;gap:4px}.stage-title .icon{width:14px;height:14px}
+ .controls{padding:14px 0;justify-content:space-between;gap:10px 8px}.switch button,.border{font-size:13px;padding:6px 9px}
+ .under{font-size:12px;gap:5px}.stage{border-radius:11px}.wide{display:none}
+ .choices{display:flex;gap:8px;flex:1 1 100%;flex-wrap:wrap}.choices .switch{flex:1 0 auto}.choices button{flex:1}
+ .light{order:0;flex:1 1 0;min-width:0;gap:6px}.light input{min-width:0;width:0}
+ #reset{padding:0;width:34px;height:34px}#reset span{display:none}
+}
+@media(max-width:480px){
+ #tiles{padding:12px;--gap:4px}
+ .family,.family:last-child{display:block}
+ .family>span{display:block;margin-bottom:5px}
+ .stage-title a{padding:6px}
+}
+@media(max-width:420px){.controls button{font-size:12px;padding:6px 7px}.step b{min-width:35px;font-size:12px}.square{width:31px;height:31px}.step{gap:2px}.controls{gap:10px 6px}}
+@media(max-width:355px){h2{font-size:13px}.stage-title p{font-size:11px}h1{font-size:25px}.kicker{font-size:9px}#current{font-size:12px}#jp{font-size:17px}}
+@media(max-width:480px){.choices{flex-wrap:wrap}.choices .switch{flex:1 0 100%}}
+@media(max-width:360px){.stage-title{padding:12px 8px 0;gap:2px}.stage-title a{padding:4px}.stage-title .icon{width:13px;height:13px}h2{font-size:12px}}
+</style>
+<main>
+<header>
+ <div id="identity">
+  <div><div class="kicker">Japanese mahjong</div><h1>Tile finishes</h1></div>
+  <div id="selection">
+   <div id="current" aria-live="polite" aria-atomic="true"><span id="jp" lang="ja">東</span><span id="name">East</span></div>
+   <button class="border" id="choose" aria-expanded="false" aria-controls="tiles" aria-label="Choose from all 37 tiles">All tiles<svg class="icon" viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></button>
+   <button class="border square" id="previous" title="Previous tile" aria-label="Previous tile"><svg class="icon" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></svg></button>
+   <button class="border square" id="next" title="Next tile" aria-label="Next tile"><svg class="icon" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></svg></button>
+  </div>
+ </div>
+ <div id="tiles" role="group" aria-label="Select a tile">
+ <!--TILES-->
+ </div>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="download" viewBox="0 0 20 20"><path d="M10 2v11M6 9l4 4 4-4M3 13v4h14v-4"/></symbol></svg>
+<section class="stage" aria-label="Synchronized model comparison">
+ <div class="pane">
+  <div class="stage-title"><div><h2>Flat</h2><p>Matte texture</p></div>
+   <a id="textured" download aria-label="Download flat texture GLB"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>GLB</span></a></div>
+  <div class="viewport" data-finish="textured"></div>
+ </div>
+ <div class="pane">
+  <div class="stage-title"><div><h2>Baked</h2><p>Fixed shading</p></div>
+   <a id="baked" download aria-label="Download baked GLB"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>GLB</span></a></div>
+  <div class="viewport" data-finish="baked"></div>
+ </div>
+ <div class="pane">
+  <div class="stage-title"><div><h2>Normal map</h2><p>Live shading</p></div>
+   <a id="normal" download aria-label="Download normal map GLB"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>GLB</span></a></div>
+  <div class="viewport" data-finish="normal"></div>
+ </div>
+ <div class="pane">
+  <div class="stage-title"><div><h2>Engraved</h2><p>Real grooves</p></div>
+   <a id="engraved" download aria-label="Download engraved GLB"><svg class="icon" aria-hidden="true"><use href="#download"/></svg><span>GLB</span></a></div>
+  <div class="viewport" data-finish="engraved"></div>
+ </div>
+ <div id="display"><canvas tabindex="0" aria-label="Drag or use arrow keys to rotate all four tiles. Use plus and minus to zoom."></canvas></div>
+ <div id="status" role="status">Loading models…</div>
+</section>
+<section class="controls" aria-label="View controls">
+ <div class="choices">
+ <div class="switch" id="angles" role="group" aria-label="View">
+  <button data-view="front" aria-pressed="true">Front</button><button data-view="angle">Angle</button><button data-view="tilt">Tilt</button><button data-view="back">Back</button>
+ </div>
+ <div class="switch" id="surface" role="group" aria-label="Material">
+  <button data-mode="ink" aria-pressed="true">Color</button><button data-mode="clay">Clay</button><button data-mode="wire" title="Show triangles and counts">Wireframe</button>
+ </div>
+ </div>
+ <div class="light"><label for="light">Light</label>
+  <input id="light" type="range" min="-180" max="180" value="-15" aria-label="Light direction">
+  <button id="sweep" class="border square" aria-pressed="false" aria-label="Move light" title="Move light">
+   <svg class="icon play" viewBox="0 0 20 20"><path d="m5 3 11 7-11 7z"/></svg>
+   <svg class="icon pause" viewBox="0 0 20 20"><path d="M7 4v12m6-12v12"/></svg>
+  </button>
+ </div>
+ <div class="step"><button class="border square" id="minus" aria-label="Zoom out"><svg class="icon" viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+  <b id="percent">100%</b><button class="border square" id="plus" aria-label="Zoom in"><svg class="icon" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+ </div>
+ <button class="border" id="reset" aria-label="Reset view, light and material" title="Reset view, light and material">
+ <svg class="icon" viewBox="0 0 20 20"><path d="M3 3v5h5 M3.5 8a7 7 0 1 1 1 6"/></svg><span>Reset</span></button>
+</section>
+<div class="under"><span id="blank" hidden>White dragon has a blank face.</span><span>Drag to rotate<span class="sep">·</span>Pinch or scroll to zoom<span class="wide"><span class="sep">·</span>Shift + drag to pan</span></span>
+<span><strong>21 × 28 × 16 mm</strong><span class="sep">·</span>All four models move together</span></div>
+</main>
+<!--MODELS-->
+<script>/*CLIENT*/</script>
+</html>

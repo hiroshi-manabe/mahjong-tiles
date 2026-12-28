@@ -1,7 +1,7 @@
+import {red} from './reds.mjs';
 // Each character is a compound silhouette. The openings are counters in the
 // path, so the same outlines can be cut into a tile or used on transparency.
 const ink = '#152E3C';
-const red = '#B3262E';
 
 // The two shoots, their rising crossbar, and the folded lower strokes of 萬.
 // Coordinates are relative to the top of the lower character.

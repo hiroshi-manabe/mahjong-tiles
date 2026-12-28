@@ -1,0 +1,33 @@
+# Offline 3D tile comparison
+
+Open the standalone `index.html` from the release in a current browser with WebGL 2 and gzip decompression. The viewer starts on East (東) in Front view with the light at −15°. The file contains 37 thumbnails and all 148 GLBs. No server or internet connection is needed. The viewer unpacks the four models for the selected tile and releases the previous models as you switch.
+
+Choose a tile from the rack or use the two arrows beside its name. On a narrow screen, open **All tiles**. The three red fives are grouped together. The white dragon (白) has an intentionally blank face.
+
+| Finish | Markings |
+| --- | --- |
+| Flat | Matte ink on a smooth face. |
+| Baked | Fixed groove highlights and shadows in a color texture. |
+| Normal map | Apparent grooves respond to moving light on a flat surface. |
+| Engraved | Real recesses in the mesh. Keep vertex colors enabled in other renderers. |
+
+## Compare and download
+
+- Drag one tile to rotate all four. Select **Front**, **Angle**, **Tilt** or **Back** for a preset view.
+- In **Color**, press play beside **Light** or move the slider to compare highlights. Try the red fives.
+- **Clay** removes the face textures and pigments, leaving only physical grooves visible.
+- **Wireframe** shows each model’s triangles and the count above it. The three textured versions share a rounded body.
+- Pinch or scroll to zoom. At higher magnification, hold Shift and drag to pan, or use two fingers.
+- On the tile rack, arrow keys select a tile. With the model area focused, arrow keys rotate the models, + and − zoom, and Home resets the view. Double-clicking also resets the view.
+- Each **GLB** link downloads the colored model with its original finish, even in Clay or Wireframe mode. Downloads remain available in browsers with gzip decompression if WebGL 2 is disabled.
+
+## Rebuild
+
+Run these commands in this folder with Node.js and npm installed. The build reads [the models](../models/) and [original SVGs](../artwork/) and writes the standalone page one level up.
+
+```sh
+npm ci
+npm run build
+```
+
+The HTML bundle includes the project and Three.js MIT licenses.

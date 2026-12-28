@@ -1,6 +1,7 @@
+import {red} from './reds.mjs';
 // The two stalk sizes have different collars and cuts. Each contour contains
 // its own open areas so that the ground shows through the design.
-const green = '#115344', red = '#B3262E', ink = '#152E3C';
+const green = '#115344', ink = '#152E3C';
 const cut = (d, color = green) => `<path fill="${color}" fill-rule="evenodd" d="${d}"/>`;
 const place = (x, y, design) => `<g transform="translate(${x} ${y})">${design}</g>`;
 
@@ -108,7 +109,7 @@ function train() {
     const y = 27.8+i*11.33 - .013*(x-60);
     return dot(+x.toFixed(2), +y.toFixed(2), 5.18) + dot(+x.toFixed(2), +y.toFixed(2), 1.88);
   }).join('')).join('');
-  return cut(fan+rings, '#792D2F');
+  return cut(fan+rings, red).replace('<path ', '<path data-part="train" ');
 }
 
 // Round the little polygonal openings without narrowing the painted ribs.

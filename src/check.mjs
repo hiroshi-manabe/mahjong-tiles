@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync, existsSync} from 'node:fs';
 import {raster} from './cut.mjs';
+import {red, engravedReds} from './reds.mjs';
 import {plans} from './joined.mjs';
 
 const base = new URL('../', import.meta.url);
@@ -23,7 +24,8 @@ for (const name of ids) {
   const [face,flat,cut] = folders.map(dir => read(dir+'/'+name));
   const blank = name==='5z.svg';
   const group = face.match(/<g data-layer="face"[\s\S]+<\/g>/)?.[0];
-  assert.ok(group && flat.includes(group) && cut.includes(group), name);
+  const cutGroup = engravedReds(name,group);
+  assert.ok(group && flat.includes(group) && cut.includes(cutGroup), name);
   assert.equal(flat===cut,blank,name);
   for (const svg of [face,flat,cut]) {
     assert.doesNotMatch(svg,/NaN|undefined|Infinity|<(?:image|text|script)\b|href="(?!#)/i);
@@ -38,6 +40,16 @@ for (const name of ids) {
     assert.equal(coverage(marks)===0,blank,name);
     assert.ok(coverage(body)>90 && coverage(lit)>90,name);
     assert.equal(body.equals(lit),blank,name);
+    if (face.includes(red) && zoom===2) {
+      const totals = [0,0,0];
+      let count=0;
+      for (let i=0; i<marks.length; i+=4) {
+        if (marks[i+3]!==255 || marks[i]<=marks[i+1]) continue;
+        for (let c=0;c<3;c++) totals[c]+=lit[i+c]-body[i+c];
+        count++;
+      }
+      assert.ok(count && totals.every(delta=>Math.abs(delta/count)<2),name+' red front color '+totals.map(delta=>delta/count));
+    }
   }
 }
 console.log('All 111 SVGs passed at 36, 120 and 240 px. Outlines match across all three folders.');
@@ -102,7 +114,7 @@ for (const [key,{points,diameter,links}] of Object.entries(plans)) {
   const folder=key==='7p-linked'?'alternate/':'';
   const [face,flat,cut]=folders.map(dir=>read(folder+dir+'/'+key+'.svg'));
   const marks=face.match(/<g data-layer="face"[\s\S]+<\/g>/)[0];
-  assert.ok(flat.includes(marks) && cut.includes(marks));
+  assert.ok(flat.includes(marks) && cut.includes(engravedReds(key,marks)));
   for (const svg of [face,flat,cut]){
     assert.doesNotMatch(svg,/NaN|undefined|Infinity|<(?:image|text|script)\b|href="(?!#)/i);
     for (const [,id] of svg.matchAll(/(?:url\(#|href="#)([\w-]+)/g))assert.ok(svg.includes('id="'+id+'"'),id);

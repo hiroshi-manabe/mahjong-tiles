@@ -1,0 +1,105 @@
+{
+  "face": "9c292e",
+  "textured": "8e2a2f",
+  "profiles": [
+    {
+      "tiles": [
+        "7z"
+      ],
+      "normal": "9b3337",
+      "engraved": "9d3439"
+    },
+    {
+      "tiles": [
+        "1m",
+        "2m",
+        "3m",
+        "4m",
+        "5m",
+        "6m",
+        "7m",
+        "8m",
+        "9m"
+      ],
+      "normal": "9b3135",
+      "engraved": "9c3236"
+    },
+    {
+      "tiles": [
+        "0m"
+      ],
+      "normal": "9b3135",
+      "engraved": "9d3337"
+    },
+    {
+      "tiles": [
+        "1p"
+      ],
+      "normal": "9f2f34",
+      "engraved": "a73338"
+    },
+    {
+      "tiles": [
+        "3p",
+        "5p"
+      ],
+      "normal": "9f2f34",
+      "engraved": "a23136"
+    },
+    {
+      "tiles": [
+        "6p",
+        "7p"
+      ],
+      "normal": "9f2e34",
+      "engraved": "a23035"
+    },
+    {
+      "tiles": [
+        "9p"
+      ],
+      "normal": "9f2c31",
+      "engraved": "a73136"
+    },
+    {
+      "tiles": [
+        "0p"
+      ],
+      "normal": "a02f33",
+      "engraved": "a53236"
+    },
+    {
+      "tiles": [
+        "0s",
+        "5s"
+      ],
+      "normal": "9f373b",
+      "engraved": "a0373b"
+    },
+    {
+      "tiles": [
+        "7s"
+      ],
+      "normal": "9f353a",
+      "engraved": "a1363b"
+    },
+    {
+      "tiles": [
+        "9s"
+      ],
+      "normal": "9f363a",
+      "engraved": "a0363a"
+    },
+    {
+      "tiles": [
+        "1s"
+      ],
+      "normal": "95292e",
+      "engraved": "962d32"
+    }
+  ],
+  "train": {
+    "normal": "9b3236",
+    "engraved": "9d3437"
+  }
+}

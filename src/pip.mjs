@@ -1,6 +1,6 @@
 // Small five-lobed pips, in a 100-unit diameter. The outer groove and
 // the inner ring are separated by ivory all the way round the flower.
-const navy='#152E3C', red='#B3262E';
+const navy='#152E3C';
 function circle(r) {
   return `M-${r} 0A${r} ${r} 0 1 0 ${r} 0A${r} ${r} 0 1 0 -${r} 0Z`;
 }

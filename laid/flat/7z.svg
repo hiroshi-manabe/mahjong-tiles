@@ -68,7 +68,7 @@
       fill="none" stroke="url(#rim-laid-7z)" stroke-width="1.15"/>
   </g>
 <g data-layer="face" id="marks-7z">
-<g data-character="中" fill="#B3262E">
+<g data-character="中" fill="#9C292E">
   <path d="M20 58 Q20 55 23 59 Q28 65 37 70 Q42 77 47 85 L40 88 C37 81 29 78 23 72 C18 71 21 65 20 58 Z"/>
   <path d="M32 68 Q47 62 61 59 C68 57 76 55 81 52 C84 49 91 59 98 67 Q101 71 97 71 C92 70 84 76 76 86 L71 85 C75 78 84 69 82 63 C81 58 72 62 65 63 C53 65 47 69 35 73 Z"/>
   <path d="M40 85 C49 83 63 83 74 83 L79 88 Q81 91 77 90 Q60 86 43 90 C39 92 36 92 40 88 Z"/>

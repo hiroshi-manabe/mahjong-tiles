@@ -1,7 +1,8 @@
+import {red} from './reds.mjs';
 import {pip} from './pip.mjs';
 import {draw,plans} from './joined.mjs';
 export {pip};
-const navy='#152E3C', red='#B3262E';
+const navy='#152E3C';
 
 // Same placement on four and five. A two-unit gap between pips on 5p
 // keeps the cluster tight without any accidental tangencies.
