@@ -2,6 +2,7 @@
   "name": "mahjong-tile-study",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": { "build": "node src/build.mjs" },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",

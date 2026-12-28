@@ -55,3 +55,7 @@ node src/check.mjs
 ```
 
 The build regenerates the SVGs, offline viewer, and PNG previews from [src](src/).
+
+## License
+
+The [MIT License](LICENSE) covers the tile artwork (SVGs and PNGs), offline viewer, source code, and documentation. You may use, modify, and redistribute them, including in commercial projects. Include the copyright and permission notices from [LICENSE](LICENSE) when distributing copies or substantial portions of the work.
