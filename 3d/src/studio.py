@@ -71,7 +71,8 @@ def material(spec,tile,texture_bytes,tint):
     bsdf=tree.nodes['Principled BSDF']
     bsdf.inputs['Base Color'].default_value=factor
     bsdf.inputs['Roughness'].default_value=pbr.get('roughnessFactor',1.)
-    bsdf.inputs['IOR'].default_value=1.5
+    ext=spec.get('extensions',{})
+    bsdf.inputs['IOR'].default_value=ext.get('KHR_materials_ior',{}).get('ior',1.5)
     assert pbr['metallicFactor']==0
 
     def node(kind,x,y):
@@ -114,9 +115,24 @@ def material(spec,tile,texture_bytes,tint):
         n.extension='EXTEND'
         return n
 
-    assert np.all(factor==1.)
     color=texture(pbr['baseColorTexture'],320,'sRGB')
-    link(color.outputs['Color'],bsdf.inputs['Base Color'])
+    source=color
+    if not np.all(factor==1.):
+        # Engraved ivory has a linear tint over its occlusion map.
+        source=node('MixRGB',-510,320)
+        source.blend_type='MULTIPLY'
+        source.label='Resin × base color'
+        source.inputs[0].default_value=1.
+        source.inputs[1].default_value=factor
+        link(color.outputs['Color'],source.inputs[2])
+    link(source.outputs['Color'],bsdf.inputs['Base Color'])
+    if 'KHR_materials_specular' in ext:
+        # The flat face shares one IOR across resin and ink. The sRGB
+        # specular tint preserves the paint's original reflectance.
+        specular=ext['KHR_materials_specular']
+        assert set(specular)=={'specularColorTexture'}
+        tex=texture(specular['specularColorTexture'],-710,'sRGB')
+        link(tex.outputs['Color'],bsdf.inputs['Specular Tint'])
     if 'normalTexture' in spec:
         info=spec['normalTexture']
         tex=texture(info,-360)

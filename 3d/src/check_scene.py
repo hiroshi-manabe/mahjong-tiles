@@ -96,6 +96,18 @@ def check_source(mesh):
         normal=bsdf.inputs['Normal']
         color=bsdf.inputs['Base Color']
         factor=pbr.get('baseColorFactor',[1.,1.,1.,1.])
+        ext=spec.get('extensions',{})
+        ior=ext.get('KHR_materials_ior',{}).get('ior',1.5)
+        assert np.isclose(bsdf.inputs['IOR'].default_value,ior)
+        assert np.isclose(bsdf.inputs['Specular IOR Level'].default_value,.5)
+        assert bsdf.inputs['Subsurface Weight'].default_value==0.
+        tint=bsdf.inputs['Specular Tint']
+        assert tint.is_linked==('KHR_materials_specular' in ext)
+        if tint.is_linked:
+            binding=ext['KHR_materials_specular']['specularColorTexture']
+            check_image(binding,tint.links[0].from_node,'sRGB')
+        else:
+            assert np.allclose(tint.default_value,(1,1,1,1))
         assert normal.is_linked==('normalTexture' in spec)
         if normal.is_linked:
             node=normal.links[0].from_node
@@ -118,8 +130,12 @@ def check_source(mesh):
             src=read(attr['TEXCOORD_0'])[ids]
             src[:,1]=1.-src[:,1]
             assert np.allclose(uv[start:end],src,atol=1e-7,rtol=0)
-            assert np.allclose(factor,1.)
-            check_image(pbr['baseColorTexture'],color.links[0].from_node,'sRGB')
+            node=color.links[0].from_node
+            if not np.allclose(factor,1.):
+                assert node.blend_type=='MULTIPLY' and node.inputs[0].default_value==1.
+                assert np.allclose(node.inputs[1].default_value,factor)
+                node=node.inputs[2].links[0].from_node
+            check_image(pbr['baseColorTexture'],node,'sRGB')
         elif 'COLOR_0' in attr:
             mul=color.links[0].from_node
             assert mul.blend_type=='MULTIPLY' and mul.inputs[0].default_value==1.

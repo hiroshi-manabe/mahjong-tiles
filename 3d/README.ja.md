@@ -1,10 +1,10 @@
 # 麻雀牌の3Dモデル
 
-[English](README.md) · [SVG版](../README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.0.0)
+[English](README.md) · [SVG版](../README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.1.0)
 
-日本のリーチ麻雀で使う基本の34種と赤五萬・赤五筒・赤五索を、4種類の仕上げで用意しました。寸法は幅21 mm、高さ28 mm、厚さ16 mmです。[GLBファイル](models/) は1点につき牌1枚で、必要なマテリアルとテクスチャを内蔵しています。白は無地、赤五はポッチなしです。
+日本のリーチ麻雀で使う基本の34種と赤五萬・赤五筒・赤五索を、4種類の仕上げで用意しました。牌の地はどれも光沢のある象牙色の樹脂で、黄色い背には少し強めの艶を持たせています。寸法は幅21 mm、高さ28 mm、厚さ16 mmです。[GLBファイル](models/) は1点につき牌1枚で、必要なマテリアルとテクスチャを内蔵しています。白は無地、赤五はポッチなしです。
 
-[GLB全148点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-glb.zip) · [3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-viewer.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles.blend) · [PNGテクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-textures.zip)
+[GLB全148点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-glb.zip) · [3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-viewer.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles.blend) · [PNGテクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-textures.zip)
 
 ![東・五筒・一索・五萬。左からフラット、焼き込み、法線マップ、彫りあり](finishes.png)
 
@@ -12,7 +12,7 @@
 
 | 全牌一覧 | 五筒のGLB | 特徴 |
 | --- | --- | --- |
-| [フラット](textured.png) | [5p-textured.glb](models/5p-textured.glb) | 平らな面に絵柄をベタ塗りしています。正面から強い光が当たっても読み取りやすいように、光沢を抑えています。 |
+| [フラット](textured.png) | [5p-textured.glb](models/5p-textured.glb) | 平らな面に絵柄をベタ塗りし、絵柄の光沢を周囲の樹脂よりも抑えています。 |
 | [焼き込み](baked.png) | [5p-baked.glb](models/5p-baked.glb) | SVG版の彫りの陰影と反射をテクスチャに描き込んでいます。牌全体の明るさは照明に応じて変わります。 |
 | [法線マップ](normal.png) | [5p-normal.glb](models/5p-normal.glb) | 牌面は平らなまま、光の向きに応じて溝の反射が動きます。 |
 | [彫りあり](engraved.png) | [5p-engraved.glb](models/5p-engraved.glb) | 実際に溝を彫った形状です。斜めから見ると、溝の縁が底を隠したり、影を落としたりします。 |
@@ -34,7 +34,11 @@ GLBの長さの単位はメートルです。原点は牌の中心で、正面�
 
 フラット・焼き込み・法線マップの3種類は、三角形1,438枚の共通の形状とUVを使っています。彫りありは白の10,206枚から九筒の165,096枚まで、絵柄によって異なります。[ファイル一覧](manifest.json) に牌ごとの三角形数を記載しています。
 
-読み込み時には頂点カラー、法線、UV、接線を保持してください。テクスチャ一式はGLB内の960 × 1280ピクセルのPNGを取り出したものです。`baseColor` はsRGB、それ以外はリニアで読み込みます。法線マップは接線空間の +Y 形式です。粗さは緑、金属度は青のチャンネルに入っています。彫りありでは白い地の部分にのみテクスチャを使い、絵柄の色はマテリアルと頂点カラーで表現しています。
+## 樹脂の質感とテクスチャ
+
+[樹脂の設定](src/resin.json) では屈折率を1.57、表面の粗さを象牙色の部分で0.177、黄色い背で0.164としています。反射を再現するには、`KHR_materials_ior` と `KHR_materials_specular` の両方に対応したレンダラーをお使いください。フラット・焼き込み・法線マップでは鏡面反射色のマップを使って樹脂と絵柄の光沢を分け、彫りありでは絵柄に個別のマテリアルと頂点カラーを使っています。
+
+読み込み時には頂点カラー、法線、UV、接線を保持してください。テクスチャ一式にはGLBから取り出した960 × 1280ピクセルのPNGを406枚収録しています。`baseColor` と `specularColor` はsRGB、`normal` と `metallicRoughness` はリニアで読み込みます。法線マップは接線空間の +Y 形式です。粗さは緑、金属度は青のチャンネルに入っています。彫りありのカラーマップは象牙色の地の陰影にのみ使います。マテリアルのベースカラー係数をリニア空間で乗算してください。
 
 ![Blenderでレンダリングした彫りあり版の全37種](engraved.png)
 

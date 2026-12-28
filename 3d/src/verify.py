@@ -20,6 +20,9 @@ FINISHES = ("textured", "baked", "normal", "engraved")
 SIZE = np.array([21, 28, 16])
 WIDTH, HEIGHT = 960, 1280
 IVORY = [255, 250, 240]
+RESIN_GAIN = np.array([.84, .864, .923])
+RESIN_IVORY = ((np.array(IVORY) / 255 + .055) / 1.055) ** 2.4 * RESIN_GAIN
+RESIN_RGB = np.rint(255 * (1.055 * RESIN_IVORY ** (1 / 2.4) - .055))
 INK = {"Indigo", "Vermilion", "Emerald", "Burgundy"}
 
 
@@ -186,17 +189,41 @@ def check_geometry(glb, path, code, finish):
     return materials, target, check_solid(parts)
 
 
+def check_resin(doc, materials, target, code, engraved):
+    # The carved face gets its ivory tint from a factor on the original
+    # texture. On the planar faces the tint is already in the color map.
+    extensions = {"KHR_materials_ior"}
+    if not engraved:
+        extensions.add("KHR_materials_specular")
+    check(set(doc.get("extensionsUsed", [])) == extensions, "wrong material extensions")
+    ivory = RESIN_GAIN if engraved and code != "5z" else RESIN_IVORY
+    expected = {"Apricot": ([.84, .432, .085], .164), "Ivory": (ivory, .177)}
+    if not engraved:
+        expected[target] = ([1, 1, 1], 1)
+        spec = materials[target]["extensions"]["KHR_materials_specular"]
+        check(set(spec) == {"specularColorTexture"}, "wrong paint reflectance settings")
+    for name, (color, roughness) in expected.items():
+        mat = materials[name]
+        pbr = mat["pbrMetallicRoughness"]
+        check(mat["extensions"]["KHR_materials_ior"]["ior"] == 1.57 and
+              pbr["roughnessFactor"] == roughness and
+              np.allclose(pbr["baseColorFactor"], [*color, 1], rtol=0, atol=1e-6),
+              "wrong resin profile on " + name)
+
+
 def check_maps(glb, materials, target, code, finish):
     doc = glb.doc
+    check_resin(doc, materials, target, code, finish == "engraved")
     slots = set() if finish == "engraved" and code == "5z" else {"baseColor"}
-    if finish in ("normal", "textured"):
-        slots.add("metallicRoughness")
+    if finish != "engraved":
+        slots.update(("metallicRoughness", "specularColor"))
     if finish == "normal":
         slots.add("normal")
     maps = {}
     sources = set()
     for name, material in materials.items():
-        for group in (material, material["pbrMetallicRoughness"]):
+        spec = material.get("extensions", {}).get("KHR_materials_specular", {})
+        for group in (material, material["pbrMetallicRoughness"], spec):
             for key, link in group.items():
                 if not key.endswith("Texture"):
                     continue
@@ -213,13 +240,20 @@ def check_maps(glb, materials, target, code, finish):
                           im.size == (WIDTH, HEIGHT), "incorrect map size or format")
                     rgb = np.asarray(im)
                 if slot == "baseColor":
-                    base = IVORY
+                    base = IVORY if finish == "engraved" else RESIN_RGB
                 elif slot == "normal":
                     base = [128, 128, 255]
                     check(link.get("scale", 1) > 0 and rgb[:, :, 2].min() > 127, "bad normal map")
+                elif slot == "specularColor":
+                    base = [255, 255, 255]
+                    # Encoded in sRGB. Full paint compensates for the 1.57
+                    # resin IOR to retain a normal-incidence reflectance of 4%.
+                    check(np.all(rgb == rgb[:, :, :1]) and rgb.min() == (255 if code == "5z" else 233),
+                          "bad paint reflectance map")
                 else:
-                    base = [255, 163, 0]
-                    check(rgb[:, :, 2].max() == 0 and rgb[:, :, 1].min() > 0, "bad roughness map")
+                    base = [255, 45, 0]
+                    check(rgb[:, :, 0].min() == 255 and rgb[:, :, 2].max() == 0 and
+                          rgb[:, :, 1].min() == 45, "bad roughness map")
                 check(np.all(rgb[SHOULDER] == base), "map spills onto shoulder: " + slot)
                 check(np.all(rgb == base) == (code == "5z"), "incorrect blank map: " + slot)
                 maps[slot] = payload

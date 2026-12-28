@@ -1,6 +1,6 @@
 # Japanese Mahjong Tiles
 
-[日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.0.0)
+[日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.1.0)
 
 Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit.
 
@@ -10,9 +10,9 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 ## 3D tiles
 
-Each design comes in four finishes. Drag the tiles in the [offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-viewer.zip) to compare how their markings catch the light. The GLBs include their textures, and the Blender file has one scene per finish.
+All 37 designs share a polished ivory-colored resin body and a honey-yellow back. Choose Flat, Baked, Normal map or Engraved for the markings. Drag the tiles in the [offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-viewer.zip) to compare how their markings catch the light. The GLBs include their textures, and the Blender file has one scene per finish.
 
-[148 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-glb.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-textures.zip) · [3D guide and catalogues](3d/README.md)
+[148 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-glb.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-textures.zip) · [3D guide and catalogues](3d/README.md)
 
 ![East, five circles, one bamboo and five characters in four 3D finishes](3d/finishes.png)
 
@@ -42,7 +42,7 @@ For `0m.svg`, `0p.svg` and `0s.svg`, prefix the usual path with `dotted/`. For e
 
 ## Offline SVG viewer
 
-[Download the SVG set](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip), unzip it and open [index.html](index.html) in a browser. Choose a view, toggle **Dot on red fives**, compare finishes and save individual SVGs.
+[Download the SVG set](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-svg.zip), unzip it and open [index.html](index.html) in a browser. Choose a view, toggle **Dot on red fives**, compare finishes and save individual SVGs.
 
 ## File names
 

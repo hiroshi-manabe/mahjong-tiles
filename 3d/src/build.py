@@ -37,6 +37,7 @@ def prepare(base, codes):
 
 def build(folder, codes):
     import finishes
+    import resin
     folder.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory() as tmp:
         base=Path(tmp)
@@ -44,11 +45,11 @@ def build(folder, codes):
         if paint:
             run(['node',str(ROOT/'src/paint.mjs'),tmp,*paint],check=True)
         prepare(base,codes)
+        # Calibrate paint against the original base first. The resin pass
+        # reads the coverage from those intermediate maps and changes only
+        # the exposed body, including the unpainted fraction at the edges.
         finishes.apply(base,paint)
-        for code in codes:
-            for finish in ('textured','baked','normal','engraved'):
-                path=base/'models'/f'{code}-{finish}.glb'
-                shutil.copyfile(path,folder/path.name)
+        resin.apply(base,folder,codes)
 
 
 if __name__=='__main__':

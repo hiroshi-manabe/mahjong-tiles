@@ -4,9 +4,11 @@ Open the standalone `index.html` from the release in a current browser with WebG
 
 Choose a tile from the rack or use the two arrows beside its name. On a narrow screen, open **All tiles**. The three red fives are grouped together. The white dragon (白) has an intentionally blank face.
 
+All four finishes share a polished ivory-colored resin body and a honey-yellow back. Select **Angle** and move the **Light** slider to follow the reflections across the face and rounded edges.
+
 | Finish | Markings |
 | --- | --- |
-| Flat | Matte ink on a smooth face. |
+| Flat | Solid ink on a smooth resin face. |
 | Baked | Fixed groove highlights and shadows in a color texture. |
 | Normal map | Apparent grooves respond to moving light on a flat surface. |
 | Engraved | Real recesses in the mesh. Keep vertex colors enabled in other renderers. |
@@ -20,6 +22,8 @@ Choose a tile from the rack or use the two arrows beside its name. On a narrow s
 - Pinch or scroll to zoom. At higher magnification, hold Shift and drag to pan, or use two fingers.
 - On the tile rack, arrow keys select a tile. With the model area focused, arrow keys rotate the models, + and − zoom, and Home resets the view. Double-clicking also resets the view.
 - Each **GLB** link downloads the colored model with its original finish, even in Clay or Wireframe mode. Downloads remain available in browsers with gzip decompression if WebGL 2 is disabled.
+
+When importing the GLBs elsewhere, use a renderer that supports `KHR_materials_ior` and `KHR_materials_specular` together. The latter keeps the ink and resin reflections distinct in the three texture-based finishes.
 
 ## Rebuild
 

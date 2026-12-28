@@ -1,6 +1,6 @@
 # 麻雀牌のSVGと3Dモデル
 
-[English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.0.0)
+[English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.1.0)
 
 日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。
 
@@ -10,9 +10,9 @@
 
 ## 3Dモデル
 
-全37種に、フラット、陰影の焼き込み、法線マップ、実際に溝を彫ったモデルの4種類があります。[3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-viewer.zip) では、牌を回したり光の向きを変えたりしながら、4種類を並べて比較できます。GLBは牌ごとにテクスチャを内蔵し、Blender版は仕上げごとにシーンを分けています。
+全37種で、象牙色の樹脂の光沢と、少し艶の強い黄背を揃えました。絵柄の仕上げはフラット、陰影の焼き込み、法線マップ、実際に溝を彫ったモデルの4種類です。[3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-viewer.zip) では、牌を回したり光の向きを変えたりしながら、4種類を並べて比較できます。GLBは牌ごとにテクスチャを内蔵し、Blender版は仕上げごとにシーンを分けています。
 
-[GLB全148点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-glb.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles.blend) · [テクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-3d-textures.zip) · [3Dモデルの仕様と全牌一覧](3d/README.ja.md)
+[GLB全148点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-glb.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles.blend) · [テクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-textures.zip) · [3Dモデルの仕様と全牌一覧](3d/README.ja.md)
 
 ![東・五筒・一索・五萬の3Dモデル。各行の左からフラット、焼き込み、法線マップ、彫りあり](3d/finishes.png)
 
@@ -42,7 +42,7 @@
 
 ## SVGのオフラインビューアー
 
-[SVG一式をダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.0.0/mahjong-tiles-svg.zip) して展開し、[index.html](index.html) をブラウザーで開いてください。牌の向きを選び、**Dot on red fives** でポッチの有無を切り替えられます。彫りの有無も見比べながら、牌ごとにSVGを保存できます。
+[SVG一式をダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-svg.zip) して展開し、[index.html](index.html) をブラウザーで開いてください。牌の向きを選び、**Dot on red fives** でポッチの有無を切り替えられます。彫りの有無も見比べながら、牌ごとにSVGを保存できます。
 
 ## ファイル名
 
