@@ -1,11 +1,10 @@
 import {handLimit} from './state.mjs';
+import {face,rowKeys} from './row.mjs';
 
 // Coordinates in the same 120 × 160 units as an upright tile SVG.
 // Lay out the illustration once, then use these boxes for both hit testing
 // and full-resolution export. Gaps belong to groups, not individual faces.
 export const tileW=120,tileH=160;
-export const face=code=>code.startsWith('0')?'5'+code[1]:code;
-export const tileOrder=code=>'mpsz'.indexOf(code[1])*100+Number(face(code)[0])*3+(code[0]==='0'?(code.length>2?0:1):2);
 export function calledIndex(type,from){
   if(type==='ankan')return -1;
   if(type==='chi'||from==='left')return 0;
@@ -85,14 +84,19 @@ export function diagram(model,{slots=false}={}){
     }
     cursor+=tileW;
   }
-  model.hand.forEach((code,i)=>row(code,'h'+i));
+  const separate=model.separateDraw!==false;
+  const keys=rowKeys(model);
+  // Insert placeholders before a separate draw, or after all joined tiles.
   if(slots){
     const capacity=handLimit(model.melds.length);
-    for(let i=model.hand.length;i<capacity;i++)row(null,'empty'+i);
+    const start=separate?model.hand.length:keys.length;
+    const empty=Array.from({length:capacity-model.hand.length},(_,i)=>'empty'+(model.hand.length+i));
+    keys.splice(start,0,...empty);
+    if(!model.draw)keys.push('draw');
   }
-  if(slots||model.draw){
-    if(cursor)cursor+=44;
-    row(model.draw,'draw');
+  for(const key of keys){
+    if(key==='draw'&&cursor&&separate)cursor+=44;
+    row(key==='draw'?model.draw:key[0]==='h'?model.hand[+key.slice(1)]:null,key);
   }
   for(const [index,group] of model.melds.entries()){
     const {boxes,w}=meldLayout(group,model.back);
@@ -110,33 +114,54 @@ export function diagram(model,{slots=false}={}){
     hits.push({key:'m'+index,x:cursor,y:-h,w,h});
     cursor+=w;
   }
-  // The hit regions include empty positions and the top of an added kan.
-  const rowHeight=Math.max(0,...hits.map(box=>-box.y));
-  // The stick is independent of sideways tiles in the river.
-  if(model.riichi){
-    if(cursor<396)for(const box of [...pieces,...hits])box.x+=(396-cursor)/2;
-    const x=Math.max(0,(cursor-396)/2);
-    const bottom=rowHeight?-(rowHeight+26):0;
-    pieces.push({code:'stick',angle:0,x,y:bottom-stick,w:396,h:stick});
-    cursor=Math.max(cursor,396);
+  // Indicators lie face-up to the right. Keep the river and stick centered
+  // on the hand even when a kan adds another indicator.
+  const handWidth=cursor;
+  let indicatorLabel;
+  if(model.indicators?.length){
+    const width=model.indicators.length*tileW;
+    const labelWidth=208;
+    if(cursor)cursor+=70;
+    const mid=cursor+Math.max(width,labelWidth)/2;
+    indicatorLabel={x:mid-labelWidth/2,y:14,w:labelWidth,h:46};
+    const h=depth+edge;
+    for(const [i,code] of model.indicators.entries()){
+      const box={x:mid-width/2+i*tileW,y:-h,w:tileW,h};
+      pieces.push({...box,code,angle:0});
+      hits.push({...box,key:'i'+i});
+    }
+    cursor+=Math.max(width,labelWidth);
   }
-  const pad=model.bg==='transparent'?6:32;
-  let top=Math.max(rowHeight,...pieces.map(p=>-p.y));
+  // Stack upward from the hand. A rotated river gets its stick on the far side.
   const river=model.riverVisible&&riverLayout(model,slots,bounds);
+  const stickAbove=river&&model.river.length&&model.riverRotated;
+  let top=Math.max(0,...hits.map(box=>-box.y));
+  const mid=(handWidth||cursor)/2;
+  const stickWidth=396;
+  const side=Math.max(model.riichi?stickWidth/2:0,river?river.w/2:0);
+  const left=Math.max(0,side-mid),width=left+Math.max(cursor,mid+side);
+  function addStick(){
+    top+=stick+(top?26:0);
+    pieces.push({code:'stick',angle:0,x:mid-stickWidth/2,y:-top,w:stickWidth,h:stick});
+  }
+  if(model.riichi&&!stickAbove)addStick();
   if(river){
-    const width=Math.max(cursor,river.w);
-    for(const box of [...pieces,...hits])box.x+=(width-cursor)/2;
     top+=river.h+(top?bounds.gap:0);
     for(const box of [...river.pieces,...river.hits]){
-      box.x+=(width-river.w)/2;
+      box.x+=mid-river.w/2;
       box.y-=top;
     }
     pieces.push(...river.pieces);
     hits.push(...river.hits);
-    cursor=width;
   }
-  for(const box of [...pieces,...hits]){box.x+=pad;box.y+=pad+top}
-  return {w:cursor+2*pad,h:top+2*pad,pieces,hits,...(solid?{view:'3d'}:{})};
+  if(model.riichi&&stickAbove)addStick();
+  const pad=model.bg==='transparent'?6:32;
+  const bottom=indicatorLabel?indicatorLabel.y+indicatorLabel.h:0;
+  const boxes=[...pieces,...hits];
+  if(indicatorLabel)boxes.push(indicatorLabel);
+  for(const box of boxes){box.x+=pad+left;box.y+=pad+top}
+  return {w:width+2*pad,h:top+bottom+2*pad,pieces,hits,
+    ...(indicatorLabel?{indicatorLabel}:{}),...(solid?{view:'3d'}:{})};
 }
 
 // A call from the left is shown sideways at the left even for a high chi.

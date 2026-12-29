@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {handLimit,validHand,handFragment,parseHandFragment,handNotation,parseNotation,
-  withHandDefaults,riverLimit,parseRiverNotation} from './state.mjs';
+  withHandDefaults,riverLimit,indicatorLimit,parseRiverNotation} from './state.mjs';
 
 const codes=Object.keys(JSON.parse(readFileSync(new URL('../../3d/manifest.json',import.meta.url))).tiles);
 const sample={
@@ -118,16 +118,19 @@ test('invalid data is rejected without imposing gameplay rules',()=>{
   }
 });
 
-test('legacy snapshots upgrade to a flat hand without revealing a river',()=>{
+test('legacy snapshots upgrade to a flat hand with a separate draw and no river or indicators',()=>{
   const legacy=parseHandFragment('#hand1=AboHCBCDTPQbAWVXEkkk');
   const updated=withHandDefaults(legacy);
-  assert.deepEqual(updated,{...sample,view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null});
+  assert.deepEqual(updated,{...sample,view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null,
+    separateDraw:true,drawIndex:null,indicators:[]});
   assert.deepEqual(legacy,sample);
   assert.equal(withHandDefaults(null),null);
-  assert.equal(handFragment(updated),'#hand2=AboHCBCDTPQbAWVXEkkkAAA');
+  assert.equal(handFragment(updated),'#hand3=AboHCBCDTPQbAWVXEkkkAAAAA');
   assert.deepEqual(parseHandFragment(handFragment(updated)),updated);
   updated.river.push('1m');
+  updated.indicators.push('2p');
   assert.deepEqual(withHandDefaults(legacy).river,[]);
+  assert.deepEqual(withHandDefaults(legacy).indicators,[]);
 });
 
 test('old declaration tiles are dropped without changing the stick or the river',()=>{
@@ -167,7 +170,7 @@ test('the 3D example stores a rotated river and the position of the sideways dis
     river:parseRiverNotation('1z9m3z1p2s8p 9s7m6s3p4m9p')};
   assert.equal(handFragment(v),hash);
   assert.deepEqual(parseHandFragment(hash),v);
-  assert.deepEqual(withHandDefaults(v),v);
+  assert.deepEqual(withHandDefaults(v),{...v,separateDraw:true,drawIndex:null,indicators:[]});
   assert.equal(v.river[v.riverRiichi],'4m');
   const upright={...v,riverRotated:false};
   assert.equal(handFragment(upright),'#hand2=AboHCBCDTPQbAWVXEkkkDMLeIgKVRcGZMDS');
@@ -199,7 +202,7 @@ test('hand2 snapshots preserve hidden rivers, back colors, marked positions, and
 });
 
 test('hand2 validates the complete set of fields, tile codes and discard index',()=>{
-  const v={...withHandDefaults(sample),river:['1p','2s']};
+  const v={...parseHandFragment('#hand2=AboHCBCDTPQbAWVXEkkkAAA'),river:['1p','2s']};
   for(const fields of [{view:'2d'},{view:3},{river:null},{river:[null]},{river:new Array(1)},
     {river:['0z']},{river:['5s-dotted']},{river:Array(25).fill('9m')},{riverVisible:1},
     {riverRotated:'true'},{riverRiichi:2},{riverRiichi:1.5},{riverRiichi:-1},{riverRiichi:'0'},
@@ -212,5 +215,55 @@ test('hand2 validates the complete set of fields, tile codes and discard index',
     delete partial[key];
     assert.equal(validHand(partial),false);
     assert.equal(validHand({...sample,[key]:v[key]}),false);
+  }
+});
+
+test('hand3 preserves draw identity, joined position and all indicator codes',()=>{
+  assert.equal(indicatorLimit,5);
+  const old=parseHandFragment('#hand2=AboHCBCDTPQbAWVXEkkkHMLeIgKVRcGZMDS');
+  for(const separateDraw of [true,false])for(const drawIndex of [null,0,4,old.hand.length]){
+    for(const [i,k] of codes.entries()){
+      const indicators=[k,...codes.slice(0,i%indicatorLimit)];
+      const v={...old,separateDraw,drawIndex,indicators};
+      const hash=handFragment(v);
+      assert.match(hash,/^#hand3=[A-Za-z0-9_-]+$/);
+      assert.deepEqual(parseHandFragment(hash),v);
+      assert.deepEqual(withHandDefaults(parseHandFragment(hash)),v);
+    }
+  }
+  const partial={...withHandDefaults(sample),hand:[],draw:null,separateDraw:false,indicators:['5z']};
+  assert.deepEqual(parseHandFragment(handFragment(partial)),partial);
+  const full={...partial,hand:codes.slice(0,13),draw:'0p-dotted',melds:[],drawIndex:13};
+  assert.deepEqual(parseHandFragment(handFragment(full)),full);
+});
+
+test('hand3 stores the maximum hand and rejects partial or malformed links',()=>{
+  const v={...withHandDefaults(sample),hand:['1z'],draw:'0s-dotted',riichi:true,
+    melds:Array.from({length:4},()=>({type:'ankan',from:'left',tiles:Array(4).fill('1m')})),
+    view:'3d',riverVisible:true,riverRotated:true,river:codes.slice(0,riverLimit),riverRiichi:23,
+    separateDraw:false,drawIndex:1,indicators:['1m','0p','0s-dotted','4z','7z']};
+  const hash=handFragment(v);
+  assert.equal(hash.length,7+60);
+  assert.deepEqual(parseHandFragment(hash),v);
+  for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
+  const prefix='#hand3=AboHCBCDTPQbAWVXEkkk';
+  for(const tail of ['QAAAA','IAAJB0','IAAAA0','IAAABo','IAAAB_','IAAAGABCDEF']){
+    assert.equal(parseHandFragment(prefix+tail),null);
+  }
+  assert.equal(parseHandFragment('#hand3=AooAAIAABA'),null);
+});
+
+test('hand3 rejects invalid presentation fields or draw positions',()=>{
+  const v=withHandDefaults(sample);
+  for(const fields of [{separateDraw:0},{drawIndex:'1'},{drawIndex:-1},{drawIndex:1.5},
+    {drawIndex:8},{draw:null,drawIndex:0},{hand:null,drawIndex:0},{indicators:null},
+    {indicators:[null]},{indicators:['8z']},{indicators:new Array(1)},{indicators:Array(6).fill('2m')},
+    {view:'bad'},{riverRiichi:0},{extra:0}]){
+    assert.equal(validHand({...v,...fields}),false);
+    assert.equal(handFragment({...v,...fields}),null);
+  }
+  for(const key of ['separateDraw','drawIndex','indicators']){
+    const partial={...v};delete partial[key];
+    assert.equal(validHand(partial),false);
   }
 });

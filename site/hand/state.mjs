@@ -14,18 +14,28 @@ const hsFields=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const hsTiles=(a,max)=>Array.isArray(a)&&a.length<=max
   &&Array.from(a).every(k=>k!==null&&hsCodes.includes(k));
 const hsLegacy=['hand','draw','melds','riichi','back','bg'];
-const hsCurrent=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
+const hsRiver=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
+const hsCurrent=[...hsRiver,'separateDraw','drawIndex','indicators'];
 export const riverLimit=24;
+export const indicatorLimit=5;
 
-// Upgrade a validated hand1 snapshot when opening it in the editor.
+// Upgrade validated hand1 and hand2 snapshots when opening them in the editor.
 export function withHandDefaults(v){
-  return v==null?null:{view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null,...v};
+  return v==null?null:{view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null,
+    separateDraw:true,drawIndex:null,indicators:[],...v};
 }
 
 function hsValidRiver(v){
   return (v.view==='flat'||v.view==='3d')&&hsTiles(v.river,riverLimit)
     &&typeof v.riverVisible==='boolean'&&typeof v.riverRotated==='boolean'
     &&(v.riverRiichi===null||(Number.isInteger(v.riverRiichi)&&v.riverRiichi>=0&&v.riverRiichi<v.river.length));
+}
+
+// Keep the draw's insertion point when switching back to a separate draw.
+function hsValidDisplay(v){
+  return typeof v.separateDraw==='boolean'&&hsTiles(v.indicators,indicatorLimit)
+    &&(v.drawIndex===null||(v.draw!==null&&Number.isInteger(v.drawIndex)
+      &&v.drawIndex>=0&&v.drawIndex<=v.hand.length));
 }
 
 // A kan occupies three positions even though the illustration shows four tiles.
@@ -44,9 +54,11 @@ function hsFitRow(row,limit){
 
 // Enforce slot capacity while allowing partial hands and ambiguous shapes.
 export function validHand(v){
-  return (hsFields(v,hsLegacy)||(hsFields(v,hsCurrent)&&hsValidRiver(v)))
+  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsCurrent))
     &&Array.isArray(v.melds)&&hsTiles(v.hand,handLimit(v.melds.length))
     &&hsCodes.includes(v.draw)
+    &&(!Object.hasOwn(v,'river')||hsValidRiver(v))
+    &&(!Object.hasOwn(v,'indicators')||hsValidDisplay(v))
     &&typeof v.riichi==='boolean'&&hsBacks.includes(v.back)&&hsBackgrounds.includes(v.bg)
     &&Array.from(v.melds).every(m=>
       hsFields(m,['type','from','tiles'])&&hsTypes.includes(m.type)&&hsSources.includes(m.from)
@@ -55,7 +67,7 @@ export function validHand(v){
 
 export function handFragment(v){
   if(!validHand(v))return null;
-  // Both link formats reserve the third character for the former standalone
+  // All link formats reserve the third character for the former standalone
   // declaration tile. Leave it empty so the remaining offsets stay stable.
   const style=10*hsBackgrounds.indexOf(v.bg)+2*hsBacks.indexOf(v.back)+Number(v.riichi);
   const tile=k=>hsAlphabet[hsCodes.indexOf(k)];
@@ -67,15 +79,20 @@ export function handFragment(v){
   if(!Object.hasOwn(v,'river'))return '#hand1='+out;
   // hand2 appends flags, discard count, one-based riichi position (0 for
   // none), and the discards in chronological order even when rotated.
-  const flags=(v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0);
-  return '#hand2='+out+hsAlphabet[flags]+hsAlphabet[v.river.length]
+  const flags=(v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0)|(v.separateDraw===false?8:0);
+  out+=hsAlphabet[flags]+hsAlphabet[v.river.length]
     +hsAlphabet[v.riverRiichi===null?0:v.riverRiichi+1]+v.river.map(tile).join('');
+  if(!Object.hasOwn(v,'indicators'))return '#hand2='+out;
+  // hand3 adds the joined flag, one-based draw position (0 for default),
+  // then an explicit count so truncated indicator lists fail validation.
+  return '#hand3='+out+hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
+    +hsAlphabet[v.indicators.length]+v.indicators.map(tile).join('');
 }
 
 export function parseHandFragment(hash){
-  // The longest hand has four kans. Only v1 permits the draw inline.
-  if(typeof hash!=='string'||!/^#hand[12]=[A-Za-z0-9_-]{5,53}$/.test(hash))return null;
-  const legacy=hash.startsWith('#hand1=');
+  // The longest hand has four kans, 24 discards and five indicators.
+  if(typeof hash!=='string'||!/^#hand[123]=[A-Za-z0-9_-]{5,60}$/.test(hash))return null;
+  const version=Number(hash[5]),legacy=version===1;
   const data=Array.from(hash.slice(7),c=>hsAlphabet.indexOf(c));
   const [style,draw,oldDiscard,count,groups]=data;
   const limit=handLimit(groups);
@@ -97,12 +114,20 @@ export function parseHandFragment(hash){
   }else{
     if(pos+3>data.length)return null;
     const flags=data[pos++],length=data[pos++],riichi=data[pos++];
-    if(flags>7||length>riverLimit||riichi>length)return null;
+    if(flags>(version===3?15:7)||length>riverLimit||riichi>length)return null;
     v.view=flags&1?'3d':'flat';
     v.riverVisible=!!(flags&2);
     v.riverRotated=!!(flags&4);
     v.riverRiichi=riichi===0?null:riichi-1;
     v.river=take(length);
+    if(version===3){
+      if(pos+2>data.length)return null;
+      const index=data[pos++],count=data[pos++];
+      if(count>indicatorLimit)return null;
+      v.separateDraw=!(flags&8);
+      v.drawIndex=index===0?null:index-1;
+      v.indicators=take(count);
+    }
   }
   if(pos!==data.length)return null;
   return validHand(v)?v:null;

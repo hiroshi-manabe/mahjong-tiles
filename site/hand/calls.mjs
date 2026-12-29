@@ -1,11 +1,12 @@
 import {handLimit} from './state.mjs';
-import {face,buildMeld} from './layout.mjs';
+import {buildMeld} from './layout.mjs';
+import {face,removeRowTile} from './row.mjs';
 
 // Plan against a copy. The dialog, enabled choices and final edit all use the
 // same result. Every tile in the row (even the called tile) can be regrouped.
 export function planMeld(model,group,index=-1,{autoInk=true}={}){
-  const hand=model.hand.slice(),melds=model.melds.slice();
-  let draw=model.draw;
+  const next={...model,hand:model.hand.slice(),melds:model.melds.slice()};
+  const {hand,melds}=next;
   const {type,from}=group,tiles=group.tiles.slice();
   const upgrade=type!=='kakan'?-1:melds.findIndex((g,i)=>
     (index<0||i===index)&&g.type==='pon'&&face(g.tiles[0])===face(tiles[0]));
@@ -20,11 +21,10 @@ export function planMeld(model,group,index=-1,{autoInk=true}={}){
   for(let i=start;i<tiles.length;i++){
     const k=face(tiles[i]);
     let pos=hand.indexOf(tiles[i]);
-    if(pos<0&&draw!==tiles[i])pos=hand.findIndex(c=>face(c)===k);
-    if(pos<0&&(!draw||face(draw)!==k))continue;
-    const tile=pos<0?draw:hand.splice(pos,1)[0];
-    if(pos<0){draw=null;usedDraw=true}
-    taken.push(tile);
+    if(pos<0&&next.draw!==tiles[i])pos=hand.findIndex(c=>face(c)===k);
+    if(pos<0&&(!next.draw||face(next.draw)!==k))continue;
+    if(pos<0)usedDraw=true;
+    taken.push(removeRowTile(next,pos<0?'draw':'h'+pos));
   }
   if(autoInk&&taken.length){
     // Keep red fives visible, including in the two middle positions of a kan.
@@ -43,10 +43,10 @@ export function planMeld(model,group,index=-1,{autoInk=true}={}){
   if(at<0)melds.unshift(meld);
   else melds[at]=meld;
   const max=handLimit(melds.length);
-  const moved=hand.length>max&&!draw;
-  if(moved)draw=hand.pop();
+  const moved=hand.length>max&&!next.draw;
+  if(moved)next.draw=hand.pop();
   if(hand.length>max)return null;
-  return {next:{...model,hand,draw,melds},meld,at,promoted,taken,moved,
+  return {next,meld,at,promoted,taken,moved,
     usedDraw,added:tiles.length-start-taken.length};
 }
 

@@ -54,13 +54,18 @@
 <div class="horizontal" id="below">
 <div class="bar"><strong id="count" role="status"></strong><span id="hint" class="muted"></span></div>
 <div class="bar minor">
+<label id="spacing"><input id="separateDraw" type="checkbox" checked><span data-t="separateDraw"></span></label>
 <button id="sort" data-icon="sort" data-label="sort"></button><button id="notation" data-icon="entry" data-label="notation"></button><button id="clear" data-icon="clear" data-label="clear"></button>
 </div>
 </div>
 <div id="panels">
 <section class="panel" id="tilePanel">
 <div class="horizontal"><h2 data-t="tiles"></h2>
-<div id="targets" class="segments"><button data-target="add" id="handTarget"></button><button data-target="draw" id="drawTarget"></button><button data-target="river" id="riverTarget" hidden></button></div></div>
+<div id="targets" class="segments"><button data-target="add" id="handTarget"></button><button data-target="draw" id="drawTarget"></button><button data-target="indicators" id="indicatorTarget"></button><button data-target="river" id="riverTarget" hidden></button></div></div>
+<div id="indicatorTools" class="horizontal" hidden>
+<span id="indicatorHelp" role="status"></span>
+<button id="indicatorClear" data-icon="clear" data-tip="indicatorClear"></button>
+</div>
 <div id="prompt" class="horizontal" hidden><span role="status" id="pending"></span><button data-t="cancel" id="cancelPick"></button></div>
 <div id="selection" class="horizontal" hidden>
 <strong id="selected"></strong><div class="bar minor">

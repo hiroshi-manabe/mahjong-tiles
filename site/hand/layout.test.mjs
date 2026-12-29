@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tileW,tileH,tileOrder,buildMeld,meldLayout,diagram} from './layout.mjs';
+import {tileW,tileH,buildMeld,meldLayout,diagram} from './layout.mjs';
+import {tileOrder,sortRow} from './row.mjs';
 
 const base={hand:[],draw:null,melds:[],back:'blue',bg:'transparent',riichi:false};
 const sources=['left','across','right'];
@@ -116,18 +117,24 @@ test('riichi adds only a centered stick and leaves the hand and draw upright',()
   }
 });
 
-test('toggling the stick never changes river tiles or the sideways marker',()=>{
+test('the stick follows river rotation without changing the tiles or the sideways marker',()=>{
   for(const view of ['flat','3d'])for(const riverRotated of [false,true])for(const riverRiichi of [null,2]){
     const model={...base,view,hand:['1z','2z'],river:['1p','2p','3p'],riverVisible:true,riverRotated,riverRiichi};
     for(const slots of [false,true]){
       const before=diagram(model,{slots}),after=diagram({...model,riichi:true},{slots});
       // In a compact image the stick may be wider than either row.
-      const river=layout=>layout.pieces.filter(p=>p.code.endsWith('p')).map(p=>({...p,x:p.x-layout.w/2}));
+      const river=layout=>layout.pieces.filter(p=>p.code.endsWith('p')).map(p=>({...p,x:p.x-layout.w/2,
+        y:p.y-(riverRotated?layout.h-before.h:0)}));
       assert.deepEqual(river(after),river(before));
       assert.equal(river(after).filter(p=>p.angle%2).length,Number(riverRiichi!==null));
       assert.deepEqual(after.hits.map(p=>p.key),before.hits.map(p=>p.key));
       assert.equal(after.pieces.length,before.pieces.length+1);
       assert.equal(after.h-before.h,(view==='3d'?46:42)+26);
+      const stick=after.pieces.find(p=>p.code==='stick');
+      const row=after.pieces.filter(p=>p.code.endsWith('p'));
+      if(riverRotated)assert.equal(stick.y+stick.h+26,Math.min(...row.map(b=>b.y)));
+      else assert.ok(stick.y>Math.max(...row.map(b=>b.y+b.h)));
+      assert.equal(center(stick),after.w/2);
     }
   }
 });
@@ -175,9 +182,11 @@ test('turn the complete river, including the riichi tile and the short row, whil
     const row=getRiver(upright),opposite=getRiver(rotated);
     const bottom=Math.max(...row.map(b=>b.y+b.h));
     const stick=rotated.pieces.find(b=>b.code==='stick');
-    assert.ok(bottom<stick.y);
+    const far=Math.min(...opposite.map(b=>b.y));
+    assert.ok(bottom<upright.pieces.find(b=>b.code==='stick').y);
+    assert.ok(stick.y+stick.h<far);
     assert.equal(center(stick),rotated.w/2);
-    assert.deepEqual(rotated.pieces.filter(b=>!river.includes(b.code)),upright.pieces.filter(b=>!river.includes(b.code)));
+    assert.deepEqual(rotated.pieces.find(b=>b.code==='5z'),upright.pieces.find(b=>b.code==='5z'));
     const discardHits=rotated.hits.filter(b=>b.key.startsWith('r'));
     assert.deepEqual(discardHits.map(b=>b.key),river.map((_,i)=>'r'+i));
     assert.equal(discardHits[0].x+tileW,rotated.w-6);
@@ -188,8 +197,57 @@ test('turn the complete river, including the riichi tile and the short row, whil
       assert.equal(a.angle,i===10?-1:0);
       assert.equal(b.angle,a.angle+2);
       assert.equal(a.x+b.x+b.w,rotated.w);
-      assert.equal(a.y+b.y+b.h,bottom+6);
+      assert.equal(a.y+b.y+b.h,bottom+far);
       assert.ok(inside(discardHits[i],b));
+    }
+  }
+});
+
+test('joined rows place the draw alongside occupied tiles, keeping empty positions and meld gaps independent',()=>{
+  for(const view of ['flat','3d'])for(const slots of [false,true])for(const n of [0,3,10]){
+    const melds=[buildMeld('pon','left','2p')];
+    const v={...base,view,hand:Array(n).fill('3m'),draw:'1m',melds,separateDraw:false};
+    const hits=()=>diagram(v,{slots}).hits;
+    const byKey=key=>hits().find(b=>b.key===key);
+    assert.equal(byKey('draw').x,n*tileW+6);
+    assert.equal(byKey('m0').x,(slots?11:n+1)*tileW+82+6);
+    sortRow(v);
+    assert.equal(hits()[0].key,'draw');
+    assert.equal(byKey('m0').x,(slots?11:n+1)*tileW+82+6);
+    v.separateDraw=true;
+    const width=(slots?10:n)*tileW;
+    assert.equal(byKey('draw').x,width+(width?44:0)+6);
+    assert.equal(byKey('m0').x,byKey('draw').x+tileW+82);
+  }
+});
+
+test('one to five labeled indicators stay separate and face up, without shifting the river or the stick',()=>{
+  for(const view of ['flat','3d'])for(const slots of [false,true])for(const riverRotated of [false,true]){
+    for(const n of [0,1,13])for(const count of [1,2,5]){
+      const v={...base,view,hand:Array(n).fill('2m'),riichi:true,riverVisible:true,riverRotated,
+        river:discards,riverRiichi:10,indicators:['4p','0p-dotted','5z','6z','7z'].slice(0,count)};
+      const layout=diagram(v,{slots}),{indicatorLabel:label,hits,pieces,w,h}=layout;
+      const frame={x:0,y:0,w,h};
+      assert.ok(inside(label,frame));
+      for(const b of [...pieces,...hits])assert.ok(inside(b,frame));
+      const indicators=hits.filter(b=>b.key.startsWith('i'));
+      assert.equal(indicators.length,count);
+      assert.equal(center(label),(indicators[0].x+indicators.at(-1).x+tileW)/2);
+      for(const [i,box] of indicators.entries()){
+        assert.equal(box.key,'i'+i);
+        assert.ok(box.y+box.h<label.y);
+        const tile=pieces.find(p=>inside(p,box));
+        assert.equal(tile.code,v.indicators[i]);
+        assert.equal(tile.angle,0);
+        assert.ok(!tile.standing);
+      }
+      if(n||slots){
+        const plain=diagram({...v,indicators:[]},{slots});
+        const upper=layout=>layout.pieces.filter(p=>p.code==='stick'||discards.includes(p.code));
+        assert.deepEqual(upper(layout),upper(plain));
+        const riverHits=layout=>layout.hits.filter(b=>b.key.startsWith('r'));
+        assert.deepEqual(riverHits(layout),riverHits(plain));
+      }
     }
   }
 });

@@ -47,6 +47,8 @@ main.wrap{padding-top:18px;padding-bottom:32px}
 #hits [aria-pressed=true],.piece:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 @media(hover:hover){#hits button:hover,.piece:enabled:hover{background:#e8fffc15;outline:2px solid #f3bc51;outline-offset:1px}}
 #below{margin:8px 0 17px;min-height:34px}
+#spacing{display:flex;align-items:center;gap:6px;margin-right:8px;min-height:33px;font-size:13px;font-weight:550;cursor:pointer;white-space:nowrap}
+#spacing input{accent-color:var(--tea);margin:0;width:16px;height:16px;cursor:pointer}
 #count{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #panels{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(420px,1fr);gap:20px;align-items:start}
 .panel{padding:clamp(16px,1.6vw,24px);border-radius:15px;border:1px solid var(--line);background:var(--white);box-shadow:0 2px 5px #183c3110}
@@ -54,7 +56,7 @@ main.wrap{padding-top:18px;padding-bottom:32px}
 .segments{gap:0;border-radius:8px}
 .segments button{font-size:13px;padding:0 12px;min-height:34px;border-radius:0;border-right:0}
 .segments button:first-child{border-top-left-radius:8px;border-bottom-left-radius:8px}
-.segments button:last-child,#drawTarget:has(+[hidden]){border-top-right-radius:8px;border-bottom-right-radius:8px;border-right:1px solid #cdd8d0}
+.segments button:last-child,#indicatorTarget:has(+[hidden]){border-top-right-radius:8px;border-bottom-right-radius:8px;border-right:1px solid #cdd8d0}
 .segments svg{width:15px;height:15px}
 #selection{margin-top:12px;background:#edf3ed;border-radius:8px;padding:3px 8px 3px 12px;font-size:13px}
 #selection .minor button{min-width:26px;font-size:12px;padding:0 5px}
@@ -227,7 +229,9 @@ h1{font-size:16px}
 #mat[data-bg=white] #hits button.empty{background:#eff5f1;border-color:#9fb9ae;color:#45695d}
 #mat[data-bg=white] #hits button.empty[aria-pressed=true]{background:#fff9ed;border-color:#c48a26;color:#ac7620}
 #hits.picking button:not([data-hit^=m]){cursor:copy}
-#callStatus,#prompt{background:#eaf3eb;color:#184d40;border-radius:8px;font-size:13px;padding:9px 11px;margin-top:12px;font-weight:530}
+#callStatus,#prompt,#indicatorTools{background:#eaf3eb;color:#184d40;border-radius:8px;font-size:13px;padding:9px 11px;margin-top:12px;font-weight:530}
+#tilePanel #indicatorTools{flex-wrap:nowrap;padding:6px 9px;min-height:40px}
+#indicatorClear{color:#a33228;min-height:28px;min-width:28px}
 #prompt button{min-height:27px;font-size:12px;padding-inline:8px}
 #callStatus:empty{display:none}
 #count{color:var(--tea);font-variant-numeric:tabular-nums}
@@ -301,4 +305,20 @@ h1{font-size:16px}
  #targets button{font-size:11px;padding-inline:4px}
  #riverToggle svg{display:none}
  #riverTools button{font-size:11px}
+}
+@media(max-width:680px){
+ #spacing{font-size:12px;gap:4px;margin-right:4px}
+ #spacing input{width:14px;height:14px}
+ #indicatorTools{font-size:12px}
+}
+@media(max-width:530px){
+ #tilePanel>div:first-child{gap:6px}
+ #targets{width:100%}
+ #targets button{flex:1 1 auto;padding-inline:3px}
+ #below{flex-wrap:wrap}
+ #below .minor{margin-left:auto}
+}
+@media(max-width:365px){
+ #spacing,#below button{font-size:11px}
+ #targets button{padding-inline:2px}
 }

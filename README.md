@@ -14,11 +14,15 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 [Open the hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en) · [Try a 3D hand with two calls and a rotated river](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand2=AboHCBCDTPQbAWVXEkkkHMLeIgKVRcGZMDS)
 
-Build a hand with a separate draw and melds. Switch between **Flat** and **3D** at any time. **Riichi stick** shows a 1,000-point stick above the hand independently of the river. In 3D, the hand stands upright while the calls and discards lie on the table.
+Build a hand in **Flat** or **3D**. Turn off **Separate draw** to close the gap without rearranging the tiles. **Sort** then includes the draw. Turn the option back on to return that tile to the right.
+
+Choose **Dora indicators** above the tile palette and select up to five exposed tiles, including any kan indicators. For example, if the four of circles is showing, choose the four. The [3D example](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN) shows the five of circles sorted into the hand and the four displayed separately.
 
 Choose **Add river** and enter up to 24 discards in order, six per row. Select a discard and choose **Sideways** to mark a riichi declaration. **Rotate river 180°** turns the entire arrangement, including the sideways tile. Hiding the river keeps your discards in the browser and omits them from PNGs and links created with **Share**.
 
-Save a PNG with a transparent, felt or white background. Both editor links and image-only links encode the hidden tiles in closed kans. Use a PNG to keep those tiles private.
+**Riichi stick** places a 1,000-point stick above the hand. With a rotated river, the stick moves above the discards.
+
+Save a PNG with a transparent, felt or white background. Editor and image-only links encode the draw and the hidden tiles in closed kans. Use a PNG to keep that information private.
 
 ## Mahjong scenes
 

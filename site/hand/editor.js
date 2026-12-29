@@ -19,6 +19,12 @@ const labels={
   chi:['チー','Chi'],pon:['ポン','Pon'],daiminkan:['大明槓','Open kan'],kakan:['加槓','Added kan'],ankan:['暗槓','Closed kan'],
   sort:['理牌','Sort'],notation:['手牌を入力','Enter tiles'],clear:['全消去','Clear'],apply:['反映する','Apply'],
   append:['手牌','Hand'],draw:['ツモ牌','Draw'],riichiStick:['リーチ棒','Riichi stick'],
+  separateDraw:['ツモ牌を離す','Separate draw'],
+  separateHint:['オフにすると、ツモ牌も含めて理牌できます。','Turn off to include the draw when sorting.'],
+  indicators:['ドラ表示牌','Dora indicators'],indicator:['ドラ表示牌','Dora indicator'],
+  indicatorHelp:['めくった牌を選びます。槓ドラを含めて5枚まで。','Choose the tiles turned face up. Add up to five, including kan indicators.'],
+  indicatorFull:['5枚あります。表示牌を選ぶと差し替えられます。','All five indicators are in use. Select one to replace it.'],
+  indicatorClear:['ドラ表示牌をすべて消去','Clear all dora indicators'],
   cancel:['キャンセル','Cancel'],blankDraw:['ツモ','Draw'],next:['次の牌を追加','Add the next tile'],
   tiles:['牌の選択','Tiles'],calls:['副露・暗槓','Melds'],backs:['暗槓の背色','Kan backs'],bg:['PNGの背景','Background'],
   countHint:['槓子は3枚として数えます。','Each kan counts as three tiles.'],
@@ -75,7 +81,7 @@ function example(key){
     kakan:{...parseNotation('345m234p5688s + 7s'),melds:[buildMeld('kakan','across','6z')]},
     daiminkan:{...parseNotation('345m67p22z + 5p'),melds:[buildMeld('pon','right','7z'),buildMeld('daiminkan','left','8s')]}
   }[key];
-  return {hand:[],draw:null,melds:[],riichi:false,...def};
+  return {hand:[],draw:null,drawIndex:null,melds:[],riichi:false,...def};
 }
 const starterTiles={chi:'3m',pon:'7z',daiminkan:'4p',kakan:'6z',ankan:'1s'};
 const kinds=Object.keys(starterTiles);
@@ -122,12 +128,12 @@ function change(fn,focus='add'){
   const v=copy(current());fn(v);
   if(!validHand(v))return toast(t('full'));
   if(handFragment(v)!==handFragment(current())){push(v);persist()}
-  which=focus;pending=null;render();
+  which=typeof focus==='function'?focus(v):focus;pending=null;render();
 }
 function step(d){
   if(!stack.list[stack.at+d])return;
   stack.at+=d;
-  which=current().riverVisible&&which.startsWith('r')?'river':'add';
+  which=current().riverVisible&&which.startsWith('r')?'river':which.startsWith('i')?'indicators':'add';
   pending=null;persist();render();
 }
 function segments(container,keys,active,fn,describe=t){
@@ -180,6 +186,15 @@ function draw(canvas,layout,bg='transparent'){
     c.drawImage(img,-a/2,-b/2,a,b);
     c.restore();
   }
+  if(layout.indicatorLabel){
+    const {x,y,w,h}=layout.indicatorLabel;
+    c.fillStyle='#12463c';
+    c.beginPath();c.roundRect(x,y,w,h,10);c.fill();
+    c.fillStyle='#ffdc9c';c.textAlign='center';c.textBaseline='middle';
+    c.font='bold 27px "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic", sans-serif';
+    const single=layout.hits.filter(box=>isIndicator(box.key)).length===1;
+    c.fillText(t(single?'indicator':'indicators'),x+w/2,y+h/2+2,w-20);
+  }
 }
 function place(btn,box,layout){
   for(const [prop,part,base] of [['left','x','w'],['top','y','h'],['width','w','w'],['height','h','h']])
@@ -214,7 +229,9 @@ function paint(){
   if(missing.length)Promise.all(missing.map(loadSprite)).then(()=>{
     if(revision===paintRevision)updateBoard(true);
   }).catch(()=>{if(revision===paintRevision)loadError()});
-  $('art').setAttribute('aria-label',[handNotation(v),...v.melds.map(g=>t(g.type)+' '+g.tiles.join(' ')),
+  const row=v.separateDraw?v:{hand:rowKeys(v).map(k=>tileAt(k))};
+  $('art').setAttribute('aria-label',[handNotation(row),...v.melds.map(g=>t(g.type)+' '+g.tiles.join(' ')),
+    v.indicators.length?t('indicators')+' '+handNotation({hand:v.indicators}):'',
     v.riichi?t('riichiStick'):'',
     v.riverVisible&&v.river.length?t('river')+' '+handNotation({hand:v.river}):''].filter(Boolean).join(' · '));
   if(viewOnly)return;
@@ -233,14 +250,18 @@ function paint(){
       else if(key==='river'||+key.slice(5)===v.hand.length)btn.innerHTML=symbol('add');
     }
     tip(btn,group?t(v.melds[index].type)+' · '+t('editMeld'):slot?t('next'):caption(key));
-    if(key.startsWith('h')||group||isDiscard(key)){
+    if(isMovableTile(key)||group||isDiscard(key)||isIndicator(key)){
       btn.draggable=true;
       btn.ondragstart=e=>e.dataTransfer.setData('text/plain',key);
       btn.ondragover=e=>e.preventDefault();
       btn.ondrop=e=>{
         e.preventDefault();const src=e.dataTransfer.getData('text/plain');
-        const list=group?'melds':isDiscard(key)?'river':'hand',from=+src.slice(1);
-        if(!/^[hmr]\d+$/.test(src)||src[0]!==key[0]||!current()[list][from])return;
+        if(isMovableTile(key)){
+          if(isMovableTile(src))moveTile(src,key);
+          return;
+        }
+        const list=group?'melds':isDiscard(key)?'river':'indicators',from=+src.slice(1);
+        if(!/^[mri]\d+$/.test(src)||src[0]!==key[0]||!current()[list][from])return;
         if(list==='river')change(d=>moveDiscard(d,from,index),key);
         else change(d=>d[list].splice(index,0,...d[list].splice(from,1)),group?'add':key);
       };
@@ -248,24 +269,40 @@ function paint(){
   }
 }
 const isDiscard=key=>/^r\d+$/.test(key);
-const tileAt=key=>key[0]==='h'?current().hand[+key.slice(1)]:isDiscard(key)?current().river[+key.slice(1)]:key==='river'?null:current()[key];
+const isIndicator=key=>/^i\d+$/.test(key);
+const isMovableTile=key=>/^h\d+$/.test(key)||(key==='draw'&&!current().separateDraw&&!!current().draw);
+function tileAt(key){
+  const v=current(),i=+key.slice(1);
+  if(key[0]==='h')return v.hand[i];
+  if(isDiscard(key))return v.river[i];
+  if(isIndicator(key))return v.indicators[i];
+  return key==='draw'?v.draw:null;
+}
 function caption(key){
   const k=tileAt(key);
   const i=Number(key.slice(1))+1;
   const pos=isDiscard(key)?(lang==='ja'?'河 '+i+'枚目':'Discard '+i):
-    key[0]==='h'?(lang==='ja'?i+'枚目':'Tile '+i):t(key);
+    isIndicator(key)?t('indicator')+' '+i:
+    key[0]==='h'?(lang==='ja'?rowPosition(key)+'枚目':'Tile '+rowPosition(key)):t(key);
   return pos+(k?' · '+tileName(k):'');
 }
 function select(key){which=key;pending=null;refreshSelection()}
+function rowPosition(key){return rowKeys(current()).indexOf(key)+1}
+function movableKeys(v){return rowKeys(v).filter(isMovableTile)}
 function refreshSelection(){
   const v=current(),onHand=which[0]==='h',n=Number(which.slice(1)),code=tileAt(which);
   const onRiver=isDiscard(which),addingRiver=which==='river';
+  const onIndicator=isIndicator(which),addingIndicator=which==='indicators';
   const limit=handLimit(v.melds.length),room=v.hand.length<limit;
   const next=which!=='add'?which:room?'empty'+v.hand.length:!v.draw?'draw':null;
   $('handTarget').textContent=t('append')+' '+v.hand.length+'/'+limit;
   $('drawTarget').textContent=t('draw')+' '+Number(!!v.draw)+'/1';
+  $('indicatorTarget').textContent=t('indicators')+(v.indicators.length?' '+v.indicators.length:'');
+  $('indicatorTools').hidden=!addingIndicator;
+  $('indicatorHelp').textContent=t(v.indicators.length===indicatorLimit?'indicatorFull':'indicatorHelp');
+  $('indicatorClear').hidden=!v.indicators.length;
   $('riverTarget').textContent=t('river')+' '+v.river.length;
-  const target=onRiver?'river':onHand||which==='add'&&next!=='draw'?'add':next;
+  const target=onRiver?'river':onIndicator?'indicators':onHand||which==='add'&&next!=='draw'?'add':next;
   for(const b of $('targets').children){
     b.hidden=b.dataset.target==='river'&&!v.riverVisible;
     pressed(b,target===b.dataset.target);
@@ -275,12 +312,14 @@ function refreshSelection(){
   $('hits').classList.toggle('picking',!!pending);
   $('prompt').hidden=!pending;
   if(pending)$('pending').textContent=lang==='ja'?tileName(pending)+'に差し替える牌を上で選んでください。':'Select a tile above to replace with '+tileName(pending)+'.';
-  $('hint').textContent=t(addingRiver?(v.river.length===riverLimit?'riverFull':'riverHint'):
+  $('hint').textContent=t(addingIndicator||onIndicator?'hint':addingRiver?(v.river.length===riverLimit?'riverFull':'riverHint'):
     onRiver?'riverHelp':!room&&!v.draw?'nextDraw':!room?'complete':'hint');
-  $('selection').hidden=which==='add'||addingRiver;
+  $('selection').hidden=which==='add'||addingRiver||addingIndicator;
   if(!$('selection').hidden)$('selected').textContent=caption(which);
-  $('earlier').hidden=$('later').hidden=!onHand&&!onRiver;
-  $('earlier').disabled=n===0;$('later').disabled=n===(onRiver?v.river:v.hand).length-1;
+  const keys=movableKeys(v),at=onRiver||onIndicator?n:keys.indexOf(which);
+  $('earlier').hidden=$('later').hidden=at<0;
+  $('earlier').disabled=at<=0;
+  $('later').disabled=at===(onRiver?v.river:onIndicator?v.indicators:keys).length-1;
   tip($('earlier'),t(onRiver?'riverPrevious':'earlier'));
   tip($('later'),t(onRiver?'riverNext':'later'));
   $('earlier').classList.toggle('mirror',onRiver&&v.riverRotated);
@@ -294,6 +333,11 @@ function refreshSelection(){
   showCalls(v,onHand||which==='draw'?code:null);
 }
 function replace(key,code){
+  if(key==='indicators'){
+    if(current().indicators.length>=indicatorLimit)return toast(t('indicatorFull'));
+    return change(v=>v.indicators.push(code),'indicators');
+  }
+  if(isIndicator(key))return change(v=>v.indicators[+key.slice(1)]=code,key);
   if(key==='river'){
     if(current().river.length>=riverLimit)return toast(t('riverFull'));
     return change(v=>v.river.push(code),'river');
@@ -308,7 +352,7 @@ function replace(key,code){
 function chooseTile(code){
   if(which!=='add')return replace(which,code);
   const v=current();
-  if(v.hand.length<handLimit(v.melds.length))change(v=>v.hand.push(code));
+  if(v.hand.length<handLimit(v.melds.length))change(v=>appendRowTile(v,code));
   else if(!v.draw)change(v=>v.draw=code);
   else{
     // No space for a new tile. Let the user explicitly pick what to replace.
@@ -325,7 +369,9 @@ function render(){
   $('count').title=t('countHint');
   $('meldCount').textContent=v.melds.length+' / 4';
   $('undo').disabled=!stack.at;$('redo').disabled=stack.at===stack.list.length-1;
-  $('sort').disabled=v.hand.length<2;
+  $('sort').disabled=movableKeys(v).length<2;
+  $('separateDraw').checked=v.separateDraw;
+  $('spacing').title=t('separateHint');
   $('riichi').setAttribute('aria-checked',String(v.riichi));
   $('shared').hidden=!shared;
   for(const b of $('examples').children)pressed(b,handFragment({...v,...example(b.dataset.value)})===handFragment(v));
@@ -470,26 +516,37 @@ function applyGroup(offset=0){
 $('applyMeld').onclick=()=>applyGroup();
 $('removeMeld').onclick=()=>{change(v=>v.melds.splice(editing,1));$('meldDialog').close()};
 for(const [id,d] of [['mLeft',-1],['mRight',1]])$(id).onclick=()=>applyGroup(d);
+function moveTile(src,dest){
+  let key;
+  change(v=>{key=moveRowTile(v,src,dest)},()=>key);
+}
 for(const [id,d] of [['earlier',-1],['later',1]])$(id).onclick=()=>{
   const i=Number(which.slice(1));
   if(isDiscard(which))change(v=>moveDiscard(v,i,i+d),'r'+(i+d));
-  else change(v=>v.hand.splice(i+d,0,...v.hand.splice(i,1)),'h'+(i+d));
+  else if(isIndicator(which))change(v=>v.indicators.splice(i+d,0,...v.indicators.splice(i,1)),'i'+(i+d));
+  else{
+    const keys=movableKeys(current());
+    moveTile(which,keys[keys.indexOf(which)+d]);
+  }
 };
-$('toDraw').onclick=()=>change(v=>{
-  if(which==='draw'){v.hand.push(v.draw);v.draw=null}
-  else{const i=Number(which.slice(1));const [code]=v.hand.splice(i,1);if(v.draw)v.hand.splice(i,0,v.draw);v.draw=code}
-});
+$('toDraw').onclick=()=>change(v=>toggleDrawTile(v,which));
 function remove(){
   if(which==='add')return;
+  if(which==='indicators'||isIndicator(which)){
+    const i=which==='indicators'?current().indicators.length-1:Number(which.slice(1));
+    if(i>=0)change(v=>v.indicators.splice(i,1),'indicators');
+    return;
+  }
   if(which==='river'||isDiscard(which)){
     const i=which==='river'?current().river.length-1:Number(which.slice(1));
     if(i>=0)change(v=>removeDiscard(v,i),'river');
     return;
   }
-  change(v=>{if(which.startsWith('h'))v.hand.splice(Number(which.slice(1)),1);else v[which]=null});
+  change(v=>removeRowTile(v,which));
 }
 $('remove').onclick=remove;
 for(const b of $('targets').children)b.onclick=()=>select(b.dataset.target);
+$('indicatorClear').onclick=()=>change(v=>v.indicators=[],'indicators');
 $('riverToggle').onclick=()=>change(v=>v.riverVisible=!v.riverVisible,current().riverVisible?'add':'river');
 $('riverRotate').onclick=()=>change(v=>v.riverRotated=!v.riverRotated,which);
 $('riverClear').onclick=()=>change(v=>{v.river=[];v.riverRiichi=null},'river');
@@ -500,8 +557,9 @@ $('markRiichi').onclick=()=>change(v=>{
   const pos=+which.slice(1);v.riverRiichi=v.riverRiichi===pos?null:pos;
 },which);
 $('riichi').onclick=()=>change(v=>v.riichi=!v.riichi,which);
-$('sort').onclick=()=>change(v=>v.hand.sort((a,b)=>tileOrder(a)-tileOrder(b)));
-$('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view}));
+$('separateDraw').onchange=()=>change(v=>v.separateDraw=$('separateDraw').checked,which);
+$('sort').onclick=()=>change(sortRow);
+$('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view,separateDraw:v.separateDraw}));
 $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
 function openNotation(river){
   const v=current(),limit=handLimit(v.melds.length);
@@ -522,7 +580,10 @@ $('textForm').onsubmit=e=>{
   const values=river?parseRiverNotation($('codes').value):parseNotation($('codes').value,current().melds.length);
   if(!values){$('codes').focus();$('error').textContent=t('invalid');return}
   if(river)change(v=>{v.river=values;if(v.riverRiichi>=values.length)v.riverRiichi=null},'river');
-  else change(v=>Object.assign(v,values));
+  else change(v=>{
+    if(handNotation(v)!==handNotation(values))v.drawIndex=null;
+    Object.assign(v,values);
+  });
   $('textDialog').close();
 };
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
@@ -541,7 +602,9 @@ $('share').onclick=()=>{
   $('links').replaceChildren();$('copied').textContent='';
   $('localNote').hidden=location.protocol!=='file:'&&!['127.0.0.1','localhost','[::1]'].includes(location.hostname);
   for(const image of [false,true]){
-    const url=new URL(here);url.hash=handFragment(visibleHand(current()));if(image)url.searchParams.set('view','image');
+    const url=new URL(here);url.hash=handFragment(visibleHand(current()));
+    if(current().indicators.length)url.searchParams.set('lang',lang);
+    if(image)url.searchParams.set('view','image');
     const title=t(image?'shareImage':'shareEdit');
     const a=element('a',element('label',$('links')));a.href=url.href;a.target='_blank';a.rel='noopener';a.textContent=title+' ↗';
     const row=element('div',$('links'),'inputRow'),input=element('input',row);
