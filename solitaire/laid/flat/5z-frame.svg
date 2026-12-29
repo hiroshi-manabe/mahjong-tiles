@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 180" role="img">
+  <title>白板</title>
+  <defs>
+    <clipPath id="outline-laid-5z-frame"><path d="M1 14.9 A13.2 11.9 0 0 1 14.2 3 H105.8 A13.2 11.9 0 0 1 119 14.9 V165.1 A13.2 11.9 0 0 1 105.8 177 H14.2 A13.2 11.9 0 0 1 1 165.1 Z"/></clipPath>
+    <linearGradient id="bottom-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="180">
+      <stop offset="0.8333" stop-color="#b2802b"/>
+      <stop offset="0.9389" stop-color="#af7e2a"/>
+      <stop offset="0.9678" stop-color="#af7e2a"/>
+      <stop offset="0.9756" stop-color="#ac7b29"/>
+      <stop offset="0.9806" stop-color="#9c722b"/>
+      <stop offset="0.9833" stop-color="#785925"/>
+    </linearGradient>
+    <linearGradient id="side-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="180">
+      <stop offset="0.6944" stop-color="#dad8d5"/>
+      <stop offset="0.7778" stop-color="#bcbab7"/>
+      <stop offset="0.8111" stop-color="#b0afad"/>
+      <stop offset="0.8611" stop-color="#afaeac"/>
+      <stop offset="0.9383" stop-color="#aeadab"/>
+    </linearGradient>
+    <linearGradient id="side-turn-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">
+      <stop offset="0.0083" stop-color="#413c32" stop-opacity="0.31"/>
+      <stop offset="0.0146" stop-color="#fff8e1" stop-opacity="0.045"/>
+      <stop offset="0.0308" stop-color="#fff7e8" stop-opacity="0.16"/>
+      <stop offset="0.05" stop-color="#fff9e5" stop-opacity="0.065"/>
+      <stop offset="0.075" stop-color="#48372c" stop-opacity="0.04"/>
+      <stop offset="0.0917" stop-color="#45362d" stop-opacity="0.035"/>
+      <stop offset="0.125" stop-color="#45362d" stop-opacity="0"/>
+      <stop offset="0.8583" stop-color="#f6f5ff" stop-opacity="0"/>
+      <stop offset="0.9" stop-color="#fffcff" stop-opacity="0.067"/>
+      <stop offset="0.95" stop-color="#f9fbff" stop-opacity="0.025"/>
+      <stop offset="0.9667" stop-color="#223454" stop-opacity="0.08"/>
+      <stop offset="0.9871" stop-color="#242831" stop-opacity="0.22"/>
+      <stop offset="0.9917" stop-color="#172336" stop-opacity="0.33"/>
+    </linearGradient>
+    <linearGradient id="resin-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="180">
+      <stop offset="0.0167" stop-color="#aca9a5"/>
+      <stop offset="0.02" stop-color="#d6d4cd"/>
+      <stop offset="0.0244" stop-color="#e6e4df"/>
+      <stop offset="0.0344" stop-color="#edeae5"/>
+      <stop offset="0.0889" stop-color="#edeae5"/>
+      <stop offset="0.4333" stop-color="#edeae5"/>
+      <stop offset="0.7333" stop-color="#eceae5"/>
+      <stop offset="0.75" stop-color="#e8e6e2"/>
+      <stop offset="0.7611" stop-color="#dfdeda"/>
+      <stop offset="0.7778" stop-color="#d4d3d1"/>
+      <stop offset="0.7911" stop-color="#cbc9c7"/>
+      <stop offset="0.8056" stop-color="#b9b8b6"/>
+      <stop offset="0.8122" stop-color="#b0afad"/>
+    </linearGradient>
+    <linearGradient id="shoulder-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">
+      <stop offset="0.0083" stop-color="#412f25" stop-opacity="0.32"/>
+      <stop offset="0.0133" stop-color="#69594c" stop-opacity="0.05"/>
+      <stop offset="0.02" stop-color="#fff6d6" stop-opacity="0.04"/>
+      <stop offset="0.0342" stop-color="#fff8db" stop-opacity="0.12"/>
+      <stop offset="0.05" stop-color="#fff7ea" stop-opacity="0.115"/>
+      <stop offset="0.075" stop-color="#fff8e7" stop-opacity="0.018"/>
+      <stop offset="0.1667" stop-color="#fff8e7" stop-opacity="0"/>
+      <stop offset="0.925" stop-color="#493e32" stop-opacity="0"/>
+      <stop offset="0.9333" stop-color="#695039" stop-opacity="0.01"/>
+      <stop offset="0.95" stop-color="#594228" stop-opacity="0.045"/>
+      <stop offset="0.9642" stop-color="#404658" stop-opacity="0.13"/>
+      <stop offset="0.9775" stop-color="#394358" stop-opacity="0.26"/>
+      <stop offset="0.9879" stop-color="#2c3543" stop-opacity="0.38"/>
+      <stop offset="0.9917" stop-color="#263447" stop-opacity="0.48"/>
+    </linearGradient>
+    <filter id="soft-laid-5z-frame" x="-20%" width="140%" y="-30%" height="170%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1.65"/></filter>
+    <mask id="roll-laid-5z-frame" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="162"><path fill="white" filter="url(#soft-laid-5z-frame)" d="M-10 -10H130V126Q120 128 116 136C112 143 110 145 102 146H18C10 145 8 143 4 136Q0 128 -10 126Z"/></mask>
+    <linearGradient id="softbox-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">
+      <stop offset="0.05" stop-color="#fffefa" stop-opacity="0"/>
+      <stop offset="0.0833" stop-color="#fffefa" stop-opacity="0.66"/>
+      <stop offset="0.1417" stop-color="#fffefa"/>
+      <stop offset="0.8083" stop-color="#fffefa" stop-opacity="0.98"/>
+      <stop offset="0.9167" stop-color="#fffefa" stop-opacity="0.78"/>
+      <stop offset="0.95" stop-color="#fffefa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="strip-laid-5z-frame" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="180">
+      <stop offset="0.0444" stop-color="#fff8f1" stop-opacity="0"/>
+      <stop offset="0.0833" stop-color="#fff8f1" stop-opacity="0.78"/>
+      <stop offset="0.2889" stop-color="#fff8f1" stop-opacity="0.9"/>
+      <stop offset="0.7028" stop-color="#fff8f1"/>
+      <stop offset="0.7417" stop-color="#fff8f1" stop-opacity="0.85"/>
+      <stop offset="0.775" stop-color="#fff8f1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#outline-laid-5z-frame)">
+    <g data-layer="side">
+    <rect width="120" height="180" data-part="underside" fill="url(#bottom-laid-5z-frame)"/>
+    <path data-part="seam" d="M1 14.9 A13.2 11.9 0 0 1 14.2 3 H105.8 A13.2 11.9 0 0 1 119 14.9 V157 A13.2 11.9 0 0 1 105.8 168.9 H14.2 A13.2 11.9 0 0 1 1 157 Z" fill="url(#side-laid-5z-frame)"/>
+    <rect width="120" height="180" data-part="rounded-wall" fill="url(#side-turn-laid-5z-frame)"/>
+    </g>
+    <g data-layer="polished-body" mask="url(#roll-laid-5z-frame)">
+    <path d="M0 0H120V159H0Z" fill="url(#resin-laid-5z-frame)"/>
+    <path d="M0 0H120V159H0Z" fill="url(#shoulder-laid-5z-frame)"/>
+    <g data-part="reflections" fill="none" stroke-linecap="round">
+    <g stroke="url(#softbox-laid-5z-frame)"><path d="M7.6 8.9 Q10 6.1 14.2 6.1 H105.8 Q110 6.1 113 8.9" stroke-width="1.8" opacity="0.0998"/><path d="M7.6 8.9 Q10 6.1 14.2 6.1 H105.8 Q110 6.1 113 8.9" stroke-width="1.0512" opacity="0.231"/><path d="M7.6 8.9 Q10 6.1 14.2 6.1 H105.8 Q110 6.1 113 8.9" stroke-width="0.576" opacity="0.567"/></g>
+    <g stroke="url(#strip-laid-5z-frame)"><path d="M5.05 8 Q3.65 10.8 3.65 14 V132.5 q0 3 .7 4.9" stroke-width="2.675" opacity="0.0969"/><path d="M5.05 8 Q3.65 10.8 3.65 14 V132.5 q0 3 .7 4.9" stroke-width="1.5622" opacity="0.2244"/><path d="M5.05 8 Q3.65 10.8 3.65 14 V132.5 q0 3 .7 4.9" stroke-width="0.856" opacity="0.5508"/></g>
+    <g stroke="url(#strip-laid-5z-frame)"><path d="M6.88 9.7 Q5.78 11 5.78 14.5 V128 Q5.78 130 6.68 132" stroke-width="4.375" opacity="0.0874"/><path d="M6.88 9.7 Q5.78 11 5.78 14.5 V128 Q5.78 130 6.68 132" stroke-width="2.555" opacity="0.2024"/><path d="M6.88 9.7 Q5.78 11 5.78 14.5 V128 Q5.78 130 6.68 132" stroke-width="1.4" opacity="0.4968"/></g>
+    <g stroke="url(#softbox-laid-5z-frame)"><path d="M7.6 136.85 Q10.5 138.5 15 138.5 H105 Q110 138.5 112 136.85" stroke-width="3.375" opacity="0.0636"/><path d="M7.6 136.85 Q10.5 138.5 15 138.5 H105 Q110 138.5 112 136.85" stroke-width="1.971" opacity="0.1474"/><path d="M7.6 136.85 Q10.5 138.5 15 138.5 H105 Q110 138.5 112 136.85" stroke-width="1.08" opacity="0.3618"/></g>
+    <g stroke="url(#softbox-laid-5z-frame)"><path d="M7.5 138.95 Q10 140.9 14.5 140.9 H105.5 Q110 140.9 112.5 138.95" stroke-width="2.275" opacity="0.0836"/><path d="M7.5 138.95 Q10 140.9 14.5 140.9 H105.5 Q110 140.9 112.5 138.95" stroke-width="1.3286" opacity="0.1936"/><path d="M7.5 138.95 Q10 140.9 14.5 140.9 H105.5 Q110 140.9 112.5 138.95" stroke-width="0.728" opacity="0.4752"/></g>
+    <g stroke="#fafdff"><path d="M111.1 135.75 q1.7 -1.45 2.3 -3.6" stroke-width="2.175" opacity="0.1045"/><path d="M111.1 135.75 q1.7 -1.45 2.3 -3.6" stroke-width="1.2702" opacity="0.242"/><path d="M111.1 135.75 q1.7 -1.45 2.3 -3.6" stroke-width="0.696" opacity="0.594"/></g>
+    </g>
+    </g>
+    <g fill="none" stroke="#372d1f"><path d="M1 14.9 A13.2 11.9 0 0 1 14.2 3 H105.8 A13.2 11.9 0 0 1 119 14.9 V165.1 A13.2 11.9 0 0 1 105.8 177 H14.2 A13.2 11.9 0 0 1 1 165.1 Z" stroke-width="2.8" opacity=".038"/><path d="M1 14.9 A13.2 11.9 0 0 1 14.2 3 H105.8 A13.2 11.9 0 0 1 119 14.9 V165.1 A13.2 11.9 0 0 1 105.8 177 H14.2 A13.2 11.9 0 0 1 1 165.1 Z" stroke-width="1.2" opacity=".066"/></g>
+  </g>
+  <g data-layer="plane" transform="scale(1 0.8875)">
+
+<g data-layer="face" id="marks-5z-frame">
+<path fill="#1C4C89" fill-rule="evenodd" d="M17.94 16.94L17.43 17.6L17.11 18.37L17 19.21L17 138.79L17.11 139.63L17.44 140.41L17.94 141.06L18.6 141.57L19.37 141.89L20.21 142L99.79 142L100.63 141.89L101.41 141.56L102.06 141.06L102.57 140.4L102.89 139.63L103 138.79L103 19.21L102.89 18.37L102.56 17.59L102.06 16.94L101.4 16.43L100.63 16.11L99.79 16L20.21 16L19.37 16.11L18.61 16.42ZM97.19 22.3L97.35 22.91L97.35 135.09L97.17 135.75L96.7 136.19L96.09 136.35L23.91 136.35L23.25 136.17L22.81 135.7L22.65 135.09L22.65 22.91L22.83 22.25L23.3 21.81L23.91 21.65L96.09 21.65L96.84 21.89Z"/>
+<path fill="#1C4C89" fill-rule="evenodd" d="M25.1 132.41L25.41 133.31L26.21 133.85L45.44 133.97L93.39 133.9L93.99 133.78L94.59 133.31L94.9 132.39L94.97 44.44L94.9 25.6L94.71 24.86L94.31 24.41L93.39 24.1L26.61 24.1L26.01 24.22L25.41 24.69L25.1 25.6L25.03 44.44ZM28.86 46.09L30.71 45.76L32.2 45.2L33.39 44.34L34.2 43.25L34.59 42.27L34.79 40.96L34.63 36.15L34.85 35.08L35.24 34.33L36.05 33.87L37.15 33.63L41.96 33.79L43.27 33.59L44.25 33.2L45.34 32.39L46.2 31.19L46.76 29.71L47.09 27.86L47.26 27.71L72.74 27.71L72.91 27.86L73.24 29.71L73.8 31.19L74.66 32.39L75.75 33.2L76.73 33.59L78.04 33.79L82.85 33.63L83.95 33.87L84.76 34.33L85.15 35.08L85.37 36.15L85.21 40.96L85.41 42.27L85.8 43.25L86.61 44.34L87.8 45.2L89.29 45.76L91.14 46.09L91.3 46.35L91.3 111.65L91.14 111.91L89.29 112.24L87.8 112.8L86.61 113.66L85.8 114.75L85.41 115.73L85.21 117.04L85.37 121.85L85.13 122.95L84.67 123.76L83.92 124.15L82.85 124.37L78.04 124.21L76.73 124.41L75.75 124.8L74.66 125.61L73.8 126.81L73.24 128.29L72.91 130.14L72.74 130.29L47.35 130.3L47.09 130.14L46.76 128.29L46.2 126.8L45.34 125.61L44.25 124.8L43.27 124.41L41.96 124.21L37.15 124.37L36.05 124.13L35.24 123.67L34.85 122.92L34.63 121.85L34.79 117.04L34.59 115.73L34.2 114.75L33.39 113.66L32.2 112.8L30.71 112.24L28.86 111.91L28.7 111.65L28.7 46.35ZM89.25 41.93L88.84 41.33L88.76 40.08L88.96 37L88.83 35.25L88.24 33.28L87.44 31.96L87 31.54L85.89 30.84L83.89 30.19L82.51 30.05L78.55 30.25L77.54 30.12L77.15 29.86L76.8 29.2L76.52 28.01L76.61 27.76L90.24 27.7L90.67 27.79L91.01 28.03L91.3 28.76L91.3 42.21L91.09 42.48L90.26 42.35ZM90.91 130.07L90.26 130.3L76.79 130.3L76.61 130.24L76.52 129.99L76.92 128.51L77.19 128.1L77.54 127.88L78.55 127.75L82.51 127.95L83.89 127.81L85.89 127.16L87 126.46L87.44 126.04L88.24 124.72L88.83 122.75L88.95 120.92L88.75 117.53L88.88 116.54L89.1 116.19L89.51 115.92L90.99 115.52L91.17 115.55L91.3 115.79L91.27 129.5ZM42.93 29.75L42.33 30.16L41.08 30.24L38 30.04L36.25 30.17L34.28 30.76L32.96 31.56L32.54 32L31.84 33.11L31.19 35.11L31.05 36.49L31.25 40.45L31.12 41.46L30.86 41.85L30.2 42.2L29.01 42.48L28.76 42.39L28.7 28.76L28.79 28.33L29.03 27.99L29.76 27.7L43.21 27.7L43.48 27.91L43.35 28.74ZM28.93 129.91L28.7 129.26L28.7 115.79L28.76 115.61L29.01 115.52L30.49 115.92L30.9 116.19L31.12 116.54L31.25 117.53L31.05 120.92L31.17 122.75L31.76 124.72L32.56 126.04L33 126.46L34.11 127.16L36.11 127.81L37.49 127.95L41.45 127.75L42.46 127.88L42.81 128.1L43.08 128.51L43.48 129.99L43.39 130.24L43.21 130.3L29.5 130.27Z"/>
+</g>
+
+  </g>
+</svg>

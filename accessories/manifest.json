@@ -1,0 +1,317 @@
+{
+  "units": "metres",
+  "front": "+Z",
+  "up": "+Y",
+  "objects": {
+    "stick-ivory-100": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-ivory-100.glb",
+      "svg": [
+        "svg/stick-ivory-100.svg"
+      ],
+      "points": 100,
+      "triangles": 33104
+    },
+    "stick-ivory-1000": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-ivory-1000.glb",
+      "svg": [
+        "svg/stick-ivory-1000.svg"
+      ],
+      "points": 1000,
+      "triangles": 25200
+    },
+    "stick-ivory-5000": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-ivory-5000.glb",
+      "svg": [
+        "svg/stick-ivory-5000.svg"
+      ],
+      "points": 5000,
+      "triangles": 30032
+    },
+    "stick-ivory-10000": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-ivory-10000.glb",
+      "svg": [
+        "svg/stick-ivory-10000.svg"
+      ],
+      "points": 10000,
+      "triangles": 35952
+    },
+    "stick-color-100": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-color-100.glb",
+      "svg": [
+        "svg/stick-color-100.svg"
+      ],
+      "points": 100,
+      "triangles": 33104
+    },
+    "stick-color-500": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-color-500.glb",
+      "svg": [
+        "svg/stick-color-500.svg"
+      ],
+      "points": 500,
+      "triangles": 29472
+    },
+    "stick-color-1000": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-color-1000.glb",
+      "svg": [
+        "svg/stick-color-1000.svg"
+      ],
+      "points": 1000,
+      "triangles": 25200
+    },
+    "stick-color-5000": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-color-5000.glb",
+      "svg": [
+        "svg/stick-color-5000.svg"
+      ],
+      "points": 5000,
+      "triangles": 30032
+    },
+    "stick-color-10000": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-color-10000.glb",
+      "svg": [
+        "svg/stick-color-10000.svg"
+      ],
+      "points": 10000,
+      "triangles": 35952
+    },
+    "stick-black": {
+      "sizeMm": [
+        66,
+        7,
+        3
+      ],
+      "glb": "models/stick-black.glb",
+      "svg": [
+        "svg/stick-black.svg"
+      ],
+      "optional": true,
+      "usage": "negative balance",
+      "triangles": 35952
+    },
+    "die": {
+      "sizeMm": [
+        12,
+        12,
+        12
+      ],
+      "glb": "models/die.glb",
+      "svg": [
+        "svg/die-1.svg",
+        "svg/die-2.svg",
+        "svg/die-3.svg",
+        "svg/die-4.svg",
+        "svg/die-5.svg",
+        "svg/die-6.svg"
+      ],
+      "faces": {
+        "1": {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "2": {
+          "normal": [
+            -1.0,
+            -0.0,
+            -0.0
+          ],
+          "up": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "3": {
+          "normal": [
+            -0.0,
+            -1.0,
+            -0.0
+          ],
+          "up": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "4": {
+          "normal": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "up": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "5": {
+          "normal": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "up": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "6": {
+          "normal": [
+            -0.0,
+            -0.0,
+            -1.0
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "triangles": 21654
+    },
+    "dealer": {
+      "sizeMm": [
+        55,
+        25,
+        6
+      ],
+      "glb": "models/dealer.glb",
+      "svg": [
+        "svg/dealer-east.svg",
+        "svg/dealer-south.svg"
+      ],
+      "backRotationY": 180,
+      "triangles": 7354
+    },
+    "yakitori": {
+      "sizeMm": [
+        30,
+        25,
+        5
+      ],
+      "glb": "models/yakitori.glb",
+      "svg": [
+        "svg/yakitori.svg",
+        "svg/yakitori-back.svg"
+      ],
+      "backRotationY": 180,
+      "triangles": 7346
+    },
+    "chip-red": {
+      "sizeMm": [
+        26,
+        26,
+        2.4
+      ],
+      "glb": "models/chip-red.glb",
+      "svg": [
+        "svg/chip-red.svg"
+      ],
+      "triangles": 22080
+    },
+    "chip-yellow": {
+      "sizeMm": [
+        26,
+        26,
+        2.4
+      ],
+      "glb": "models/chip-yellow.glb",
+      "svg": [
+        "svg/chip-yellow.svg"
+      ],
+      "triangles": 22080
+    },
+    "chip-blue": {
+      "sizeMm": [
+        26,
+        26,
+        2.4
+      ],
+      "glb": "models/chip-blue.glb",
+      "svg": [
+        "svg/chip-blue.svg"
+      ],
+      "triangles": 22080
+    },
+    "chip-green": {
+      "sizeMm": [
+        26,
+        26,
+        2.4
+      ],
+      "glb": "models/chip-green.glb",
+      "svg": [
+        "svg/chip-green.svg"
+      ],
+      "triangles": 22080
+    },
+    "chip-white": {
+      "sizeMm": [
+        26,
+        26,
+        2.4
+      ],
+      "glb": "models/chip-white.glb",
+      "svg": [
+        "svg/chip-white.svg"
+      ],
+      "triangles": 22080
+    }
+  }
+}

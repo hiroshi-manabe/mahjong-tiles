@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="30mm" height="25mm" viewBox="-15.0 -12.5 30 25" role="img">
+  <title>焼き鳥マーク・裏</title>
+  <defs>
+    <linearGradient id="yakitori-back-cap" x2="0" y2="1">
+      <stop offset="0.000000" stop-color="#51220b" stop-opacity="0.42"/>
+      <stop offset="0.008400" stop-color="#51220b" stop-opacity="0.08"/>
+      <stop offset="0.020800" stop-color="#fff8e8" stop-opacity="0.12"/>
+      <stop offset="0.031600" stop-color="#fff8e8" stop-opacity="0.5"/>
+      <stop offset="0.038000" stop-color="#fff8e8" stop-opacity="0.07"/>
+      <stop offset="0.092000" stop-color="#fff8e8" stop-opacity="0"/>
+      <stop offset="0.880000" stop-color="#51220b" stop-opacity="0"/>
+      <stop offset="0.954000" stop-color="#51220b" stop-opacity="0.03"/>
+      <stop offset="0.967200" stop-color="#fff8e8" stop-opacity="0.3"/>
+      <stop offset="0.973600" stop-color="#51220b" stop-opacity="0.03"/>
+      <stop offset="0.987200" stop-color="#51220b" stop-opacity="0.22"/>
+      <stop offset="1.000000" stop-color="#51220b" stop-opacity="0.52"/>
+    </linearGradient>
+    <linearGradient id="yakitori-back-side" x2="1" y2="0">
+      <stop offset="0.000000" stop-color="#51220b" stop-opacity="0.51"/>
+      <stop offset="0.007333" stop-color="#51220b" stop-opacity="0.12"/>
+      <stop offset="0.015000" stop-color="#fff8e8" stop-opacity="0.13"/>
+      <stop offset="0.023333" stop-color="#fff8e8" stop-opacity="0.45"/>
+      <stop offset="0.028000" stop-color="#fff8e8" stop-opacity="0.1"/>
+      <stop offset="0.063333" stop-color="#fff8e8" stop-opacity="0"/>
+      <stop offset="0.916667" stop-color="#51220b" stop-opacity="0"/>
+      <stop offset="0.970667" stop-color="#51220b" stop-opacity="0.07"/>
+      <stop offset="0.976000" stop-color="#fff8e8" stop-opacity="0.2"/>
+      <stop offset="0.980667" stop-color="#51220b" stop-opacity="0.08"/>
+      <stop offset="0.992333" stop-color="#51220b" stop-opacity="0.17"/>
+      <stop offset="1.000000" stop-color="#51220b" stop-opacity="0.48"/>
+    </linearGradient>
+
+  </defs>
+  <g data-layer="body">
+    <rect x="-15.0" y="-12.5" width="30" height="25" rx="2.35" fill="#ff8619"/>
+    <rect x="-15.0" y="-12.5" width="30" height="25" rx="2.35" fill="url(#yakitori-back-side)"/>
+    <rect x="-15.0" y="-12.5" width="30" height="25" rx="2.35" fill="url(#yakitori-back-cap)"/>
+    <g fill="none" stroke="#fff9ec" stroke-linecap="round">
+      <path d="M-14.23 -9.3 Q-14.33 -11.88 -11.9 -11.71" stroke-width=".23" opacity=".69"/>
+      <path d="M12.2 11.69 Q14.33 11.81 14.24 9.45" stroke-width=".17" opacity=".74"/>
+    </g>
+  </g>
+
+</svg>

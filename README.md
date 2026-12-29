@@ -1,8 +1,8 @@
 # Japanese Mahjong Tiles
 
-[日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.3.0)
+[日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit.
+Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit. [Table accessories](accessories/) and [Mahjong Solitaire tiles](solitaire/) use the same scale.
 
 See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukikage-mahjong), a single-player riichi game you can [play in your browser](https://hiroshi-manabe.github.io/tsukikage-mahjong/).
 
@@ -10,15 +10,27 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 ## 3D tiles
 
-All 40 models in each finish share a polished ivory-colored resin body and a honey-yellow back. Choose Flat, Baked, Normal map or Engraved for the markings. Drag the tiles in the [offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-viewer.zip) to compare how their markings catch the light. The GLBs include their textures, and the Blender file has one scene per finish.
+All 40 models in each finish share a polished ivory-colored resin body and a honey-yellow back. Choose Flat, Baked, Normal map or Engraved for the markings. Drag the tiles in the [offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-viewer.zip) to compare how their markings catch the light. The GLBs include their textures, and the Blender file has one scene per finish.
 
-[160 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-glb.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-textures.zip) · [3D guide and catalogues](3d/README.md)
+[160 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-glb.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-textures.zip) · [3D guide and catalogues](3d/README.md)
 
 ![East, five circles, one bamboo and five characters in four 3D finishes](3d/finishes.png)
 
-The three red fives come with or without a dot in all four finishes. Choose **Dotted** in the 3D viewer or [download just the 12 dotted GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-dotted.zip).
+The three red fives come with or without a dot in all four finishes. Choose **Dotted** in the 3D viewer or [download just the 12 dotted GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-dotted.zip).
 
 ![Engraved red fives without dots on the left and with dots on the right](3d/dotted.png)
+
+## Table accessories and Mahjong Solitaire
+
+| [Table accessories](accessories/) | [Mahjong Solitaire tiles](solitaire/) |
+| --- | --- |
+| [![Scoring sticks, dice, markers and chips](accessories/overview.png)](accessories/) | [![Flowers, seasons and the framed White Dragon](solitaire/3d/engraved.png)](solitaire/) |
+| Ivory and colored scoring sticks, a die, starting dealer and yakitori markers, and chips | Four flowers, four seasons and a White Dragon with an ornamental blue frame |
+| [Download accessories](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip) · 25 SVGs and 18 GLBs | [Download extra tiles](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-solitaire.zip) · 63 SVGs and 36 GLBs |
+
+Each ZIP includes a Blender file and an offline viewer. Unzip it and open `index.html` in a browser to compare the SVGs with the 3D models.
+
+For a 144-tile solitaire layout, take four copies of each of the 34 standard faces, replace the four blank White Dragons with framed ones and add one of each flower and season.
 
 ## SVG views and finishes
 
@@ -48,7 +60,7 @@ For `0m.svg`, `0p.svg` and `0s.svg`, prefix the usual path with `dotted/`. For e
 
 ## Offline SVG viewer
 
-[Download the SVG set](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-svg.zip), unzip it and open [index.html](index.html) in a browser. Choose a view, toggle **Dot on red fives**, compare finishes and save individual SVGs.
+[Download the SVG set](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip), unzip it and open [index.html](index.html) in a browser. Choose a view, toggle **Dot on red fives**, compare finishes and save individual SVGs.
 
 ## File names
 

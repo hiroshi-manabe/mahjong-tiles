@@ -1,10 +1,10 @@
 # Japanese Mahjong Tiles in 3D
 
-[日本語](README.ja.md) · [SVG artwork](../README.md) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.3.0)
+[日本語](README.ja.md) · [SVG artwork](../README.md) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-All 34 standard riichi tiles and three red fives share a polished ivory-colored resin body and a slightly glossier honey-yellow back. Choose one of four finishes for the markings. Each [GLB](models/) contains one 21 × 28 × 16 mm tile with its materials and textures. The white dragon is blank. Each red five comes with or without a dot.
+All 34 standard riichi tiles and three red fives share a polished ivory-colored resin body and a slightly glossier honey-yellow back. Choose one of four finishes for the markings. Each [GLB](models/) contains one 21 × 28 × 16 mm tile with its materials and textures. The white dragon is blank. A [blue-framed White Dragon](../solitaire/3d/models/5z-frame-engraved.glb) is available in the [Mahjong Solitaire set](../solitaire/). Each red five comes with or without a dot.
 
-[Download 160 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-glb.zip) · [Offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-viewer.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-textures.zip)
+[Download 160 GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-glb.zip) · [Offline 3D viewer](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-viewer.zip) · [Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles.blend) · [PNG textures](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-textures.zip)
 
 ![Four finishes on East, five circles, one bamboo and five characters](finishes.png)
 
@@ -27,7 +27,7 @@ Open the **Blender file** in Blender 5.2 LTS. The scene selector switches betwee
 
 The dots follow the [2D artwork](../dotted/faces/) in all four finishes. In the Engraved models each dot is a rounded recess 2.45 mm across and about 0.50 mm deep. In the viewer, choose **Dotted** below **Red fives** to compare them at the same angle.
 
-[Download the 12 dotted GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-dotted.zip) or use the full collection above. The original filenames still select the undotted tiles. For example, [0p-engraved.glb](models/0p-engraved.glb) pairs with [0p-dotted-engraved.glb](models/0p-dotted-engraved.glb). Only the three optional entries in the manifest set `dotted` to `true`.
+[Download the 12 dotted GLBs](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-dotted.zip) or use the full collection above. The original filenames still select the undotted tiles. For example, [0p-engraved.glb](models/0p-engraved.glb) pairs with [0p-dotted-engraved.glb](models/0p-dotted-engraved.glb). Only the three optional entries in the manifest set `dotted` to `true`.
 
 ## Model conventions
 

@@ -1,0 +1,5 @@
+/index.html
+/3d/*.blend
+/3d/*.blend[0-9]*
+**/__pycache__/
+.venv/

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table accessories · Japanese mahjong</title>
+<!--LICENSE-->
+<style>
+:root{color-scheme:light;--green:#133e36;--paper:#f6f5ee;--muted:#536a60;--line:#d2d9ce;--soft:#e5e8de;--ink:#fffdf4}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--green);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{margin:auto;max-width:1520px;padding:clamp(18px,3vw,38px) clamp(15px,3vw,40px) 20px}
+h1,h2,p{margin:0}h1{font:400 clamp(32px,3.5vw,44px)/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.045em}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:.17em;color:#a14e34;font-weight:700;margin-bottom:5px}
+header,.selection,.family,.step,.switch,.toolbar,.toolbar>div,.legend,.actions,.panel-title,.light,button,a,#active{display:flex;align-items:center}
+header,.panel-title,.toolbar,.legend,.selection{justify-content:space-between}
+header{gap:clamp(18px,2.4vw,38px);position:relative;margin-bottom:22px;z-index:2}
+#identity{flex:1;min-width:260px}.selection{margin-top:14px;gap:6px}
+#active{gap:9px;font-size:14px;font-weight:550;white-space:nowrap;line-height:1.25;flex:1}
+#jp{font:500 17px/1.3 "Hiragino Mincho ProN",serif}
+.step,.actions{gap:6px}
+button,a{font:inherit;color:inherit;cursor:pointer;justify-content:center;text-decoration:none;gap:7px;user-select:none;touch-action:manipulation}
+button{border:1px solid transparent;background:transparent;padding:7px 11px;border-radius:7px;font-size:14px;font-weight:500;white-space:nowrap}
+button:focus-visible,a:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #dc9236;outline-offset:2px}
+button:hover{background:#dde2d6}
+svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.square,.action{height:34px;border:1px solid #cbd4c7;background:#fffef9}
+.square{width:34px;padding:0}.step .square{height:30px;width:30px}
+#choose{display:none}
+#rack{display:grid;grid-template-columns:1.66fr 1.08fr 1fr;gap:11px 22px;flex:0 1 1100px;align-items:end;grid-auto-flow:column;grid-template-rows:auto auto}
+.family{gap:9px;min-width:0}
+.family>span{color:var(--muted);font-size:12px;min-width:40px;font-weight:600}
+#dealer>span,#bird>span{min-width:48px}
+.family .row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:1;min-width:0}
+#dealer .row,#bird .row{grid-template-columns:repeat(2,1fr)}
+#ivory button:nth-child(4){grid-column:5}
+#ivory .row:after{content:"";grid-area:1/4/2/5;width:11px;height:1px;background:#c7d0c3;justify-self:center;align-self:center}
+.row button{border:1px solid #cdd5c7;padding:4px 5px;height:40px;min-width:0;position:relative;gap:3px;background:#fffef9;box-shadow:0 1px 1px #113c3110}
+.row button[aria-pressed=true]{border-color:#11463d;box-shadow:0 0 0 1.5px #11463d;background:#e0ece4}
+.row button:hover{border-color:#40665c;background:#e3ebe1}
+.row img{width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 .9px .6px #473b2870)}
+#dice button,#chips button{padding:5px 3px}
+#ivory button,#color button{flex-direction:column;font-feature-settings:"tnum";font-size:11.5px;font-weight:550}
+#ivory img,#color img{object-fit:fill;height:auto;aspect-ratio:66/7;filter:drop-shadow(0 .7px .6px #473b287a) drop-shadow(0 0 .4px #473b2845)}
+.stage{display:grid;grid-template-columns:1fr 1fr;position:relative;background:radial-gradient(ellipse 90% 160% at 50% -35%,#326d60 0%,#184e44 53%,#103831 100%);border-radius:17px;overflow:hidden;color:var(--ink)}
+.stage:before{content:"";position:absolute;left:50%;top:20px;bottom:20px;width:1px;background:#ffffff2f}
+.panel{position:relative;min-width:0}
+.panel-title{position:absolute;left:22px;right:22px;top:19px;z-index:1;pointer-events:none}
+.panel-title a{font-size:13px;padding:6px 10px;border:1px solid #ffffff47;border-radius:6px;font-weight:550;pointer-events:auto;background:#10383133}
+.panel-title a:hover{background:#ffffff20}
+h2{font-size:18px;font-weight:600;letter-spacing:-.015em}
+.panel-title p{font-size:13px;font-weight:450;opacity:.8}
+.face{height:clamp(330px,min(38vw,58vh),545px);position:relative}
+.sticks .face{height:clamp(228px,23vw,325px)}
+#picture,.model-frame{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
+#picture{filter:drop-shadow(0 12px 14px #011f1942);user-select:none}
+.model-frame{filter:drop-shadow(0 16px 16px #021b1652)}
+.face canvas{width:100%;height:100%;touch-action:none;display:block;cursor:grab;outline-offset:-3px}
+.face canvas:active{cursor:grabbing}
+#notice{position:absolute;left:10%;right:10%;top:48%;text-align:center;opacity:.85}
+.toolbar{flex-wrap:wrap;gap:12px;margin:17px 0}
+.switch{border-radius:9px;background:var(--soft);padding:3px;gap:2px}
+.switch [aria-pressed=true]{color:var(--ink);background:var(--green);box-shadow:0 1px 2px #143a3014}
+.light{font-size:14px;gap:10px}
+input{cursor:pointer;width:clamp(80px,12vw,190px);margin:0;accent-color:#26695b}
+#zoom{width:54px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.legend{color:var(--muted);font-size:13px;gap:12px;padding:14px 0 0;border-top:1px solid var(--line)}
+.legend strong{color:var(--green);font-weight:600;white-space:nowrap}
+#format{color:var(--muted);font-weight:400}
+[hidden]{display:none!important}
+@media(min-width:1300px){.row button{height:44px}#ivory button,#color button{gap:4px;font-size:12px}}
+@media(max-width:1220px){
+ header{display:block}#identity{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px}
+ .selection{margin:0;gap:18px}#rack{grid-template-columns:1.55fr 1fr .85fr;gap:9px 20px}
+ .row button{height:36px}#ivory button,#color button{font-size:11px}
+}
+@media(max-width:960px){button{padding:6px 8px;font-size:13px}.toolbar{gap:8px}#rack{gap:9px 14px}.family{gap:5px}.family .row{gap:4px}.light{gap:4px}}
+@media(max-width:820px){
+ header{margin-bottom:15px}#identity{display:block;min-width:0;margin:0}
+ #active{font-size:14px}#choose{display:flex;min-height:32px}.selection{gap:7px;margin-top:14px}
+ #rack{display:none;background:var(--paper);position:absolute;top:100%;left:0;right:0;padding:13px;border-radius:12px;border:1px solid #cdd5c7;box-shadow:0 16px 36px #113c313d;margin-top:6px;max-height:74vh;overflow:auto}
+ #rack.open{display:flex;flex-direction:column;align-items:stretch}
+ .family{gap:9px}.family>span{width:47px;min-width:47px;font-size:11px}
+ #dealer .row,#bird .row{grid-template-columns:repeat(4,1fr)}
+ .family .row{gap:6px}.row button{height:41px}
+ .toolbar{justify-content:center;gap:10px 14px}.light{gap:9px}.legend{flex-wrap:wrap}
+ h2{font-size:16px}.panel-title{top:14px;left:14px;right:14px}.panel-title p{font-size:12px}
+ .face{height:clamp(250px,45vw,330px)}.sticks .face{height:200px}
+}
+@media(max-width:560px){
+ .stage{grid-template-columns:1fr;border-radius:14px}.stage:before{top:50%;bottom:auto;left:12px;right:12px;height:1px;width:auto}
+ .face{height:clamp(195px,29vh,260px)}.sticks .face{height:151px}
+ .panel-title{left:16px;right:16px;top:12px}
+ .panel-title p{display:none}.panel-title h2{font-size:15px}
+ .panel-title a{font-size:12px;padding:5px 8px}
+ .toolbar{margin:12px 0;display:grid;grid-template-columns:auto auto auto;justify-content:space-between}
+ .switch{grid-column:span 3}.switch button{flex:1}
+ #rack{padding:12px}.row button{padding:3px}.row button img{max-height:32px}
+ .light span,.action span,#format{display:none}
+ #ivory button,#color button{font-size:10px}
+ #reset{width:34px;padding:0}
+ .light label{font-size:12px}.legend{font-size:12px;flex-direction:column;align-items:flex-start;gap:5px}
+}
+@media(max-width:400px){
+ .family .row{gap:4px}.family{gap:5px}.family>span,#dealer>span,#bird>span{min-width:40px;width:40px;font-size:10px}
+ #rack{padding:9px}#ivory button,#color button{font-size:9px;padding:2px 1px}
+ #active{font-size:12px;gap:5px}#jp{font-size:14px}
+ .toolbar{gap:8px}.step{gap:4px}.step .square{width:27px}
+ #choose{padding:4px 7px;font-size:12px}.selection{gap:5px}
+}
+@media(max-width:365px){#jp{display:none}.light{gap:4px}input{width:62px}.light label{display:none}#reset,.square{width:30px;height:30px}#zoom{width:45px}}
+</style>
+<body>
+<svg width="0" height="0" style="position:absolute;display:none" aria-hidden="true"><defs>
+<symbol id="download" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 12v4q0 1 1 1h12q1 0 1-1v-4"/></symbol>
+<symbol id="arrow" viewBox="0 0 20 20"><path d="m7 4 6 6-6 6"/></symbol>
+<symbol id="return" viewBox="0 0 20 20"><path d="m2 8 1-5m-1 5 5-1M3 7a7 7 0 1 1 0 6"/></symbol>
+</defs></svg>
+<main>
+<header>
+ <div id="identity">
+  <div><div class="kicker">Japanese mahjong</div><h1>Accessories</h1></div>
+  <div class="selection">
+   <div id="active" aria-live="polite"><span id="jp" lang="ja"></span><span id="title"></span></div>
+   <div class="step">
+    <button class="square" id="previous" aria-label="Previous accessory"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+    <button class="square" id="next" aria-label="Next accessory"><svg><use href="#arrow"/></svg></button>
+   </div>
+   <button class="action" id="choose" aria-expanded="false" aria-controls="rack">All items</button>
+  </div>
+ </div>
+ <div id="rack" role="group" aria-label="Choose an accessory"></div>
+</header>
+<section class="stage">
+ <div class="panel">
+  <div class="panel-title">
+   <div><h2>Artwork</h2><p>Fixed lighting</p></div>
+   <a id="svg" download><svg><use href="#download"/></svg>SVG</a>
+  </div>
+  <div class="face"><img id="picture" draggable="false" alt=""></div>
+ </div>
+ <div class="panel">
+  <div class="panel-title">
+   <div><h2>3D model</h2><p id="hint">Drag to rotate</p></div>
+   <a id="glb" download><svg><use href="#download"/></svg>GLB</a>
+  </div>
+  <div class="face">
+   <div class="model-frame"><canvas tabindex="0" aria-label="3D accessory. Use the arrow keys to rotate, plus or minus to zoom, and Home to reset."></canvas></div>
+   <p id="notice" role="status" hidden></p>
+  </div>
+ </div>
+</section>
+<div class="toolbar">
+ <div class="switch" id="views" role="group" aria-label="Model view">
+  <button data-view="front">Front</button><button data-view="angle">Angle</button><button data-view="back">Back</button>
+ </div>
+ <div class="switch" id="material" role="group" aria-label="Model material">
+  <button data-material="color">Color</button><button data-material="clay">Clay</button><button data-material="wire">Wireframe</button>
+ </div>
+ <div class="light"><label for="light">Light</label><input type="range" id="light" aria-label="Light direction" min="-180" max="180" value="32">
+  <button id="sweep" class="square" title="Move light" aria-label="Move light" aria-pressed="false"><svg viewBox="0 0 20 20"><path id="play" d="M5 3v14l11-7Z"/></svg></button>
+ </div>
+ <div class="actions">
+  <button class="square" id="minus" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button><span id="zoom">100%</span>
+  <button class="square" id="plus" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></svg></button>
+ </div>
+ <button class="action" id="reset" aria-label="Reset view"><svg viewBox="0 0 20 20"><use href="#return"/></svg><span>Reset</span></button>
+</div>
+<div class="legend">
+ <p id="help">Drag to rotate · Pinch or scroll to zoom · Shift + drag to pan</p>
+ <p><strong id="dimensions"></strong><span id="format"></span></p>
+</div>
+</main>
+<!--FILES-->
+<script type="application/json" id="art">/*ART*/</script>
+<script>/*CLIENT*/</script>
+</body>
+</html>

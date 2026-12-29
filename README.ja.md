@@ -1,8 +1,8 @@
 # 麻雀牌のSVGと3Dモデル
 
-[English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.3.0)
+[English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。
+日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。[麻雀用品](accessories/README.ja.md)と[上海用の追加牌](solitaire/README.ja.md)も同じ縮尺で使えます。
 
 この牌を使った四人打ちリーチ麻雀ゲーム「[月影麻雀](https://github.com/hiroshi-manabe/tsukikage-mahjong)」を[ブラウザで遊べます](https://hiroshi-manabe.github.io/tsukikage-mahjong/)。
 
@@ -10,15 +10,27 @@
 
 ## 3Dモデル
 
-全40種で、象牙色の樹脂の光沢と、少し艶の強い黄背を揃えました。絵柄の仕上げはフラット、陰影の焼き込み、法線マップ、実際に溝を彫ったモデルの4種類です。[3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-viewer.zip) では、牌を回したり光の向きを変えたりしながら、4種類を並べて比較できます。GLBは牌ごとにテクスチャを内蔵し、Blender版は仕上げごとにシーンを分けています。
+全40種で、象牙色の樹脂の光沢と、少し艶の強い黄背を揃えました。絵柄の仕上げはフラット、陰影の焼き込み、法線マップ、実際に溝を彫ったモデルの4種類です。[3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-viewer.zip) では、牌を回したり光の向きを変えたりしながら、4種類を並べて比較できます。GLBは牌ごとにテクスチャを内蔵し、Blender版は仕上げごとにシーンを分けています。
 
-[GLB全160点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-glb.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles.blend) · [テクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-textures.zip) · [3Dモデルの仕様と全牌一覧](3d/README.ja.md)
+[GLB全160点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-glb.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles.blend) · [テクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-textures.zip) · [3Dモデルの仕様と全牌一覧](3d/README.ja.md)
 
 ![東・五筒・一索・五萬の3Dモデル。各行の左からフラット、焼き込み、法線マップ、彫りあり](3d/finishes.png)
 
-赤五萬・赤五筒・赤五索には、4種類の仕上げすべてにポッチあり・なしの両方があります。3Dビューアーでは **Dotted** の行から選べます。[ポッチ付きのGLB全12点だけをダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-dotted.zip)することもできます。
+赤五萬・赤五筒・赤五索には、4種類の仕上げすべてにポッチあり・なしの両方があります。3Dビューアーでは **Dotted** の行から選べます。[ポッチ付きのGLB全12点だけをダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-3d-dotted.zip)することもできます。
 
 ![彫りありの赤五萬・赤五筒・赤五索。左がポッチなし、右がポッチあり](3d/dotted.png)
+
+## 麻雀用品と上海用の追加牌
+
+| [麻雀用品](accessories/README.ja.md) | [上海用の追加牌](solitaire/README.ja.md) |
+| --- | --- |
+| [![点棒、サイコロ、起家マーク、焼き鳥マーク、チップ](accessories/overview.png)](accessories/README.ja.md) | [![四君子、季節牌、四隅に飾りを入れた白板](solitaire/3d/engraved.png)](solitaire/README.ja.md) |
+| 白とカラーの点棒、サイコロ、起家マーク、焼き鳥マーク、チップ | 四君子と季節牌を各4種、青い飾り枠の白板を1種 |
+| [麻雀用品一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip) · SVG 25点、GLB 18点 | [追加牌一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-solitaire.zip) · SVG 63点、GLB 36点 |
+
+どちらのZIPにもBlenderファイルとオフラインビューアーが入っています。展開後、`index.html` をブラウザーで開くと、SVGと3Dモデルを並べて確認できます。
+
+上海用の144枚を組むには、基本34種を4枚ずつ用意し、無地の白4枚を枠付きの白板に差し替えてから、花牌8種を1枚ずつ加えます。
 
 ## SVGの向きと仕上げ
 
@@ -48,7 +60,7 @@
 
 ## SVGのオフラインビューアー
 
-[SVG一式をダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-svg.zip) して展開し、[index.html](index.html) をブラウザーで開いてください。牌の向きを選び、**Dot on red fives** でポッチの有無を切り替えられます。彫りの有無も見比べながら、牌ごとにSVGを保存できます。
+[SVG一式をダウンロード](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) して展開し、[index.html](index.html) をブラウザーで開いてください。牌の向きを選び、**Dot on red fives** でポッチの有無を切り替えられます。彫りの有無も見比べながら、牌ごとにSVGを保存できます。
 
 ## ファイル名
 

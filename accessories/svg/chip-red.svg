@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26mm" height="26mm" viewBox="-13 -13 26 26" role="img">
+  <title>チップ・赤</title>
+  <defs>
+    <linearGradient id="chip-c63439-light" x1=".25" y1="0" x2=".75" y2="1">
+      <stop stop-color="#fffff4" stop-opacity=".12"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".61" stop-color="#191b33" stop-opacity="0"/><stop offset="1" stop-color="#16192c" stop-opacity=".15"/>
+    </linearGradient>
+    <linearGradient id="chip-c63439-chamfer" x1=".14" y1=".1" x2=".86" y2=".9">
+      <stop stop-color="#fff" stop-opacity=".85"/><stop offset=".135" stop-color="#fffee7" stop-opacity=".24"/>
+      <stop offset=".49" stop-color="#383847" stop-opacity=".11"/><stop offset="1" stop-color="#120d1c" stop-opacity=".55"/>
+    </linearGradient>
+    <radialGradient id="chip-c63439-grip">
+      <stop offset=".59" stop-color="#281620" stop-opacity="0"/>
+      <stop offset=".617" stop-color="#140d17" stop-opacity=".21"/>
+      <stop offset=".637" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".652" stop-color="#fff" stop-opacity=".08"/>
+      <stop offset=".676" stop-color="#241d30" stop-opacity=".23"/>
+      <stop offset=".715" stop-color="#120f26" stop-opacity=".04"/>
+      <stop offset=".882" stop-color="#120f26" stop-opacity=".04"/>
+      <stop offset=".913" stop-color="#190e27" stop-opacity=".24"/>
+      <stop offset=".94" stop-color="#fff" stop-opacity=".115"/>
+      <stop offset=".976" stop-color="#fff" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#0d0e1a" stop-opacity=".22"/>
+    </radialGradient>
+  </defs>
+  <circle r="13" fill="#c63439"/>
+  <circle r="13" fill="url(#chip-c63439-light)"/>
+  <circle r="13" fill="url(#chip-c63439-grip)"/>
+  <g data-part="grip">
+    <g transform="rotate(0) scale(-1 1)" opacity="0.392">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(9) scale(-1 1)" opacity="0.358">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(18) scale(-1 1)" opacity="0.319">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(27) scale(-1 1)" opacity="0.275">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(36) scale(-1 1)" opacity="0.228">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(45) scale(-1 1)" opacity="0.179">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(54) scale(1 1)" opacity="0.151">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(63) scale(1 1)" opacity="0.201">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(72) scale(1 1)" opacity="0.249">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(81) scale(1 1)" opacity="0.295">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(90) scale(1 1)" opacity="0.337">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(99) scale(1 1)" opacity="0.374">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(108) scale(1 1)" opacity="0.405">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(117) scale(1 1)" opacity="0.43">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(126) scale(1 1)" opacity="0.448">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(135) scale(1 1)" opacity="0.458">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(144) scale(1 1)" opacity="0.46">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(153) scale(1 1)" opacity="0.454">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(162) scale(1 1)" opacity="0.441">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(171) scale(1 1)" opacity="0.42">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(180) scale(1 1)" opacity="0.392">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(189) scale(1 1)" opacity="0.358">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(198) scale(1 1)" opacity="0.319">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(207) scale(1 1)" opacity="0.275">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(216) scale(1 1)" opacity="0.228">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(225) scale(1 1)" opacity="0.179">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(234) scale(-1 1)" opacity="0.151">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(243) scale(-1 1)" opacity="0.201">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(252) scale(-1 1)" opacity="0.249">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(261) scale(-1 1)" opacity="0.295">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(270) scale(-1 1)" opacity="0.337">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(279) scale(-1 1)" opacity="0.374">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(288) scale(-1 1)" opacity="0.405">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(297) scale(-1 1)" opacity="0.43">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(306) scale(-1 1)" opacity="0.448">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(315) scale(-1 1)" opacity="0.458">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(324) scale(-1 1)" opacity="0.46">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(333) scale(-1 1)" opacity="0.454">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(342) scale(-1 1)" opacity="0.441">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+    <g transform="rotate(351) scale(-1 1)" opacity="0.42">
+      <path fill="#140f16" d="M.38-9.06.51-11.72.82-11.65.66-9.01Z"/>
+      <path fill="#fffefa" d="M-.38-9.08-.51-11.72-.73-11.65-.57-9.05Z"/>
+    </g>
+  </g>
+  <g fill="none" stroke="url(#chip-c63439-chamfer)">
+    <circle r="12.82" stroke-width=".27"/>
+    <circle r="12.12" transform="rotate(180)" stroke-width=".20"/>
+    <circle r="8.56" stroke-width=".21"/>
+    <circle r="8.11" transform="rotate(180)" stroke-width=".19"/>
+  </g>
+</svg>
