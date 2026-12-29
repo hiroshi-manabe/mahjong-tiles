@@ -19,6 +19,9 @@ h1{font-size:clamp(44px,5.3vw,80px)}
 .shelf:hover h2,.shelf:hover .scene-name,.colophon a:hover{color:#9b3626}
 .scenes{border-top:1px solid #cdd5cb;padding-top:clamp(24px,3.5vh,48px);margin-top:clamp(28px,4.5vh,60px)}
 .scenes h2{margin-top:0}
+.hand-link{display:inline-flex;align-items:center;gap:6px;color:#104c3d;font-weight:600;margin-top:14px;font-size:15px}
+.hand-link svg{color:#a4442f}
+.hand-link:hover{color:#9b3626}
 .scenes h3{display:flex;align-items:center;gap:12px;margin:clamp(24px,3.5vh,40px) 0 14px;font-size:16px;font-weight:600}
 .scenes h3::after{content:"";height:1px;background:#cdd5cb;flex:1}
 .ratio{font-size:13px;color:#52675f;font-weight:500}

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>手牌エディター · 麻雀牌</title>
+<script>if(new URLSearchParams(location.search).get('view')==='image')document.documentElement.dataset.view='image';</script>
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10a5.5 5.5 0 0 1 0 11h-4"/></symbol>
+<symbol id="i-preview" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 6h10M3 12h7M3 18h4M17 4v16m-4-4 4 4 4-4"/></symbol>
+<symbol id="i-entry" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15z"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path d="m5 6 1 15h12l1-15M3 6h18M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 8a9 9 0 0 0-16 0m0-5v5h5m-5 8a9 9 0 0 0 16 0m0 5v-5h-5"/></symbol>
+<symbol id="i-hide" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+</svg>
+<header><div class="wrap horizontal">
+<h1 data-t="title"></h1>
+<div class="bar">
+<button id="share" disabled data-icon="share" data-label="share"></button>
+<button id="copy" disabled data-icon="copy" data-label="copy"></button>
+<button id="save" disabled class="primary" data-icon="save" data-label="save"></button>
+</div></div></header>
+<main class="wrap">
+<section id="shared" class="horizontal" hidden><span data-t="shared"></span><div class="bar"><a id="mine" data-t="mine"></a><button id="import" data-t="import" class="primary"></button></div></section>
+<section id="tools" class="horizontal">
+<div class="bar"><span class="muted" data-t="examples"></span><div id="examples"></div></div>
+<div class="bar" id="displayTools">
+<div class="segments" id="viewMode"></div>
+<button id="riverToggle" aria-controls="riverTools"></button>
+<div class="bar minor"><button id="undo" data-icon="undo" data-tip="undo"></button><button id="redo" class="mirror" data-icon="undo" data-tip="redo"></button><button id="preview" data-icon="preview" data-tip="preview"></button></div>
+</div>
+</section>
+<div id="riverTools" class="horizontal" hidden>
+<div class="bar"><strong id="riverCount"></strong><span id="riverHelp" class="muted"></span></div>
+<div class="bar"><button id="riverExample" data-t="riverExample"></button>
+<button id="riverNotation" data-icon="entry" data-label="riverNotation"></button>
+<button id="riverRotate" data-icon="rotate" data-label="riverRotate"></button>
+<button id="riverClear" data-icon="clear" data-tip="riverClear"></button></div>
+</div>
+<div id="mat">
+<div id="frame"><canvas id="board" aria-hidden="true"></canvas><canvas id="art" role="img"></canvas><div id="hits"></div></div>
+<button id="exitPreview" data-tip="exit"></button>
+</div>
+<div class="horizontal" id="below">
+<div class="bar"><strong id="count" role="status"></strong><span id="hint" class="muted"></span></div>
+<div class="bar minor">
+<button id="sort" data-icon="sort" data-label="sort"></button><button id="notation" data-icon="entry" data-label="notation"></button><button id="clear" data-icon="clear" data-label="clear"></button>
+</div>
+</div>
+<div id="panels">
+<section class="panel" id="tilePanel">
+<div class="horizontal"><h2 data-t="tiles"></h2>
+<div id="targets" class="segments"><button data-target="add" id="handTarget"></button><button data-target="draw" id="drawTarget"></button><button data-target="discard" data-t="discard" hidden></button><button data-target="river" id="riverTarget" hidden></button></div></div>
+<div id="prompt" class="horizontal" hidden><span role="status" id="pending"></span><button data-t="cancel" id="cancelPick"></button></div>
+<div id="selection" class="horizontal" hidden>
+<strong id="selected"></strong><div class="bar minor">
+<button id="earlier" data-icon="left" data-tip="earlier"></button>
+<button id="later" class="mirror" data-icon="left" data-tip="later"></button>
+<button id="toDraw" data-t="toDraw"></button><button id="markRiichi" data-t="markRiichi" hidden></button><button id="remove" data-t="remove"></button>
+</div></div>
+<div id="faces" class="palette"></div>
+</section>
+<aside class="panel">
+<section id="calls">
+<div class="horizontal"><h2 data-t="calls"></h2><span id="meldCount" class="muted"></span></div>
+<div id="addMeld"></div>
+<p class="muted" id="callHint"></p>
+</section>
+<section>
+<div class="horizontal"><h2><span data-t="riichi"></span><img id="stick" alt=""></h2>
+<button id="riichi" class="switch" role="switch" data-tip="riichi"></button></div>
+<div id="declaration" hidden class="horizontal"><span data-t="discard"></span><div class="bar"><button id="pickDiscard" data-t="pick"></button><button id="noDiscard" data-t="none"></button></div></div>
+</section>
+<section id="appearance">
+<div class="horizontal"><h2 data-t="backs"></h2><div id="backs" class="bar"></div></div>
+<div class="horizontal"><h2 data-t="bg"></h2><div id="bg" class="segments"></div></div>
+</section>
+</aside></div>
+</main>
+<div role="status" id="toast" hidden></div>
+<dialog id="meldDialog" aria-labelledby="meldTitle">
+<div class="horizontal"><h2 id="meldTitle"></h2><button data-close data-icon="close" data-tip="close"></button></div>
+<div id="types" class="segments"></div>
+<div id="meldSetup">
+<div id="meldArt"></div>
+<div id="configuration">
+<div class="field" id="fromField"><span data-t="from"></span><div id="from" class="segments"></div></div>
+<div class="field" id="runsField"><span data-t="run"></span><div id="runs" class="segments"></div></div>
+<div id="redField" class="field" hidden><span id="redHint" data-t="redHint"></span></div>
+</div></div>
+<div class="horizontal"><h3 id="chooseLabel"></h3><span id="calledName" class="muted"></span></div>
+<div id="meldFaces" class="palette compact"></div>
+<div id="callStatus" role="status"></div>
+<div class="horizontal footer">
+<div id="moveGroup" class="bar minor">
+<button id="mLeft" data-icon="left" data-tip="earlier"></button><button id="mRight" class="mirror" data-icon="left" data-tip="later"></button>
+<button id="removeMeld" data-t="remove"></button></div>
+<button id="applyMeld" class="primary"></button></div>
+</dialog>
+<dialog id="textDialog" aria-labelledby="textTitle">
+<div class="horizontal"><h2 data-t="notation" id="textTitle"></h2><button data-close data-icon="close" data-tip="close"></button></div>
+<form id="textForm"><label id="textHelp" for="codes" data-t="textHelp"></label>
+<input id="codes" type="text" autocomplete="off" spellcheck="false" placeholder="234m067p8s + 8s">
+<small id="limits"></small>
+<small id="error" role="alert"></small>
+<div class="bar end"><button class="primary" data-t="apply"></button></div></form>
+</dialog>
+<dialog id="linkDialog" aria-labelledby="linkTitle">
+<div class="horizontal"><h2 id="linkTitle" data-t="share"></h2><button data-close data-icon="close" data-tip="close"></button></div>
+<p id="localNote" data-t="localNote"></p>
+<div id="links"></div><small id="copied" role="status"></small>
+</dialog>
+<section hidden id="invalid"><h2 data-t="badLink"></h2><a id="home" data-t="mine"></a></section>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>'use strict';(()=>{
+@@JS@@
+})();</script>
+</body></html>

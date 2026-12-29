@@ -2,13 +2,23 @@
 
 [日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en) · [Scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en)
+**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en) · [Scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) · [Hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en)
 
 Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit. [Table accessories](accessories/) and [Mahjong Solitaire tiles](solitaire/) use the same scale.
 
 See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukikage-mahjong), a single-player riichi game you can [play in your browser](https://hiroshi-manabe.github.io/tsukikage-mahjong/).
 
 ![The complete engraved tile set](set.png)
+
+## Hand editor
+
+[Open the hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en) · [Try a 3D hand with two calls and a rotated river](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand2=AboHCBCDTPQbAWVXEkkkHMLeIgKVRcGZMDS)
+
+Build a hand with a separate draw and melds. Switch between **Flat** and **3D** at any time. In 3D, the hand stands upright while the calls and discards lie on the table.
+
+Choose **Add river** and enter up to 24 discards in order, six per row. Select a discard and choose **Sideways** to mark a riichi declaration. **Rotate river 180°** turns the entire arrangement, including the sideways tile. Hiding the river keeps your discards in the browser and omits them from PNGs and links created with **Share**.
+
+Save a PNG with a transparent, felt or white background. Both editor links and image-only links encode the hidden tiles in closed kans. Use a PNG to keep those tiles private.
 
 ## Mahjong scenes
 

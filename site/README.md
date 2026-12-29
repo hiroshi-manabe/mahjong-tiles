@@ -1,4 +1,4 @@
-# Online viewers and scene editor
+# Online viewers, hand editor and scene editor
 
 [Gallery](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en) · [日本語](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)
 
@@ -54,6 +54,26 @@ The editor decodes the `#v1=` fragment locally without uploading the arrangement
 The [original PNGs](../scenes/) and WebP gallery previews are also available under `scenes/` on Pages. The [editor](scenes/) loads the selected PNG, its blank surfaces, tile backs and visibility masks, plus one shared texture atlas. The data in `scenes/data/` comes from the original cameras and 3D tile placements. A mask assigns each visible surface to one tile, and the renderer projects new artwork onto it with depth-dependent blur. A second mask blends in a Blender render of the reversed tiles, including the colored band along each side. Its red and green channels hold tile IDs and its blue channel gives the second tile’s weight where edges overlap.
 
 Each `*-resin.webp` stacks charcoal renders of the original and reversed poses. The alpha channel marks the visible back material. The renderer compares yellow and charcoal in linear light to estimate the illumination for the other three colors while retaining reflections. Selecting yellow restores the original pixel values. Changes to the camera or tile placement require new masks, projections and matching renders.
+
+## Hand mode
+
+Choose **Hand mode** in the scene menu or open the [hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en). Start with an example, or choose **Clear** to start an empty row. The editor shows 13 concealed positions and a separate draw. Each declared group, including a kan, takes three positions. With four groups, the row has room for one tile and the draw.
+
+Choose tiles to fill the highlighted position. After the concealed row fills, the next tile goes in the draw position. Once both are full, select a tile to replace it. Drag tiles or whole melds to reorder them. **Sort** only changes the concealed tiles.
+
+**Enter tiles** accepts strings such as `234m067p8s + 8s`. Use `m`, `p`, `s` and `z` for characters, circles, bamboo and honors. The honors run from east through north, then white, green and red. Use `0` for a red five and `0*` for a dotted red five. A plus separates the draw. One extra tile entered inline also becomes the draw. The entry leaves melds and the riichi declaration alone.
+
+The meld buttons show suggested groups. Select a tile in the row to prioritize it. New groups reuse matching tiles and fill any missing positions within the limit. Choices that would overflow are disabled. Selecting **Added kan** can upgrade a matching pon in place, even with four declared groups. Review the proposed changes and confirm to apply them in a single undo step.
+
+Select an existing meld to edit its tiles or change the direction of the call. Click a five in the meld preview to cycle through its finishes. Riichi adds a stick and an optional sideways discard above the hand. Partial rows, seven pairs and thirteen orphans use the same editor. It checks capacity and leaves scoring and other rule checks to the author.
+
+**Flat** shows tile faces. **3D** uses the engraved models rendered at fixed camera elevations of 22° for the standing hand and draw, and 65° for melds and discards. The browser loads the poses needed for the current diagram. To rebuild the [3D sprites](hand/art3d/) from the models, use `python3 site/hand/render.py` with Blender 5.2 on the path and Pillow with WebP support.
+
+**Add river** opens an upright river above the hand. Pick tiles in discard order, use **Enter discards** for text input or try **Use example**. The river holds up to four rows of six tiles. Select a discard and choose **Sideways** to mark it. The marker moves with that tile when you reorder it. **Rotate river 180°** reverses the placement and orientation of all discards while keeping the input in chronological order. To append after a replacement, select **River** above the palette. **Hide river** preserves the river in local history. The PNG and links created with **Share** omit hidden discards.
+
+The PNG and the image-only preview omit empty positions and selection outlines. The two link formats share a `#hand2=` fragment. Older `#hand1=` links open in Flat mode. Add `?view=image` before the fragment to show only the diagram. Anyone with the link can read the encoded tiles, including the two backs of a closed kan. A shared hand opens separately from the saved hand until you choose **Import**.
+
+Run `node --test site/hand/*.test.mjs` to check the layouts, notation and links. Run `node site/hand/build.mjs` for just the editor, or pass an output directory to create a standalone `index.html` with embedded artwork.
 
 ## Implementation
 

@@ -2,13 +2,23 @@
 
 [English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja) · [麻雀素材エディター](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja)
+**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja) · [麻雀素材エディター](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja) · [手牌エディター](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja)
 
 日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。[麻雀用品](accessories/README.ja.md)と[上海用の追加牌](solitaire/README.ja.md)も同じ縮尺で使えます。
 
 この牌を使った四人打ちリーチ麻雀ゲーム「[月影麻雀](https://github.com/hiroshi-manabe/tsukikage-mahjong)」を[ブラウザで遊べます](https://hiroshi-manabe.github.io/tsukikage-mahjong/)。
 
 ![彫りあり版の全牌一覧](set.png)
+
+## 手牌エディター
+
+[手牌エディターを開く](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja) · [副露と河のある立体表示の例](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand2=AboHCBCDTPQbAWVXEkkkHMLeIgKVRcGZMDS)
+
+ツモ牌や副露を含む手牌を作り、**平面** と **立体** を切り替えられます。立体では手牌を立て、副露と河の牌を卓上に寝かせて表示します。
+
+**「河を追加」** を押し、捨てた順に牌を選びます。河は1行6枚、最大24枚です。河の牌を選ぶと **「横向き」** でリーチ宣言牌を指定できます。**「河を180°回転」** で、並びと牌の向きが一緒に変わります。河を隠しても入力した牌はブラウザーに残り、保存するPNGと「共有」で作るリンクからは除かれます。
+
+画像は背景を透明・緑の卓・白から選んでPNGで保存できます。編集用リンクと画像表示用リンクはどちらも暗槓の伏せ牌の情報を含みます。伏せ牌の内容を隠したいときはPNGをお使いください。
 
 ## 麻雀の画像素材
 

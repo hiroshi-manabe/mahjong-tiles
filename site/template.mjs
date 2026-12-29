@@ -9,7 +9,7 @@ const viewers=[
   ['solitaire','Mahjong Solitaire','上海用の追加牌','Solitaire','上海用の牌','Four flowers, four seasons and a framed White Dragon.','四君子、季節牌、青い飾り枠の白板。']
 ];
 const editor=['scenes','Scene editor','麻雀素材エディター','Scenes','素材'];
-const defs=[...viewers,editor];
+const defs=[...viewers,editor,['hand','Hand editor','手牌エディター','Hand','手牌']];
 function sceneLink({key,en,ja}){
  return `<a class="shelf" href="./scenes/?scene=${key}" data-mt-link>
  <div class="picture"><img src="./scenes/${key}.webp" alt=""></div>
@@ -88,7 +88,7 @@ export function home(){
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Japanese Mahjong Tiles</title>
-<meta name="description" content="Explore Japanese mahjong tiles and accessories. Save SVGs and 3D models, or edit tiles in seven scenes and download a PNG.">
+<meta name="description" content="Build a hand and river in flat or 3D view, customize a scene, or download Japanese mahjong tiles and accessories as SVGs and 3D models.">
 <style>${local('home.css')}</style></head>
 <body>
 <main class="gallery">
@@ -107,6 +107,7 @@ export function home(){
  <div class="scenes-copy">
  <h2 id="scenes-title">${text(editor[1],editor[2])}</h2>
  <p>${text('Choose a scene, swap the tiles and save a full-size PNG.','画像を選んで牌を差し替え、原寸のPNGで保存できます。')}</p>
+ <a class="hand-link" href="./hand/" data-mt-link>${text('Build a hand and river','手牌と河を作る')}${arrow}</a>
  </div>
  ${scenes.map(sceneLink).join('')}
  </div>

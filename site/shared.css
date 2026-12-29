@@ -17,12 +17,12 @@ html[lang=ja] .mt-nav .mt-id{font-family:"Hiragino Mincho ProN","Yu Mincho",seri
 .mt-nav .mt-lang a[aria-current]{color:#fffef7;background:#194e43}
 .mt-nav .mt-git{font-weight:600;min-height:36px}
 .mt-nav .mt-git svg{width:14px;height:14px}
-@media(max-width:1040px){
+@media(max-width:1210px){
  .mt-nav .mt-bar{gap:14px}
  .mt-nav .mt-full{display:none}
  .mt-nav .mt-short{display:inline!important}
 }
-@media(max-width:760px){
+@media(max-width:850px){
  .mt-nav .mt-bar{display:grid;grid-template-columns:1fr auto;grid-template-rows:49px 36px;gap:0 8px}
  .mt-nav .mt-id,.mt-nav .mt-id:hover{justify-self:start;font-size:18px;gap:6px}
  .mt-nav .mt-id img{width:20px;height:25px}

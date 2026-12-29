@@ -1,0 +1,200 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {handLimit,validHand,handFragment,parseHandFragment,handNotation,parseNotation,
+  withHandDefaults,riverLimit,parseRiverNotation} from './state.mjs';
+
+const codes=Object.keys(JSON.parse(readFileSync(new URL('../../3d/manifest.json',import.meta.url))).tiles);
+const sample={
+  hand:'2m 3m 4m 0p 6p 7p 8s'.split(' '),draw:'8s',
+  melds:[{type:'chi',from:'left',tiles:['3s','2s','4s']},
+    {type:'pon',from:'across',tiles:['7z','7z','7z']}],
+  riichi:false,discard:null,back:'yellow',bg:'transparent'
+};
+
+test('notation preserves the explicit draw, order, fullwidth input and red fives',()=>{
+  assert.equal(handNotation(sample),'234m067p8s + 8s');
+  assert.deepEqual(parseNotation('２３４Ｍ０６７Ｐ８ｓ　＋　８Ｓ'),{hand:sample.hand,draw:sample.draw});
+  assert.deepEqual(parseNotation(' ０＊Ｐ ０ｍ０ｓ + 0*s '),{hand:['0p-dotted','0m','0s'],draw:'0s-dotted'});
+  for(const text of ['', '+ 0*m','5m', '19m19p19s1234567z','19m19p19s1234567z + 7z']){
+    assert.equal(handNotation(parseNotation(text)),text);
+  }
+  for(const code of codes){
+    const value={hand:Array(13).fill(code),draw:code};
+    assert.deepEqual(parseNotation(handNotation(value)),value);
+  }
+  for(const bad of [null,'+','2m+','1m++7p','0z','8z','3*m','*0p','1s + 33z','m','22','1'.repeat(19)+'m']){
+    assert.equal(parseNotation(bad),null);
+  }
+});
+
+test('each fixed group costs three slots and the last tile can be a draw',()=>{
+  const melds=[...sample.melds,
+    {type:'ankan',from:'left',tiles:Array(4).fill('1m')},
+    {type:'kakan',from:'right',tiles:Array(4).fill('1p')}];
+  for(const [count,limit] of [13,10,7,4,1].entries()){
+    assert.equal(handLimit(count),limit);
+    const hand=codes.slice(0,limit);
+    const v={...sample,hand,draw:'0s-dotted',melds:melds.slice(0,count),riichi:true,discard:'7p'};
+    const row=handNotation({hand,draw:null});
+    assert.deepEqual(parseNotation(row,count),{hand,draw:null});
+    assert.deepEqual(parseNotation(row+' + 0*s',count),{hand,draw:v.draw});
+    assert.deepEqual(parseNotation(row+'0*s',count),{hand,draw:v.draw});
+    assert.equal(parseNotation(row+'0*s + 3p',count),null);
+    assert.equal(parseNotation(row+'0*s3p',count),null);
+    for(const draw of [null,v.draw]){
+      const value={...v,draw};
+      assert.deepEqual(parseHandFragment(handFragment(value)),value);
+      const over={...value,hand:[...hand,'9s']};
+      assert.equal(validHand(over),false);
+      assert.equal(handFragment(over),null);
+    }
+  }
+  for(const count of [-1,1.5,5,'1',null])assert.equal(parseNotation('1m',count),null);
+});
+
+test('special hands keep the same order without forcing a decomposition',()=>{
+  assert.equal(handNotation(parseNotation('19m19p19s12345677z')),'19m19p19s1234567z + 7z');
+  assert.equal(handNotation(parseNotation('112233m4455p660*5s')),'112233m4455p660*s + 5s');
+  assert.deepEqual(parseNotation('０＊Ｐ０Ｐ',4),{hand:['0p-dotted'],draw:'0p'});
+});
+
+test('legacy inline draws move into the last position without truncating too-long links',()=>{
+  const old='#hand1=AooICBCDTPQbbAWVXEkkk';
+  assert.deepEqual(parseHandFragment(old),sample);
+  assert.equal(handFragment(parseHandFragment(old)),handFragment(sample));
+  assert.deepEqual(parseHandFragment('#hand1=AooICBCDTPQbnAWVXEkkk'),{...sample,draw:'0s-dotted'});
+  assert.equal(handNotation(parseHandFragment('#hand1=AooOAAIKSUcefghijkk')),'19m19p19s1234567z + 7z');
+  for(const bad of ['#hand1=AcoICBCDTPQbbAWVXEkkk','#hand1=AooJCBCDTPQbbcAWVXEkkk',
+    '#hand1=AooICBCDTPQboAWVXEkkk','#hand1=AooICBCDTPQb_AWVXEkkk']){
+    assert.equal(parseHandFragment(bad),null);
+  }
+  // Four kans plus two inline tiles is the longest convertible v1 link.
+  const oldKans=parseHandFragment('#hand1=AooCEbb'+'MAAAA'.repeat(4));
+  assert.deepEqual(oldKans.hand,['8s']);
+  assert.equal(oldKans.draw,'8s');
+  assert.deepEqual(parseHandFragment(handFragment(oldKans)),oldKans);
+});
+
+test('the v1 example keeps its tile order and all partial links are rejected',()=>{
+  const hash='#hand1=AboHCBCDTPQbAWVXEkkk';
+  assert.equal(handFragment(sample),hash);
+  assert.deepEqual(parseHandFragment(hash),sample);
+  for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
+  for(const bad of [null,hash+'A',hash+'=',hash.replace('1','2'),'#hand1=_____','#hand1=AooBAo','#hand1=AooAA%']){
+    assert.equal(parseHandFragment(bad),null);
+  }
+});
+
+test('all tile codes, calls, directions, colors and backgrounds round-trip',()=>{
+  const types=['chi','pon','daiminkan','kakan','ankan'];
+  for(const [i,k] of codes.entries()){
+    for(const from of ['left','across','right']){
+      const melds=Array.from({length:4},(_,n)=>{
+        const type=types[(i+n)%5],length=['chi','pon'].includes(type)?3:4;
+        const tiles=Array.from({length},(_,j)=>codes[(i+j+n)%codes.length]);
+        return {type,from,tiles};
+      });
+      const value={hand:[k],draw:k,melds,riichi:i%2===0,discard:k,
+        back:['yellow','blue','green','sky','black'][i%5],bg:['transparent','felt','white'][i%3]};
+      const hash=handFragment(value);
+      assert.match(hash,/^#hand1=[A-Za-z0-9_-]{5,43}$/);
+      assert.deepEqual(parseHandFragment(hash),value);
+    }
+  }
+  const empty={...sample,hand:[],draw:null,melds:[]};
+  assert.deepEqual(parseHandFragment(handFragment(empty)),empty);
+});
+
+test('invalid data is rejected without imposing gameplay rules',()=>{
+  const call=sample.melds[0];
+  for(const bad of [null,{}, ...[
+    {hand:[null]}, {hand:new Array(2)}, {hand:Array(19).fill('1m')}, {draw:'9z'}, {discard:'5s-dotted'},
+    {riichi:1}, {extra:true}, {bg:'invalid'}, {back:'orange'}, {melds:Array(5).fill(call)},
+    ...[{tiles:['1m']},{type:'kan'},{from:'bottom'},{type:'ankan'},{extra:0}].map(x=>({melds:[{...call,...x}]}))
+  ].map(fields=>({...sample,...fields}))]){
+    assert.equal(validHand(bad),false);
+    assert.equal(handFragment(bad),null);
+  }
+});
+
+test('legacy snapshots upgrade to a flat hand without revealing a river',()=>{
+  const legacy=parseHandFragment('#hand1=AboHCBCDTPQbAWVXEkkk');
+  const updated=withHandDefaults(legacy);
+  assert.deepEqual(updated,{...sample,view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null});
+  assert.deepEqual(legacy,sample);
+  assert.equal(withHandDefaults(null),null);
+  assert.equal(handFragment(updated),'#hand2=AboHCBCDTPQbAWVXEkkkAAA');
+  assert.deepEqual(parseHandFragment(handFragment(updated)),updated);
+  updated.river.push('1m');
+  assert.deepEqual(withHandDefaults(legacy).river,[]);
+});
+
+test('river notation keeps chronological order and accepts four rows of six',()=>{
+  assert.equal(riverLimit,24);
+  assert.deepEqual(parseRiverNotation(''),[]);
+  assert.deepEqual(parseRiverNotation('０＊５Ｐ ０ｍ０＊Ｓ\n 1234567z'),
+    ['0p-dotted','5p','0m','0s-dotted','1z','2z','3z','4z','5z','6z','7z']);
+  for(const code of codes){
+    const hand=Array(riverLimit).fill(code);
+    assert.deepEqual(parseRiverNotation(handNotation({hand,draw:null})),hand);
+  }
+  assert.deepEqual(parseRiverNotation('0*m'.repeat(24)),Array(24).fill('0m-dotted'));
+  for(const bad of [undefined,1,[],'+1z','12p + 3s','１ｓ＋','8z','0*z','5*m','1'.repeat(25)+'m','0*s'.repeat(25)]){
+    assert.equal(parseRiverNotation(bad),null);
+  }
+});
+
+test('the 3D example stores a rotated river and the position of the sideways discard',()=>{
+  const hash='#hand2=AboHCBCDTPQbAWVXEkkkHMLeIgKVRcGZMDS';
+  const v={...sample,view:'3d',riverVisible:true,riverRotated:true,riverRiichi:10,
+    river:parseRiverNotation('1z9m3z1p2s8p 9s7m6s3p4m9p')};
+  assert.equal(handFragment(v),hash);
+  assert.deepEqual(parseHandFragment(hash),v);
+  assert.deepEqual(withHandDefaults(v),v);
+  assert.equal(v.river[v.riverRiichi],'4m');
+  const upright={...v,riverRotated:false};
+  assert.equal(handFragment(upright),'#hand2=AboHCBCDTPQbAWVXEkkkDMLeIgKVRcGZMDS');
+  assert.deepEqual(parseHandFragment(handFragment(upright)),upright);
+  for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
+  assert.equal(parseHandFragment(hash.replace('HML','HMM')).riverRiichi,11);
+  for(const bad of [hash+'A',hash+'=',hash.replace('hand2','hand3'),hash.replace('hand2','hand1'),
+    hash.replace('HML','IML'),hash.replace('HML','HMN'),
+    hash.replace('HML','HKL'),hash.replace('HML','HNL'),hash.slice(0,-1)+'o',hash.slice(0,-1)+'_',
+    '#hand2=AooICBCDTPQbbAWVXEkkkAAA']){
+    assert.equal(parseHandFragment(bad),null);
+  }
+});
+
+test('hand2 snapshots preserve hidden rivers, back colors, marked positions, and maximum-length hands',()=>{
+  const kans=Array.from({length:4},()=>({type:'ankan',from:'left',tiles:Array(4).fill('0p-dotted')}));
+  for(const view of ['flat','3d'])for(const riverVisible of [true,false])for(const riverRotated of [true,false]){
+    for(let length=0;length<=riverLimit;length++){
+      const river=codes.slice(codes.length-length);
+      for(const riverRiichi of length?[null,0,length-1]:[null]){
+        const v={hand:['7z'],draw:'0m-dotted',melds:kans,riichi:true,discard:'0s',bg:'white',back:'black',
+          view,riverVisible,riverRotated,river,riverRiichi};
+        const hash=handFragment(v);
+        assert.equal(hash.length,7+26+3+length);
+        assert.deepEqual(parseHandFragment(hash),v);
+      }
+    }
+  }
+});
+
+test('hand2 validates the complete set of fields, tile codes and discard index',()=>{
+  const v={...withHandDefaults(sample),river:['1p','2s']};
+  for(const fields of [{view:'2d'},{view:3},{river:null},{river:[null]},{river:new Array(1)},
+    {river:['0z']},{river:['5s-dotted']},{river:Array(25).fill('9m')},{riverVisible:1},
+    {riverRotated:'true'},{riverRiichi:2},{riverRiichi:1.5},{riverRiichi:-1},{riverRiichi:'0'},
+    {river:[],riverRiichi:0},{extra:false}]){
+    assert.equal(validHand({...v,...fields}),false);
+    assert.equal(handFragment({...v,...fields}),null);
+  }
+  for(const key of ['river','view','riverVisible','riverRotated','riverRiichi']){
+    const partial={...v};
+    delete partial[key];
+    assert.equal(validHand(partial),false);
+    assert.equal(validHand({...sample,[key]:v[key]}),false);
+  }
+});

@@ -7,6 +7,7 @@ import {build as two} from './two/build.mjs';
 import {build as three} from './three/build.mjs';
 import {build as extras} from './extras/build.mjs';
 import {build as scenes} from './scenes/build.mjs';
+import {build as hand} from './hand/build.mjs';
 import {home,wrap} from './template.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -52,4 +53,5 @@ for(const name of ['2d','3d','accessories','solitaire','scenes']){
  if(!html.includes('class="mt-nav"')||!html.includes('const nav=')||html.length>1024**2)throw Error(name+' page failed validation');
  await writeFile(page,html);
 }
-console.log('Built four viewers and the scene editor with '+count+' SVGs and GLBs, plus seven PNG scenes in _site/');
+await hand({root,out});
+console.log('Built four viewers, the hand editor and the scene editor with '+count+' SVGs and GLBs, plus seven PNG scenes in _site/');
