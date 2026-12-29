@@ -33,7 +33,7 @@ for(const dir of [...views,'dotted','alternate','accessories/svg',...views.map(d
 for(const dir of ['3d/models','accessories/models','solitaire/3d/models'])await assets(dir,'.glb');
 await copyFile(join(root,'LICENSE'),join(out,'LICENSE.txt'));
 await writeFile(join(out,'.nojekyll'),'');
-for(const item of ['mark.svg','3d.webp','accessories.webp','solitaire.webp'])
+for(const item of ['mark.svg','3d.webp','accessories.webp','solitaire.webp','hand-flat.webp','hand-3d.webp'])
   await copyFile(join(root,'site/art',item),join(out,item));
 
 // The 2D cover is a sheet of actual upright SVGs, rendered at build time.

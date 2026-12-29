@@ -1,4 +1,6 @@
 import {scenes,backgrounds} from './scenes/catalog.mjs';
+import {withHandDefaults,handFragment,parseNotation} from './hand/state.mjs';
+import {buildMeld} from './hand/layout.mjs';
 import {readFileSync} from 'node:fs';
 const local=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const repo='https://github.com/hiroshi-manabe/mahjong-tiles';
@@ -9,7 +11,24 @@ const viewers=[
   ['solitaire','Mahjong Solitaire','上海用の追加牌','Solitaire','上海用の牌','Four flowers, four seasons and a framed White Dragon.','四君子、季節牌、青い飾り枠の白板。']
 ];
 const editor=['scenes','Scene editor','麻雀素材エディター','Scenes','素材'];
-const defs=[...viewers,editor,['hand','Hand editor','手牌エディター','Hand','手牌']];
+const hand=['hand','Hand editor','手牌エディター','Hand','手牌'];
+const defs=[...viewers,hand,editor];
+
+// The cover art and editable examples use exactly the same tiles.
+export function handExample(view){
+ return handFragment(withHandDefaults({
+  ...parseNotation('234m406p3477s + 5s'),melds:[buildMeld('pon','across','7z')],
+  view,indicators:['4p'],indicatorWall:true,back:'yellow',bg:'transparent',riichi:false
+ }));
+}
+function handPreview(view){
+ const flat=view==='flat';
+ return `<a class="hand-preview" href="./hand/${handExample(view)}" data-mt-link>
+ <span class="hand-caption">${text(flat?'Flat':'3D',flat?'平面':'立体')}${arrow}</span>
+ <span class="visually-hidden">${text('Open this hand in the editor','この手牌をエディターで開く')}</span>
+ <img src="./hand-${view}.webp" width="1858" height="${flat?342:396}" alt="">
+ </a>`;
+}
 function sceneLink({key,en,ja}){
  return `<a class="shelf" href="./scenes/?scene=${key}" data-mt-link>
  <div class="picture"><img src="./scenes/${key}.webp" alt=""></div>
@@ -102,12 +121,22 @@ export function home(){
  <h2>${text(en,ja)}${arrow}</h2><p>${text(info,infoJa)}</p>
  </a>`).join('')}
  </div>
+ <section id="hand-editor" class="hand-showcase" aria-labelledby="hand-title">
+ <div class="hand-copy">
+ <h2 id="hand-title">${text(hand[1],hand[2])}</h2>
+ <p>${text('Make a hand diagram with melds, discards and dora indicators for a lesson or a puzzle.','副露や河、ドラ表示牌を組み合わせて、解説や<span class="puzzle">「何切る？」</span>に使える手牌画像を作れます。')}</p>
+ <div class="hand-actions">
+ <a class="hand-start" href="./hand/" data-mt-link>${text('Build a hand','手牌を作る')}${arrow}</a>
+ <a class="hand-example" href="./hand/${handExample('3d')}" data-mt-link>${text('View example','作例を見る')}</a>
+ </div></div>
+ ${handPreview('flat')}
+ ${handPreview('3d')}
+ </section>
  <section class="scenes" aria-labelledby="scenes-title">
  <div class="table-scenes">
  <div class="scenes-copy">
  <h2 id="scenes-title">${text(editor[1],editor[2])}</h2>
  <p>${text('Choose a scene, swap the tiles and save a full-size PNG.','画像を選んで牌を差し替え、原寸のPNGで保存できます。')}</p>
- <a class="hand-link" href="./hand/" data-mt-link>${text('Build a hand and river','手牌と河を作る')}${arrow}</a>
  </div>
  ${scenes.map(sceneLink).join('')}
  </div>

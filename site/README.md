@@ -57,6 +57,10 @@ Each `*-resin.webp` stacks charcoal renders of the original and reversed poses. 
 
 ## Hand mode
 
+On the [gallery homepage](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en#hand-editor), **Build a hand** resumes your saved hand. Choose **Flat** or **3D** to open an editable copy of the pictured example in that view. **View example** opens the 3D version.
+
+The previews and their links use the same hand in [template.mjs](template.mjs). To refresh the two WebP files after changing the example or its rendering, run `node site/art/hand.mjs` with Playwright and Chromium installed. The Pages build uses the committed previews.
+
 Choose **Hand mode** in the scene menu or open the [hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en). Start with an example, or choose **Clear** to start an empty row. The editor shows 13 concealed positions and a separate draw. Each declared group, including a kan, takes three positions. With four groups, the row has room for one tile and the draw.
 
 Choose tiles to fill the highlighted position. After the concealed row fills, the next tile goes in the draw position. Once both are full, select a tile to replace it. Drag tiles or whole melds to reorder them.
