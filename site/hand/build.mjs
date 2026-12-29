@@ -59,7 +59,7 @@ export async function build({root,out,standalone=false}){
     }
   }
   await projected(assets,dir,standalone);
-  const [html,css,...scripts]=await Promise.all(['hand.html','hand.css','state.mjs','row.mjs','layout.mjs','calls.mjs','river.mjs','editor.js'].map(source));
+  const [html,css,...scripts]=await Promise.all(['hand.html','hand.css','state.mjs','row.mjs','layout.mjs','calls.mjs','river.mjs','indicators.mjs','editor.js'].map(source));
   const app=scripts.map(f=>f.replace(/^import .* from '\.\/.*\.mjs';$/gm,'').replace(/^export /gm,'')).join('\n');
   let page=wrap(html.replace('@@CSS@@',()=>css)
     .replace('@@DATA@@',()=>JSON.stringify(assets).replaceAll('<','\\u003c'))

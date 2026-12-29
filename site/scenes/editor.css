@@ -139,11 +139,6 @@ html[lang=en] #selection{font-size:13px}
 #sceneMenu[open] summary svg{transform:rotate(180deg)}
 #thumbnail{display:block;width:53px;height:31px;object-fit:cover;border-radius:5px}
 #sceneTitle{min-width:118px}
-#handMode{display:flex;align-items:center;gap:12px;background:#e7f1ea;text-decoration:none;font-weight:600;font-size:14px;color:var(--dark);border-radius:8px;margin-bottom:14px;padding:9px 12px}
-#handMode:hover{background:#dbeadf}
-#handMode span:first-child{display:flex}
-#handMode img{display:block;width:20px;border-radius:2px;box-shadow:0 1px 2px #294c4280}
-#handMode svg{margin-left:auto;width:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #tabs{position:absolute;z-index:10;left:0;top:calc(100% + 7px);padding:17px;width:min(100%,640px);max-height:65vh;overflow-y:auto;background:var(--white);border:1px solid #ccd5cb;border-radius:14px;box-shadow:0 6px 32px #082b2550}
 .options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .options+h3{margin-top:14px;border-top:1px solid #d3ddd3;padding-top:14px}

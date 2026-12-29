@@ -1,5 +1,5 @@
 import {handLimit,indicatorLimit} from './state.mjs';
-import {face,rowKeys} from './row.mjs';
+import {face,rowKeys,isSeparateDraw,isWinning} from './row.mjs';
 
 // Coordinates in the same 120 × 160 units as an upright tile SVG.
 // Lay out the illustration once, then use these boxes for both hit testing
@@ -70,44 +70,55 @@ function riverLayout(model,slots,{depth,turned,edge}){
 }
 
 // The two replacement stacks are drawn from the left, top tile first.
-// Count all revealed kan indicators, including other players' kans.
-function wallLayout({back,indicators},{depth,edge},slots){
+// Reveal the lower layer by spreading the stacks into two complete rows.
+// The compact paired view includes only the columns actually turned up.
+function indicatorLayout({back,indicators,indicatorWall,ura=[]},{depth,edge},slots,paired){
   const kans=indicators.length-1;
-  const scale=.75,w=tileW*scale,h=(depth+edge)*scale;
-  // In flat view a small offset keeps both layers visible.
-  const lift=(edge||24)*scale;
-  const pieces=[],hits=[];
-  const columns=2+indicatorLimit,first=Math.floor(kans/2);
+  const scale=indicatorWall ? .75 : 1,w=tileW*scale,h=(depth+edge)*scale;
+  const lift=paired?h+12:(edge||24)*scale;
+  const pieces=[],hits=[],labels={};
+  const labelSpace=paired?128:0;
+  if(paired){
+    const label={x:0,y:(h-46)/2,w:112,h:46};
+    labels.indicatorLabel=label;
+    labels.uraLabel={...label,y:label.y+lift};
+  }
+  const columns=2+(indicatorWall?indicatorLimit:indicators.length);
+  const first=indicatorWall?Math.floor(kans/2):2;
   for(let col=first;col<columns;col++){
     const i=col-2;
     const stacked=col*2>=kans;
-    const box={x:(col-first)*w,y:lift,w,h,angle:0};
-    pieces.push({...box,code:back,under:stacked});
+    const box={x:labelSpace+(col-first)*w,y:lift,w,h,angle:0};
+    const active=i>=0&&i<indicators.length;
+    pieces.push({...box,code:paired&&active&&ura[i]||back,under:!paired&&stacked});
+    if(paired&&active)hits.push({...box,key:'u'+i});
     if(!stacked)continue;
     box.y=0;
     pieces.push({...box,code:indicators[i]||back});
-    if(i>=0&&i<indicators.length)hits.push({...box,key:'i'+i});
+    if(active)hits.push({...box,key:'i'+i});
     if(slots&&i===indicators.length)hits.push({...box,key:'indicators'});
   }
-  return {w:(columns-first)*w,fullWidth:columns*w,h:h+lift,pieces,hits};
+  return {w:labelSpace+(columns-first)*w,fullWidth:labelSpace+columns*w,h:h+lift,pieces,hits,labels};
 }
 
 // Only the editor reserves empty positions. Preview and PNGs use the compact row.
 export function diagram(model,{slots=false}={}){
   const solid=model.view==='3d',bounds=solid?solidBounds:flatBounds;
   const {standing,depth,turned,edge,stick}=bounds;
-  const pieces=[],hits=[];
+  const win=isWinning(model),rowH=win?depth+edge:standing;
+  const pieces=[],hits=[],labels={};
   let cursor=0;
   function row(code,key){
-    const box={x:cursor,y:-standing,w:tileW,h:standing};
+    const box={x:cursor,y:-rowH,w:tileW,h:rowH};
     if(code==null)hits.push({...box,key,empty:true});
     else{
-      pieces.push({...box,code,angle:0,...(solid?{standing:true}:{})});
+      pieces.push({...box,code,angle:0,...(solid&&!win?{standing:true}:{})});
       hits.push({...box,key});
+      if(win&&key==='draw')labels.winLabel={x:cursor,y:14,w:tileW,h:46};
     }
     cursor+=tileW;
   }
-  const separate=model.separateDraw!==false;
+  const separate=isSeparateDraw(model);
   const keys=rowKeys(model);
   // Insert placeholders before a separate draw, or after all joined tiles.
   if(slots){
@@ -139,14 +150,16 @@ export function diagram(model,{slots=false}={}){
   }
   // Single indicators sit to the right. The wall has its own row above.
   const handWidth=cursor;
-  const wall=model.indicatorWall&&model.indicators?.length?wallLayout(model,bounds,slots):null;
-  let indicatorLabel;
-  if(!wall&&model.indicators?.length){
+  const paired=win&&model.uraVisible;
+  const rows=(model.indicatorWall||paired)&&model.indicators?.length
+    ?indicatorLayout(model,bounds,slots,paired):null;
+  const wall=model.indicatorWall&&rows;
+  if(!rows&&model.indicators?.length){
     const width=model.indicators.length*tileW;
     const labelWidth=208;
     if(cursor)cursor+=70;
     const mid=cursor+Math.max(width,labelWidth)/2;
-    indicatorLabel={x:mid-labelWidth/2,y:14,w:labelWidth,h:46};
+    labels.indicatorLabel={x:mid-labelWidth/2,y:14,w:labelWidth,h:46};
     const h=depth+edge;
     for(const [i,code] of model.indicators.entries()){
       const box={x:mid-width/2+i*tileW,y:-h,w:tileW,h};
@@ -188,22 +201,32 @@ export function diagram(model,{slots=false}={}){
     hits.push(...river.hits);
   }
   if(model.riichi&&stickAbove)addStick();
-  if(wall){
-    top=Math.max(top,wall.h+(rowHeight?rowHeight+32:0));
-    for(const box of [...wall.pieces,...wall.hits]){
-      box.x+=width-left-wall.w;
-      box.y-=top;
+  let bottom=Math.max(0,...Object.values(labels).map(b=>b.y+b.h));
+  if(rows){
+    let y;
+    if(wall){
+      top=Math.max(top,wall.h+(rowHeight?rowHeight+32:0));
+      y=-top;
+    }else{
+      // Fit both rows beside the diagram without moving the stick away
+      // from the hand. Center short hands, bottom-align beside tall rivers.
+      const extra=Math.max(0,rows.h-top-bottom)/2;
+      top+=extra;bottom+=extra;
+      width+=rows.w+(width?70:0);
+      y=bottom-rows.h;
     }
-    pieces.push(...wall.pieces);
-    hits.push(...wall.hits);
+    for(const box of [...rows.pieces,...rows.hits,...Object.values(rows.labels)]){
+      box.x+=width-left-rows.w;
+      box.y+=y;
+    }
+    pieces.push(...rows.pieces);
+    hits.push(...rows.hits);
+    Object.assign(labels,rows.labels);
   }
   const pad=model.bg==='transparent'?6:32;
-  const bottom=indicatorLabel?indicatorLabel.y+indicatorLabel.h:0;
-  const boxes=[...pieces,...hits];
-  if(indicatorLabel)boxes.push(indicatorLabel);
+  const boxes=[...pieces,...hits,...Object.values(labels)];
   for(const box of boxes){box.x+=pad+left;box.y+=pad+top}
-  return {w:width+2*pad,h:top+bottom+2*pad,pieces,hits,
-    ...(indicatorLabel?{indicatorLabel}:{}),...(solid?{view:'3d'}:{})};
+  return {w:width+2*pad,h:top+bottom+2*pad,pieces,hits,...labels,...(solid?{view:'3d'}:{})};
 }
 
 // A call from the left is shown sideways at the left even for a high chi.

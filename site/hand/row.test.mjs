@@ -1,13 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rowKeys,sortRow,appendRowTile,moveRowTile,removeRowTile,toggleDrawTile} from './row.mjs';
-import {parseNotation,withHandDefaults,validHand} from './state.mjs';
+import {parseNotation,withHandDefaults,withWinDefaults,validHand} from './state.mjs';
 import {buildMeld} from './layout.mjs';
 import {planMeld} from './calls.mjs';
 
 const make=(text,drawIndex=null)=>withHandDefaults({...parseNotation(text),melds:[],riichi:false,
   back:'yellow',bg:'transparent',separateDraw:false,drawIndex});
 const codes=v=>rowKeys(v).map(k=>k==='draw'?v.draw:v.hand[+k.slice(1)]);
+
+test('a win separates the draw without losing the saved joined position',()=>{
+  for(const win of ['tsumo','ron']){
+    const v=withWinDefaults({...make('421m + 3m',2),win});
+    assert.deepEqual(codes(v),['4m','2m','1m','3m']);
+    assert.equal(moveRowTile(v,'draw','h1'),'draw');
+    sortRow(v);
+    assert.deepEqual(codes(v),['1m','2m','4m','3m']);
+    assert.equal(v.drawIndex,2);
+    v.win='normal';
+    assert.deepEqual(codes(v),['1m','2m','3m','4m']);
+    v.win=win;
+    toggleDrawTile(v,'h1');
+    assert.equal(v.draw,'2m');
+    assert.deepEqual(codes(v),['1m','3m','4m','2m']);
+    assert.ok(validHand(v));
+  }
+});
 
 test('joining preserves order until sorting, and separation restores the original draw',()=>{
   const v=make('234678m34p23666s + 5p');

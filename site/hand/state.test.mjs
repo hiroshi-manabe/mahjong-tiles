@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {handLimit,validHand,handFragment,parseHandFragment,handNotation,parseNotation,
-  withHandDefaults,riverLimit,indicatorLimit,parseRiverNotation} from './state.mjs';
+  withHandDefaults,withWinDefaults,riverLimit,indicatorLimit,parseRiverNotation} from './state.mjs';
 
 const codes=Object.keys(JSON.parse(readFileSync(new URL('../../3d/manifest.json',import.meta.url))).tiles);
 const sample={
@@ -279,5 +279,89 @@ test('hand3 rejects invalid presentation fields or draw positions',()=>{
   for(const key of ['separateDraw','drawIndex','indicators','indicatorWall']){
     const partial={...v};delete partial[key];
     assert.equal(validHand(partial),false);
+  }
+});
+
+test('hand1–3 load in normal view and normal examples keep their hand3 links',()=>{
+  assert.equal(withWinDefaults(null),null);
+  for(const hash of ['#hand1=AboHCBCDTPQbAWVXEkkk','#hand2=AboHCBCDTPQbAWVXEkkkAAA',
+    '#hand3=AYoKBBCDNTPWXaaEkkkQAAABN','#hand3=AYoKBBCDNTPWXaaEkkkRAAABN']){
+    const original=parseHandFragment(hash);
+    const v=withWinDefaults(original);
+    assert.deepEqual(v,{...withHandDefaults(original),win:'normal',uraVisible:false,ura:[]});
+    const saved=handFragment(v);
+    assert.equal(saved,hash.startsWith('#hand3=')?hash:handFragment(withHandDefaults(original)));
+    assert.deepEqual(withWinDefaults(parseHandFragment(saved)),v);
+    v.ura.push('1m');
+    assert.deepEqual(withWinDefaults(original).ura,[]);
+  }
+});
+
+test('hand4 preserves win view, joined draw position and hidden or incomplete ura columns',()=>{
+  const previous=parseHandFragment('#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN');
+  const base={...previous,indicators:['4p','9s','3z']};
+  for(const win of ['normal','tsumo','ron'])for(const uraVisible of [false,true]){
+    for(const ura of [[],[null],['3m','4z'],...codes.map(c=>[null,c,null])]){
+      const v={...base,win,uraVisible,ura};
+      const hash=handFragment(v);
+      if(win==='normal'&&!uraVisible&&!ura.length)assert.equal(hash,handFragment(base));
+      else assert.match(hash,/^#hand4=[A-Za-z0-9_-]+$/);
+      assert.deepEqual(withWinDefaults(parseHandFragment(hash)),v);
+    }
+  }
+  const empty={...withWinDefaults(sample),win:'ron',draw:null,hand:[],melds:[]};
+  assert.deepEqual(parseHandFragment(handFragment(empty)),empty);
+});
+
+test('hand4 accepts the maximum history entry and rejects corrupt or truncated payloads',()=>{
+  const v={...withWinDefaults(sample),hand:['1z'],draw:'0s-dotted',riichi:true,
+    melds:Array.from({length:4},()=>({type:'ankan',from:'left',tiles:Array(4).fill('1m')})),
+    view:'3d',riverVisible:true,riverRotated:true,river:codes.slice(0,riverLimit),riverRiichi:23,
+    separateDraw:false,drawIndex:1,indicators:['1m','0p','0s-dotted','4z','7z'],indicatorWall:true,
+    win:'tsumo',uraVisible:true,ura:['0p-dotted','1m','3p','6s','7z']};
+  const hash=handFragment(v);
+  assert.equal(hash.length,7+67);
+  assert.deepEqual(parseHandFragment(hash),v);
+  for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
+  const prefix='#hand4=AYoKBBCDNTPWXaaEkkkRAAABN';
+  assert.deepEqual(parseHandFragment(prefix+'GBk'),{
+    ...parseHandFragment(prefix.replace('hand4','hand3')),win:'ron',uraVisible:true,ura:['7z']
+  });
+  for(const tail of ['','A','DA','HA','IA','_A','GCAB','GB_','GB','GBAA','GBA=']){
+    assert.equal(parseHandFragment(prefix+tail),null);
+  }
+  assert.equal(parseHandFragment(hash.replace('hand4','hand3')),null);
+  assert.equal(parseHandFragment(hash.replace('hand4','hand5')),null);
+  assert.equal(parseHandFragment(hash+'A'),null);
+});
+
+test('hand4 validates the complete win fields and only allows paired ura indicators',()=>{
+  const v={...withWinDefaults(sample),indicators:['1p'],win:'ron',uraVisible:true,ura:['2s']};
+  for(const fields of [{win:'draw'},{win:1},{win:null},{uraVisible:1},{uraVisible:'yes'},
+    {ura:null},{ura:'1p'},{ura:['0z']},{ura:['5s-dotted']},{ura:new Array(1)},
+    {ura:[undefined]},{ura:['1p',null]},{indicators:[]},{indicators:null}]){
+    assert.equal(validHand({...v,...fields}),false);
+    assert.equal(handFragment({...v,...fields}),null);
+  }
+  for(const key of ['win','uraVisible','ura','indicators']){
+    const partial={...v};delete partial[key];
+    assert.equal(validHand(partial),false);
+  }
+});
+
+test('the winning examples in both READMEs open with their advertised tiles and layouts',()=>{
+  for(const file of ['README.md','README.ja.md']){
+    const md=readFileSync(new URL('../../'+file,import.meta.url),'utf8');
+    const hands=md.match(/#hand4=[A-Za-z0-9_-]+/g).map(parseHandFragment);
+    const ron=hands.find(v=>v.win==='ron');
+    assert.equal(ron.draw,'8s');
+    assert.deepEqual(ron.melds.map(g=>g.type),['chi','pon']);
+    const tsumo=hands.find(v=>v.win==='tsumo'&&v.indicatorWall);
+    assert.equal(tsumo.draw,'3z');
+    assert.equal(tsumo.melds[0].type,'ankan');
+    assert.ok(tsumo.uraVisible);
+    assert.deepEqual(tsumo.indicators,['4p','7s']);
+    assert.deepEqual(tsumo.ura,['2z','2m']);
+    assert.deepEqual(hands.find(v=>v.win==='tsumo'&&!v.indicatorWall),{...tsumo,indicatorWall:false});
   }
 });

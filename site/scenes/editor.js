@@ -13,7 +13,6 @@ const incoming=links.decode(requested,location.hash);
 let shared=!!incoming;
 let language=root.lang;
 const messages = {
-  handMode:['手牌モード','Hand mode'],
   brand:['麻雀牌','Mahjong Tiles'], title:['麻雀素材エディター','Scene editor'], source:['元のPNG','Original PNG'], copy:['コピー','Copy image'],download:['PNGを保存','Save PNG'],
   share:['共有','Share'],shareHeading:['この場面を共有','Share this scene'],closeShare:['閉じる','Close'],
   editLink:['編集用リンク','Editor link'],editLinkHint:['同じ牌の配置を開いて、編集できます。','Open this arrangement in the editor and make changes.'],

@@ -36,6 +36,7 @@
 <div class="bar"><span class="muted" data-t="examples"></span><div id="examples"></div></div>
 <div class="bar" id="displayTools">
 <div class="segments" id="viewMode"></div>
+<div class="segments" id="winMode" role="group" data-tip="winMode"></div>
 <button id="riverToggle" aria-controls="riverTools"></button>
 <div class="bar minor"><button id="undo" data-icon="undo" data-tip="undo"></button><button id="redo" class="mirror" data-icon="undo" data-tip="redo"></button><button id="preview" data-icon="preview" data-tip="preview"></button></div>
 </div>
@@ -61,9 +62,12 @@
 <div id="panels">
 <section class="panel" id="tilePanel">
 <div class="horizontal"><h2 data-t="tiles"></h2>
-<div id="targets" class="segments"><button data-target="add" id="handTarget"></button><button data-target="draw" id="drawTarget"></button><button data-target="indicators" id="indicatorTarget"></button><button data-target="river" id="riverTarget" hidden></button></div></div>
+<div id="targets" class="segments"><button data-target="add" id="handTarget"></button><button data-target="draw" id="drawTarget"></button><button data-target="indicators" id="indicatorTarget"></button><button data-target="ura" id="uraTarget" hidden></button><button data-target="river" id="riverTarget" hidden></button></div></div>
 <div id="indicatorTools" class="horizontal" hidden>
+<div class="bar">
 <label id="wallOption"><input id="indicatorWall" type="checkbox"><span data-t="indicatorWall"></span></label>
+<label id="uraOption" hidden><input id="uraVisible" type="checkbox"><span data-t="showUra"></span></label>
+</div>
 <span id="indicatorHelp" role="status"></span>
 <button id="indicatorClear" data-icon="clear" data-tip="indicatorClear"></button>
 </div>

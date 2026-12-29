@@ -221,6 +221,29 @@ test('joined rows place the draw alongside occupied tiles, keeping empty positio
   }
 });
 
+test('winning hands lay the entire row down and separate the labeled final tile before the melds',()=>{
+  const melds=[buildMeld('pon','across','7z'),buildMeld('ankan','left','1s')];
+  const hand=['2m','3m','4m','4p','0p','6p','8s'];
+  for(const win of ['tsumo','ron'])for(const view of ['flat','3d'])for(const slots of [false,true]){
+    const v={...base,win,view,hand,draw:'8s',melds,separateDraw:false,drawIndex:2};
+    const {pieces,hits,winLabel,w,h}=diagram(v,{slots});
+    assert.deepEqual(pieces.slice(0,8).map(p=>p.code),[...hand,v.draw]);
+    assert.ok(pieces.every(p=>!p.standing));
+    const drawn=hits.find(b=>b.key==='draw');
+    assert.equal(drawn.x,hits[6].x+tileW+44);
+    assert.equal(drawn.h,view==='3d'?184:160);
+    assert.equal(hits.find(b=>b.key==='m0').x,drawn.x+tileW+82);
+    assert.equal(pieces[9].angle,-1);
+    assert.deepEqual(pieces.slice(-4).map(p=>p.code),['blue','1s','1s','blue']);
+    assert.ok(inside(winLabel,{x:0,y:0,w,h}));
+    assert.equal(center(winLabel),center(drawn));
+    assert.ok(drawn.y+drawn.h<winLabel.y);
+    const empty=diagram({...v,draw:null,drawIndex:null},{slots});
+    assert.equal(empty.winLabel,undefined);
+    assert.equal(empty.hits.some(b=>b.key==='draw'&&b.empty),slots);
+  }
+});
+
 test('one to five labeled indicators stay separate and face up, without shifting the river or the stick',()=>{
   for(const view of ['flat','3d'])for(const slots of [false,true])for(const riverRotated of [false,true]){
     for(const n of [0,1,13])for(const count of [1,2,5]){

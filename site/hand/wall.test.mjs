@@ -85,3 +85,61 @@ test('the wall clears the hand, calls, river and stick in both editor and export
     }
   }
 });
+
+test('ura slots follow exposed indicators, including kans by other players and unfilled pairs',()=>{
+  const ura=['8s',null,'0m-dotted','5z'];
+  for(const view of ['flat','3d'])for(const slots of [false,true])for(const indicatorWall of [false,true]){
+    for(const [kans,remaining] of rinshan.entries()){
+      const v={...base,view,indicatorWall,win:'ron',indicators:faces.slice(0,kans+1),
+        uraVisible:true,ura:ura.slice(0,kans+1)};
+      const {pieces,hits,indicatorLabel,uraLabel}=diagram(v,{slots});
+      const paired=pieces.slice(3);
+      assert.equal(paired.length,indicatorWall?14-kans:2*v.indicators.length);
+      assert.ok(indicatorLabel.y<uraLabel.y);
+      assert.equal(hits.filter(b=>b.key.startsWith('u')).length,v.indicators.length);
+      assert.equal(hits.some(b=>b.key==='indicators'),slots&&indicatorWall&&kans<4);
+      for(const [i,code] of v.indicators.entries()){
+        const top=hits.find(b=>b.key==='i'+i),bottom=hits.find(b=>b.key==='u'+i);
+        assert.equal(top.x,bottom.x);
+        assert.ok(top.y+top.h<bottom.y);
+        assert.ok(!bottom.empty);
+        for(const [hit,label,tile] of [[top,indicatorLabel,code],[bottom,uraLabel,v.ura[i]??v.back]]){
+          assert.ok(label.x+label.w<hit.x);
+          assert.equal(label.y+label.h/2,hit.y+hit.h/2);
+          assert.equal(paired.find(p=>p.x===hit.x&&p.y===hit.y).code,tile);
+        }
+      }
+      if(indicatorWall){
+        const first=hits.find(b=>b.key==='i0');
+        for(const [col,n] of remaining.entries()){
+          const stack=paired.filter(p=>p.x===first.x-(2-col)*first.w);
+          assert.equal(stack.length,n);
+          assert.ok(stack.every(p=>p.code===v.back));
+          if(n===1)assert.ok(stack[0].y>first.y);
+        }
+      }
+      for(const hidden of [{win:'normal'},{uraVisible:false}]){
+        assert.deepEqual(diagram({...v,...hidden},{slots}),diagram({...v,...hidden,ura:[],uraVisible:false},{slots}));
+      }
+    }
+  }
+});
+
+test('paired indicator and win labels keep clear of all tiles, slots, river and stick',()=>{
+  const melds=[buildMeld('kakan','right','6z')];
+  const rows=[{hand:[],draw:null},{hand:[]},{melds},{melds,hand:Array(10).fill('3s')}];
+  for(const view of ['flat','3d'])for(const slots of [false,true])for(const row of rows){
+    for(const indicatorWall of [false,true])for(const count of [1,2,5]){
+      for(const length of [0,3,24])for(const riverRotated of [false,true]){
+        const v={...base,...row,view,indicatorWall,win:'tsumo',uraVisible:true,indicators:faces.slice(0,count),
+          riichi:true,riverVisible:true,riverRotated,river:Array(length).fill('1p'),riverRiichi:length?0:null};
+        const {pieces,hits,indicatorLabel,uraLabel,winLabel,w,h}=diagram(v,{slots});
+        const labels=[indicatorLabel,uraLabel,winLabel].filter(Boolean);
+        for(const b of [...pieces,...hits,...labels])assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=w&&b.y+b.h<=h);
+        for(const [i,hit] of hits.entries())assert.ok(!hits.slice(i+1).some(b=>overlaps(hit,b)));
+        for(const a of labels)assert.ok(![...pieces,...hits,...labels].some(b=>b!==a&&overlaps(a,b)));
+        for(const a of pieces.filter(isWall))assert.ok(!pieces.some(b=>b!==a&&overlaps(a,b)));
+      }
+    }
+  }
+});

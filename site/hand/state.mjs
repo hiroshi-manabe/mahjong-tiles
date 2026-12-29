@@ -8,6 +8,7 @@ const hsBacks=['yellow','blue','green','sky','black'];
 const hsBackgrounds=['transparent','felt','white'];
 const hsTypes=['chi','pon','daiminkan','kakan','ankan'];
 const hsSources=['left','across','right'];
+const hsWins=['normal','tsumo','ron'];
 const hsSize=type=>type==='chi'||type==='pon'?3:4;
 const hsFields=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)
   &&Object.keys(v).length===keys.length&&keys.every(key=>Object.hasOwn(v,key));
@@ -15,7 +16,8 @@ const hsTiles=(a,max)=>Array.isArray(a)&&a.length<=max
   &&Array.from(a).every(k=>k!==null&&hsCodes.includes(k));
 const hsLegacy=['hand','draw','melds','riichi','back','bg'];
 const hsRiver=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
-const hsCurrent=[...hsRiver,'separateDraw','drawIndex','indicators','indicatorWall'];
+const hsDisplay=[...hsRiver,'separateDraw','drawIndex','indicators','indicatorWall'];
+const hsCurrent=[...hsDisplay,'win','uraVisible','ura'];
 export const riverLimit=24;
 export const indicatorLimit=5;
 
@@ -23,6 +25,11 @@ export const indicatorLimit=5;
 export function withHandDefaults(v){
   return v==null?null:{view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null,
     separateDraw:true,drawIndex:null,indicators:[],indicatorWall:false,...v};
+}
+
+// Older links and saved hands open in the regular, in-play view.
+export function withWinDefaults(v){
+  return v==null?null:{win:'normal',uraVisible:false,ura:[],...withHandDefaults(v)};
 }
 
 function hsValidRiver(v){
@@ -37,6 +44,14 @@ function hsValidDisplay(v){
     &&hsTiles(v.indicators,indicatorLimit)
     &&(v.drawIndex===null||(v.draw!==null&&Number.isInteger(v.drawIndex)
       &&v.drawIndex>=0&&v.drawIndex<=v.hand.length));
+}
+
+// A lower indicator is paired by column. Null keeps the column unfilled
+// when another lower tile has already been selected farther along the row.
+function hsValidWin(v){
+  return hsWins.includes(v.win)&&typeof v.uraVisible==='boolean'
+    &&Array.isArray(v.ura)&&v.ura.length<=v.indicators.length
+    &&Array.from(v.ura).every(code=>hsCodes.includes(code));
 }
 
 // A kan occupies three positions even though the illustration shows four tiles.
@@ -55,11 +70,12 @@ function hsFitRow(row,limit){
 
 // Enforce slot capacity while allowing partial hands and ambiguous shapes.
 export function validHand(v){
-  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsCurrent))
+  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsDisplay)||hsFields(v,hsCurrent))
     &&Array.isArray(v.melds)&&hsTiles(v.hand,handLimit(v.melds.length))
     &&hsCodes.includes(v.draw)
     &&(!Object.hasOwn(v,'river')||hsValidRiver(v))
     &&(!Object.hasOwn(v,'indicators')||hsValidDisplay(v))
+    &&(!Object.hasOwn(v,'win')||hsValidWin(v))
     &&typeof v.riichi==='boolean'&&hsBacks.includes(v.back)&&hsBackgrounds.includes(v.bg)
     &&Array.from(v.melds).every(m=>
       hsFields(m,['type','from','tiles'])&&hsTypes.includes(m.type)&&hsSources.includes(m.from)
@@ -87,13 +103,18 @@ export function handFragment(v){
   if(!Object.hasOwn(v,'indicators'))return '#hand2='+out;
   // hand3 adds joined draw and wall flags, one-based draw position (0 for default),
   // then an explicit count so truncated indicator lists fail validation.
-  return '#hand3='+out+hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
+  out+=hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
     +hsAlphabet[v.indicators.length]+v.indicators.map(tile).join('');
+  if(!Object.hasOwn(v,'win')||(v.win==='normal'&&!v.uraVisible&&!v.ura.length))return '#hand3='+out;
+  // hand4 stores the winning method, visibility and paired lower indicators.
+  // Hidden indicators survive in local history even after leaving a win view.
+  const winFlags=hsWins.indexOf(v.win)|(v.uraVisible?4:0);
+  return '#hand4='+out+hsAlphabet[winFlags]+hsAlphabet[v.ura.length]+v.ura.map(tile).join('');
 }
 
 export function parseHandFragment(hash){
-  // The longest hand has four kans, 24 discards and five indicators.
-  if(typeof hash!=='string'||!/^#hand[123]=[A-Za-z0-9_-]{5,60}$/.test(hash))return null;
+  // The longest hand has four kans, 24 discards and five indicator pairs.
+  if(typeof hash!=='string'||!/^#hand[1234]=[A-Za-z0-9_-]{5,67}$/.test(hash))return null;
   const version=Number(hash[5]),legacy=version===1;
   const data=Array.from(hash.slice(7),c=>hsAlphabet.indexOf(c));
   const [style,draw,oldDiscard,count,groups]=data;
@@ -116,13 +137,13 @@ export function parseHandFragment(hash){
   }else{
     if(pos+3>data.length)return null;
     const flags=data[pos++],length=data[pos++],riichi=data[pos++];
-    if(flags>(version===3?31:7)||length>riverLimit||riichi>length)return null;
+    if(flags>(version>=3?31:7)||length>riverLimit||riichi>length)return null;
     v.view=flags&1?'3d':'flat';
     v.riverVisible=!!(flags&2);
     v.riverRotated=!!(flags&4);
     v.riverRiichi=riichi===0?null:riichi-1;
     v.river=take(length);
-    if(version===3){
+    if(version>=3){
       if(pos+2>data.length)return null;
       const index=data[pos++],count=data[pos++];
       if(count>indicatorLimit)return null;
@@ -130,6 +151,14 @@ export function parseHandFragment(hash){
       v.indicatorWall=!!(flags&16);
       v.drawIndex=index===0?null:index-1;
       v.indicators=take(count);
+    }
+    if(version===4){
+      if(pos+2>data.length)return null;
+      const winFlags=data[pos++],length=data[pos++];
+      if(winFlags>7||length>v.indicators.length)return null;
+      v.win=hsWins[winFlags&3];
+      v.uraVisible=!!(winFlags&4);
+      v.ura=take(length);
     }
   }
   if(pos!==data.length)return null;

@@ -1,3 +1,5 @@
+import {isWinning} from './row.mjs';
+
 // River indices always follow discard order. Only the layout reverses them.
 export function moveDiscard(v,from,to){
   const [tile]=v.river.splice(from,1);
@@ -15,7 +17,9 @@ export function removeDiscard(v,i){
   else if(v.riverRiichi>i)v.riverRiichi--;
 }
 
-// A hidden river can be restored locally, but isn't part of the shared picture.
+// Only share visible information. Local history retains hidden rows.
 export function visibleHand(v){
-  return v.riverVisible?v:{...v,river:[],riverRiichi:null,riverRotated:false};
+  const hand=v.riverVisible?v:{...v,river:[],riverRiichi:null,riverRotated:false};
+  if(v.ura&&(!isWinning(v)||!v.uraVisible))return {...hand,uraVisible:false,ura:[]};
+  return hand;
 }
