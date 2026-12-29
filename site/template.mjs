@@ -1,11 +1,18 @@
 import {readFileSync} from 'node:fs';
 const local=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const repo='https://github.com/hiroshi-manabe/mahjong-tiles';
-const defs=[
+const viewers=[
   ['2d','2D tiles','2D麻雀牌','2D','2D','Compare flat and engraved SVGs in three views.','3つの向きで、彫りありと彫りなしのSVGを比較。'],
   ['3d','3D tiles','3D麻雀牌','3D','3D','Rotate four finishes together and move the light.','光を動かしながら、4種類の仕上げを同じ角度で比較。'],
   ['accessories','Accessories','麻雀用品','Accessories','麻雀用品','Scoring sticks, dice, table markers and chips.','点棒、サイコロ、起家マーク、焼き鳥マーク、チップ。'],
   ['solitaire','Mahjong Solitaire','上海用の追加牌','Solitaire','上海用の牌','Four flowers, four seasons and a framed White Dragon.','四君子、季節牌、青い飾り枠の白板。']
+];
+const editor=['scenes','Scene editor','麻雀素材エディター','Scenes','素材'];
+const defs=[...viewers,editor];
+const scenes=[
+  ['scatter','Scatter','散らばった牌'],
+  ['river','Discards','捨て牌'],
+  ['win','Hand','手牌']
 ];
 const text=(en,ja)=>'<span class="mt-en">'+en+'</span><span class="mt-ja">'+ja+'</span>';
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg>';
@@ -38,7 +45,7 @@ const lang=`(()=>{
     }
   };
 })();`;
-const navScript=`(()=>{
+const navScript=`window.mahjongPage.refreshNav=()=>{
   const lang=document.documentElement.lang;
   const nav=document.querySelector('.mt-nav');
   nav.setAttribute('aria-label',lang==='ja'?'メインメニュー':'Main menu');
@@ -47,11 +54,13 @@ const navScript=`(()=>{
     url.searchParams.set('lang',link.hreflang);
     link.href=url.href;
     if(link.hreflang===lang)link.setAttribute('aria-current','true');
+    else link.removeAttribute('aria-current');
   }
   for(const a of document.querySelectorAll('[data-mt-link]')){
     const url=new URL(a.href);url.searchParams.set('lang',lang);a.href=url.href;
   }
-})();`;
+};
+window.mahjongPage.refreshNav();`;
 function nav(id,prefix){
  const current=key=>id===key?' aria-current="page"':'';
  return `<nav class="mt-nav"><div class="mt-bar">
@@ -77,7 +86,7 @@ export function home(){
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Japanese Mahjong Tiles</title>
-<meta name="description" content="Explore Japanese mahjong tiles, accessories, flowers and seasons. Compare finishes and save individual SVGs and 3D models.">
+<meta name="description" content="Explore Japanese mahjong tiles and accessories. Save SVGs and 3D models, or edit tiles in three scenes and download a PNG.">
 <style>${local('home.css')}</style></head>
 <body>
 <main class="gallery">
@@ -86,15 +95,25 @@ export function home(){
  <p>${text('Explore the collection and save individual tiles as SVGs or 3D models.','牌や小物を見比べて、SVGや3Dモデルを1点ずつ保存できます。')}</p>
  </div>
  <div class="shelves">
- ${defs.map(([key,en,ja,,,info,infoJa])=>`<a class="shelf" href="./${key}/" data-mt-link>
+ ${viewers.map(([key,en,ja,,,info,infoJa])=>`<a class="shelf" href="./${key}/" data-mt-link>
  <div class="picture"><img width="900" height="720" src="./${key}.${key==='2d'?'png':'webp'}" alt=""></div>
  <h2>${text(en,ja)}${arrow}</h2><p>${text(info,infoJa)}</p>
  </a>`).join('')}
  </div>
+ <section class="scenes" aria-labelledby="scenes-title">
+ <div class="scenes-copy">
+ <h2 id="scenes-title">${text(editor[1],editor[2])}</h2>
+ <p>${text('Choose a scene, swap the tiles and save a full-size PNG.','画像を選んで牌を差し替え、原寸のPNGで保存できます。')}</p>
+ </div>
+ ${scenes.map(([key,en,ja])=>`<a class="shelf" href="./scenes/?scene=${key}" data-mt-link>
+ <div class="picture"><img src="./scenes/${key}.webp" alt=""></div>
+ <span class="scene-name">${text(en,ja)}${arrow}</span>
+ </a>`).join('')}
+ </section>
  <div class="colophon">
  <a href="${repo}/releases/latest"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>${text('Offline viewers & downloads','オフライン版・素材一式')}</a>
  <a href="${repo}/blob/main/LICENSE">${text('MIT License','MITライセンス')} ${external}</a>
  </div></main>
- <script>if(document.documentElement.lang==='ja')document.title='麻雀牌と麻雀用品 · 2D・3Dビューアー'</script>
+ <script>if(document.documentElement.lang==='ja')document.title='麻雀牌と麻雀用品 · ビューアーと素材エディター'</script>
 </body></html>`,'');
 }

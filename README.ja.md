@@ -2,13 +2,23 @@
 
 [English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja)
+**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja) · [麻雀素材エディター](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja)
 
 日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。[麻雀用品](accessories/README.ja.md)と[上海用の追加牌](solitaire/README.ja.md)も同じ縮尺で使えます。
 
 この牌を使った四人打ちリーチ麻雀ゲーム「[月影麻雀](https://github.com/hiroshi-manabe/tsukikage-mahjong)」を[ブラウザで遊べます](https://hiroshi-manabe.github.io/tsukikage-mahjong/)。
 
 ![彫りあり版の全牌一覧](set.png)
+
+## 麻雀の画像素材
+
+プレビューを選ぶと、その場面がエディターで開きます。画像かその下の一覧から牌を選び、好きな牌に差し替えてPNGで保存できます。元の画像は表の最下段のリンクからどうぞ。
+
+| [散らばった牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [捨て牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [国士無双](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
+| --- | --- | --- |
+| [![緑の卓上で牌山の周りに散らばった牌](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [![サイコロを囲む4人の捨て牌](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [![国士無双の手牌と横向きの中](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
+| 表が見える39枚 | 捨て牌28枚と手前の手牌10枚 | 手牌13枚とツモ牌1枚 |
+| [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
 
 ## 3Dモデル
 

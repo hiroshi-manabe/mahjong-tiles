@@ -2,13 +2,23 @@
 
 [日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en)
+**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en) · [Scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en)
 
 Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit. [Table accessories](accessories/) and [Mahjong Solitaire tiles](solitaire/) use the same scale.
 
 See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukikage-mahjong), a single-player riichi game you can [play in your browser](https://hiroshi-manabe.github.io/tsukikage-mahjong/).
 
 ![The complete engraved tile set](set.png)
+
+## Mahjong scenes
+
+Choose a preview to open the scene in your browser. Select a tile in the image or the tray below it, pick a replacement and save the edited PNG. The original PNGs are also available below.
+
+| [Scattered tiles](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [Discards](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [Thirteen Orphans](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
+| --- | --- | --- |
+| [![Tiles scattered around a wall on green felt](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [![Four players’ discards around the dice](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [![A Thirteen Orphans hand with a sideways Red Dragon](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
+| 39 visible tile faces | 28 discards and 10 foreground tiles | 13 tiles and the winning draw |
+| [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
 
 ## 3D tiles
 

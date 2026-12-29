@@ -17,12 +17,12 @@ html[lang=ja] .mt-nav .mt-id{font-family:"Hiragino Mincho ProN","Yu Mincho",seri
 .mt-nav .mt-lang a[aria-current]{color:#fffef7;background:#194e43}
 .mt-nav .mt-git{font-weight:600;min-height:36px}
 .mt-nav .mt-git svg{width:14px;height:14px}
-@media(max-width:900px){
+@media(max-width:1040px){
  .mt-nav .mt-bar{gap:14px}
  .mt-nav .mt-full{display:none}
  .mt-nav .mt-short{display:inline!important}
 }
-@media(max-width:720px){
+@media(max-width:760px){
  .mt-nav .mt-bar{display:grid;grid-template-columns:1fr auto;grid-template-rows:49px 36px;gap:0 8px}
  .mt-nav .mt-id,.mt-nav .mt-id:hover{justify-self:start;font-size:18px;gap:6px}
  .mt-nav .mt-id img{width:20px;height:25px}
@@ -32,4 +32,5 @@ html[lang=ja] .mt-nav .mt-id{font-family:"Hiragino Mincho ProN","Yu Mincho",seri
  .mt-nav .mt-lang a{padding:5px 8px}
  .mt-nav .mt-git{gap:1px}
 }
-@media(max-width:360px){.mt-nav .mt-bar{padding:0 10px}.mt-nav .mt-git{display:none}}
+@media(max-width:380px){.mt-nav .mt-bar{padding:0 10px}.mt-nav .mt-git{display:none}}
+@media(max-width:340px){.mt-nav .mt-sections a{font-size:12px;padding-inline:1px}}

@@ -1,4 +1,4 @@
-# Online viewers
+# Online viewers and scene editor
 
 [Gallery](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en) · [日本語](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)
 
@@ -18,6 +18,12 @@ The [Pages workflow](../.github/workflows/pages.yml) builds the site on pushes t
 ## Sharing a selection
 
 Copy the address after selecting a tile or accessory. For example, [a dotted red five](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?tile=0p-dotted) opens in four 3D finishes and [the framed White Dragon](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?tile=5z-frame) opens alongside its SVG. The language switch preserves the selected piece. The gallery follows the browser language until a visitor chooses English or Japanese.
+
+## Scene editor
+
+The [scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) accepts `?scene=scatter`, `?scene=river` and `?scene=win`. Select a tile in the image or the tray, then choose a replacement. The eye hides the outline. Each scene keeps separate undo and redo history until the page reloads. Switching languages preserves edits. The URL identifies the starting scene, so save a PNG to keep your changes.
+
+The [original PNGs](../scenes/) and WebP gallery previews are also available under `scenes/` on Pages. The [editor](scenes/) loads the selected PNG, its blank surfaces and its visibility mask, plus one shared texture atlas. The data in `scenes/data/` comes from the original cameras and 3D tile placements. A mask assigns each visible surface to one tile, and the renderer projects new artwork onto it with depth-dependent blur. Resetting a tile restores its original pixels. Changes to the camera or tile placement require matching new masks, projections and blank surfaces.
 
 ## Implementation
 

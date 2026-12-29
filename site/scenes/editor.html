@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<!--
+MIT License
+
+Copyright (c) 2026 Hiroshi Manabe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Mahjong Tiles · Scene editor</title>
+<meta name="description" content="Download three mahjong scenes or replace tiles in your browser and save a full-resolution PNG.">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<svg class="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="m8.5 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12" transform="translate(0 -2)"/></symbol>
+<symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></symbol>
+<symbol id="eyeIcon" viewBox="0 0 24 24"><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="editIcon" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15z"/></symbol>
+</svg>
+<header><div class="bar">
+<h1 data-t="title"></h1>
+<div class="actions">
+<a id="source" href="scatter.png" download data-t="source"></a>
+<button id="copy" class="btn" hidden><svg><use href="#copyIcon"/></svg><span class="extra" data-t="copy"></span></button>
+<button id="export" class="btn primary" disabled><svg><use href="#download"/></svg><span data-t="download"></span></button>
+</div>
+</div></header>
+<main>
+<section class="left">
+<div class="tools">
+<div class="seg tabs" id="tabs" role="group">
+<button data-scene="scatter" data-t="scatter"></button>
+<button data-scene="river" data-t="river"></button>
+<button data-scene="win" data-t="win"></button>
+</div>
+<div class="row">
+<button class="icon" id="undo" disabled><svg><use href="#undoIcon"/></svg></button>
+<button class="icon" id="redo" disabled><svg><use href="#undoIcon"/></svg></button>
+<button class="icon" id="reset" disabled><svg><use href="#resetIcon"/></svg><span class="extra" data-t="reset"></span></button>
+</div>
+</div>
+<div class="stage" aria-busy="true">
+<canvas id="scene" width="1920" height="1280" aria-label="Mahjong"></canvas>
+<svg id="targets" preserveAspectRatio="none" viewBox="0 0 1920 1280" aria-hidden="true"></svg>
+<button id="visibility" class="eye"><svg><use href="#eyeIcon"/><path class="strike" d="m3 3 18 18"/></svg></button>
+<div id="loading" data-t="load"></div>
+</div>
+<div class="tray">
+<div id="seats" role="group" hidden></div>
+<div id="strip" role="group"></div>
+</div>
+<div class="under"><span id="how" data-t="how"></span><label class="preset"><select id="preset"></select><svg><use href="#down"/></svg></label><button id="shuffle"><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-5c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg><span data-t="shuffle"></span></button><button id="entry"><svg><use href="#editIcon"/></svg><span data-t="notation"></span></button></div>
+</section>
+<section class="picker">
+<div class="pick-heading"><h2 data-t="picker"></h2><span id="selection" aria-live="polite"></span></div>
+<div id="groups"></div>
+</section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="notation">
+<form id="editForm">
+<h2 data-t="notation"></h2><p data-t="notationHelp"></p>
+<input id="codes" autocomplete="off" spellcheck="false" required autofocus>
+<small id="codeError" role="alert"></small>
+<div class="actions"><button id="cancel" class="btn" type="button" data-t="cancel"></button><button class="btn primary" data-t="apply" type="submit"></button></div>
+</form>
+</dialog>
+<noscript>Enable JavaScript to edit tiles. <a href="scatter.png">Scatter PNG</a> · <a href="river.png">Discards PNG</a> · <a href="win.png">Hand PNG</a></noscript>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@APP@@</script>
+</body>
+</html>
