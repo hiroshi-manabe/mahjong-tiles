@@ -3,7 +3,7 @@
 export const scenes=[
   {key:'scatter',en:'Scatter',ja:'散らばった牌',count:43,start:86},
   {key:'river',en:'Discards',ja:'捨て牌',count:38,start:20},
-  {key:'win',en:'Hand',ja:'手牌',count:14,start:14}
+  {key:'win',en:'Hand on the table',ja:'卓上の手牌',count:14,start:14}
 ];
 export const backgrounds=[
   {key:'background',en:'Scattered tiles',ja:'ばらまき',count:27,start:1},

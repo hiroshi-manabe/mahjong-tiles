@@ -44,7 +44,7 @@ Shared edits stay separate until you choose **Import into my editor**. Both link
 
 ### With a tile wall
 
-| [Scattered tiles](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [Discards](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [Thirteen Orphans](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
+| [Scattered tiles](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [Discards](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [Hand on the table](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
 | --- | --- | --- |
 | [![Tiles scattered around a wall on green felt](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [![Four players’ discards around the dice](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [![A Thirteen Orphans hand with a sideways Red Dragon](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
 | 39 face-up and 4 face-down tiles | 28 discards and 10 foreground tiles | 13 tiles and the winning draw |
@@ -58,7 +58,7 @@ Shared edits stay separate until you choose **Import into my editor**. Both link
 | Full-slide background | Space on the left for a title | Open center for a diagram | Room above the hand for a question |
 | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/background.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/headline.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/frame.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/foreground.png) |
 
-In both Thirteen Orphans and Standing hand, you can enter a complete hand or choose a preset.
+In both **Hand on the table** and **Standing hand**, you can enter a complete hand or choose a preset.
 
 ## 3D tiles
 
