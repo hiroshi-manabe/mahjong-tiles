@@ -1,6 +1,7 @@
 import {scenes,backgrounds} from './catalog.mjs';
 import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const text=name=>readFile(new URL(name,import.meta.url),'utf8');
@@ -13,8 +14,10 @@ export async function build({root,out}){
   await mkdir(join(target,'data'),{recursive:true});
   const data=async name=>{
     const path='data/'+name;
-    await copyFile(new URL(path,import.meta.url),join(target,path));
-    return path;
+    // The inline tile positions must never use a cached, older visibility mask.
+    const bytes=await readFile(new URL(path,import.meta.url));
+    await writeFile(join(target,path),bytes);
+    return path+'?v='+createHash('sha256').update(bytes).digest('hex').slice(0,12);
   };
   const {tiles}=JSON.parse(await readFile(join(root,'3d/manifest.json'),'utf8'));
   const uv=await json('data/texture.json');
@@ -40,6 +43,8 @@ export async function build({root,out}){
     assert.equal(new Set(scene.items.map(s=>s.id)).size,count);
     for(const slot of scene.items){
       assert.ok(assets.picker[slot.code] && slot.H.length===9 && slot.path.startsWith('M'));
+      assert.ok(Number.isInteger(slot.id) && slot.id>0 && slot.id<=255);
+      if(slot.down)assert.equal(slot.group,'loose');
     }
     const initial=scene.items.findIndex(slot=>slot.id===start);
     assert(initial>=0);

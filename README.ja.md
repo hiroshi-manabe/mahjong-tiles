@@ -12,14 +12,14 @@
 
 ## 麻雀の画像素材
 
-プレビューを開き、画像かその下の一覧から牌を選ぶと、差し替えや180°回転ができます。**「裏向き」** を押すと黄背が見え、もう一度押すと元の絵柄と向きに戻ります。最初から裏向きの牌は固定です。画像全体の180°回転やPNGでの保存もできます。元のPNGは各表の最下段からダウンロードできます。
+プレビューを開き、画像かその下の一覧から牌を選ぶと、差し替えや180°回転ができます。**「裏向き」** で表と裏を切り替えられます。最初から裏向きで散らばっている牌も、選んで「裏向き」を解除すると表になります。牌山は固定です。画像全体の180°回転やPNGでの保存もできます。元のPNGは各表の最下段からダウンロードできます。
 
 ### 牌山あり
 
 | [散らばった牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [捨て牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [国士無双](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
 | --- | --- | --- |
 | [![緑の卓上で牌山の周りに散らばった牌](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [![サイコロを囲む4人の捨て牌](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [![国士無双の手牌と横向きの中](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
-| 表が見える39枚 | 捨て牌28枚と手前の手牌10枚 | 手牌13枚とツモ牌1枚 |
+| 表向き39枚と裏向き4枚 | 捨て牌28枚と手前の手牌10枚 | 手牌13枚とツモ牌1枚 |
 | [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
 
 ### 牌山なし

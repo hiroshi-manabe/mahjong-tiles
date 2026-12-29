@@ -11,7 +11,8 @@ const messages = {
   brand:['麻雀牌','Mahjong Tiles'], title:['麻雀素材エディター','Scene editor'], source:['元のPNG','Original PNG'], copy:['コピー','Copy image'],download:['PNGを保存','Save PNG'],
   undo:['元に戻す','Undo'],redo:['やり直す','Redo'],reset:['初期状態に戻す','Reset'],preset:['手牌の例','Example hands'],
   turnTile:['選択牌を180°','Tile 180°'],turnScene:['画像全体を180°','Scene 180°'],
-  faceDown:['裏向き','Face down'],conceal:['選択した牌を裏向きにする','Turn the selected tile face down'],reveal:['選択した牌を表に戻す','Turn the selected tile face up'],
+  faceDown:['裏向き','Face down'],conceal:['選択した牌を裏向きにする','Turn the selected tile face down'],reveal:['選択した牌を表向きにする','Turn the selected tile face up'],
+  howReveal:['「裏向き」を解除すると絵柄が見えます。','Turn off “Face down” to reveal this tile.'],
   rotateTile:['選択した牌を180°回転','Rotate selected tile 180°'],rotateScene:['画像全体を180°回転','Rotate entire image 180°'],
   rotated:['上下逆','Rotated 180°'],
   picker:['差し替える牌','Replace with'],how:['画像か下の一覧で牌を選び、差し替えます。','Select a tile in the image or tray, then choose a replacement.'],
@@ -35,7 +36,8 @@ for(const [id,scene] of Object.entries(scenes)){
   const initial=scene.items.map(s=>s.code);
   messages[id]=scene.label;
   const start=scene.initial;
-  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:new Set(),upsideDown:false}]};
+  scene.initialDown=new Set(scene.items.flatMap((s,i)=>s.down?[i]:[]));
+  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,upsideDown:false}]};
 }
 let mode,state,slots,current,active,hover,timeout,ready=false,outlined=true,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
@@ -145,7 +147,9 @@ function sync(){
   }
   $('undo').disabled=!state.step;
   $('redo').disabled=state.step===state.history.length-1;
-  $('reset').disabled=!upsideDown&&!turned.size&&!down.size&&hand.join()===state.initial.join();
+  const originalSides=slots.every((s,i)=>down.has(i)===!!s.down);
+  $('reset').disabled=!upsideDown&&!turned.size&&originalSides&&hand.join()===state.initial.join();
+  $('how').textContent=t(hidden?'howReveal':'how');
   $('faceDown').setAttribute('aria-pressed',String(hidden));
   $('faceDown').title=t(hidden?'reveal':'conceal');
   $('rotateTile').disabled=hidden;
@@ -272,7 +276,7 @@ for(const b of tabs)b.onclick=()=>{
 };
 $('preset').onchange=e=>{const next=hands[e.target.value];if(next)commit(next.slice(),13)};
 $('undo').onclick=()=>move(-1);$('redo').onclick=()=>move(1);
-$('reset').onclick=()=>commit(state.initial,state.start,{turned:new Set(),down:new Set(),upsideDown:false});
+$('reset').onclick=()=>commit(state.initial,state.start,{turned:new Set(),down:scenes[mode].initialDown,upsideDown:false});
 $('faceDown').onclick=()=>{
   const down=new Set(snapshot().down);
   if(down.has(current))down.delete(current);else down.add(current);

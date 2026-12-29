@@ -1,6 +1,6 @@
 'use strict';
-// Keep an upright, face-up image and only reproject artwork on changed tiles.
-// Composite the backs over it before applying any whole-scene rotation.
+// Keep the original and reversed poses upright. Paint each face on the pose
+// that shows it, then composite the turned-over tiles before scene rotation.
 function makeRenderer(assets, canvas) {
   const view=canvas.getContext('2d',{alpha:false});
   const scratch=document.createElement('canvas');
@@ -48,10 +48,10 @@ function makeRenderer(assets, canvas) {
   // Fit the contrast to the original render for each lighting direction.
   const contrast={self:.88,right:.84,opposite:.84,left:.84,near:.92,loose:.95};
   const near=kernel(60), middle=kernel(116), far=kernel(272);
-  let frame,src,blank,map,backs,bodies,composite,previous,meta,epoch=0;
+  let frame,src,blank,map,reverse,bodies,composite,previous,meta,epoch=0;
   async function setup(m){
     const generation=++epoch;
-    const [bg,empty,ids,reverse,shells]=await Promise.all([
+    const [bg,empty,ids,other,shells]=await Promise.all([
       read(m.base),read(m.clean),read(m.map),read(m.backs),read(m.bodies),loadAtlas()
     ]);
     if(generation!==epoch)return false;
@@ -60,26 +60,34 @@ function makeRenderer(assets, canvas) {
     const c=tmp.getContext('2d',{willReadFrequently:true,alpha:false});
     const fetchPixels=img=>{c.drawImage(img,0,0);return c.getImageData(0,0,m.width,m.height).data};
     src=fetchPixels(bg);blank=fetchPixels(empty);
-    backs=fetchPixels(reverse);bodies=fetchPixels(shells);composite=null;
+    reverse=fetchPixels(other);bodies=fetchPixels(shells);composite=null;
     const markers=fetchPixels(ids);
     map=new Uint8Array(m.width*m.height);
-    for(let j=0;j<map.length;j++)map[j]=markers[j*4];
+    // Initially concealed tiles have an unmarked face in the reverse render.
+    // Keep an untouched copy for later replacements and White Dragons.
+    const concealed=new Uint8Array(256);
+    for(const slot of m.items)if(slot.down)concealed[slot.id]=1;
+    const cleanPixels=new Uint32Array(blank.buffer), otherPixels=new Uint32Array(reverse.buffer);
+    for(let j=0;j<map.length;j++){
+      map[j]=markers[j*4];
+      if(concealed[map[j]])cleanPixels[j]=otherPixels[j];
+    }
     tmp.width=tmp.height=1;
     meta=m;canvas.width=m.width;canvas.height=m.height;
     frame=new ImageData(src.slice(),m.width,m.height);
-    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:new Set(),upsideDown:false};
+    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:m.initialDown,upsideDown:false};
     view.putImageData(frame,0,0);
     return true;
   }
   function stamp(slot,code,turned) {
     // The blank White Dragon has no markings to turn.
-    const original=code===slot.code && (!turned || code==='5z');
+    const original=!slot.down && code===slot.code && (!turned || code==='5z');
     const ink=original || code==='5z'?null:tex(code);
     const [x0,y0,w,h]=slot.rect, x1=x0+w,y1=y0+h;
     // In the orthographic artwork the whole image is in focus.
     const strength=meta.blur===0?1:(contrast[slot.group] ?? 1);
     const aa=meta.blur===0?1.1:1.45;
-    const H=slot.H, dst=frame.data, W=meta.width, blur=meta.blur, focus=meta.focus;
+    const H=slot.H, dst=slot.down?reverse:frame.data, W=meta.width, blur=meta.blur, focus=meta.focus;
     for(let y=y0;y<y1;y++){
       const Y=y+.5;
       for(let x=x0,j=y*W+x0;x<x1;x++,j++){
@@ -112,24 +120,28 @@ function makeRenderer(assets, canvas) {
       }
     }
   }
-  function withBacks(down){
-    if(!down.size)return frame;
-    const hidden=new Uint8Array(256);
-    for(const i of down)hidden[meta.items[i].id]=1;
+  function withFlips(down){
+    const flipped=new Uint8Array(256);
+    let any=false;
+    for(const [i,slot] of meta.items.entries()){
+      if(down.has(i)===!!slot.down)continue;
+      flipped[slot.id]=1;any=true;
+    }
+    if(!any)return frame;
     composite??=new ImageData(meta.width,meta.height);
     const dst=composite.data;
     dst.set(frame.data);
     // Red and green identify the two visible tile bodies at each pixel.
     // Blue is the second body's share along blurred or antialiased edges.
-    // The back pass includes the sides, so the colored band moves too.
+    // The reverse pass includes the sides, so the colored band moves too.
     for(let j=0;j<bodies.length;j+=4){
-      const first=hidden[bodies[j]], weight=bodies[j+2];
-      const mix=first*(255-weight)+hidden[bodies[j+1]]*weight;
+      const first=flipped[bodies[j]], weight=bodies[j+2];
+      const mix=first*(255-weight)+flipped[bodies[j+1]]*weight;
       if(!mix)continue;
       if(mix===255){
-        dst[j]=backs[j];dst[j+1]=backs[j+1];dst[j+2]=backs[j+2];
+        dst[j]=reverse[j];dst[j+1]=reverse[j+1];dst[j+2]=reverse[j+2];
       }else{
-        for(let c=j;c<j+3;c++)dst[c]+=(backs[c]-dst[c])*mix/255;
+        for(let c=j;c<j+3;c++)dst[c]+=(reverse[c]-dst[c])*mix/255;
       }
     }
     return composite;
@@ -138,14 +150,22 @@ function makeRenderer(assets, canvas) {
     const {hand,turned,down,upsideDown}=snapshot;
     let changed=previous.upsideDown!==upsideDown || previous.down!==down;
     for(let i=0;i<hand.length;i++){
-      if(previous.hand[i]===hand[i] && previous.turned.has(i)===turned.has(i))continue;
-      stamp(meta.items[i],hand[i],turned.has(i));changed=true;
+      const slot=meta.items[i];
+      // A neighbor can sample this layer at a blurred edge. Restore the
+      // unpainted surface when hiding a tile that originally showed its back.
+      if(slot.down && down.has(i)){
+        if(!previous.down.has(i))stamp(slot,'5z',false);
+        continue;
+      }
+      const reveal=slot.down && previous.down.has(i);
+      if(!reveal && previous.hand[i]===hand[i] && previous.turned.has(i)===turned.has(i))continue;
+      stamp(slot,hand[i],turned.has(i));changed=true;
     }
     previous=snapshot;
     if(!changed)return;
     // Keep the working pixels unrotated. The output canvas is shared by the
     // preview, PNG download and clipboard, including when the scene is turned.
-    view.putImageData(withBacks(down),0,0);
+    view.putImageData(withFlips(down),0,0);
     if(upsideDown){
       view.save();
       view.setTransform(-1,0,0,-1,canvas.width,canvas.height);

@@ -12,14 +12,14 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 ## Mahjong scenes
 
-Open a preview and select a tile in the image or tray. You can replace it, turn it **Face down**, or rotate it by 180°. Press **Face down** again to restore its face and rotation. Tiles that start face down stay fixed. You can also rotate the entire image and save the result as a PNG. The original PNGs are available below.
+Open a preview and select a tile in the image or tray. Toggle **Face down** to hide or reveal it, including loose tiles that start with their yellow backs showing. The tile walls stay fixed. You can replace tiles, rotate a tile or the entire image by 180°, and save the result as a PNG. The original PNGs are available below.
 
 ### With a tile wall
 
 | [Scattered tiles](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [Discards](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [Thirteen Orphans](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
 | --- | --- | --- |
 | [![Tiles scattered around a wall on green felt](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [![Four players’ discards around the dice](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [![A Thirteen Orphans hand with a sideways Red Dragon](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
-| 39 visible tile faces | 28 discards and 10 foreground tiles | 13 tiles and the winning draw |
+| 39 face-up and 4 face-down tiles | 28 discards and 10 foreground tiles | 13 tiles and the winning draw |
 | [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
 
 ### Without a tile wall

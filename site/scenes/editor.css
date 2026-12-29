@@ -73,7 +73,7 @@ dialog .actions{justify-content:flex-end}
 #how{margin-right:auto;text-wrap:balance}
 .preset{font-size:14px;color:var(--dark);font-weight:600}
 #strip{display:grid;gap:clamp(2px,.24vw,5px);grid-template-columns:repeat(13,minmax(0,1fr)) minmax(0,1.29fr)}
-.scatter #strip{grid-template-columns:repeat(20,minmax(0,1fr));row-gap:7px}
+.scatter #strip{grid-template-columns:repeat(22,minmax(0,1fr));row-gap:7px}
 .river .tray{display:flex;align-items:center;gap:16px}
 #seats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1}
 #seats button{padding:4px 5px;border-radius:5px;color:#e3f2ea;font-size:12px;white-space:nowrap}
@@ -96,7 +96,7 @@ dialog .actions{justify-content:flex-end}
 @media(max-width:405px){.bar{padding:0 8px}.actions{gap:3px}h1{font-size:15px}#groups{padding:10px}.faces,.reds{gap:4px}}
 @media(max-width:355px){#copy{display:none}.btn{font-size:12px}.reds h3{font-size:11px}.bar{min-height:47px}}
 @media(max-width:640px){
-  .scatter #strip{grid-template-columns:repeat(13,minmax(0,1fr));row-gap:5px}
+  .scatter #strip{grid-template-columns:repeat(11,minmax(0,1fr));row-gap:5px}
   .under{gap:4px}
   #how{font-size:11px}
   .hand #how{display:none}
@@ -146,9 +146,9 @@ html[lang=en] #selection{font-size:13px}
 .options button img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
 .options button:hover{background:#ebf1e9}
 .options button[aria-pressed=true]{background:var(--dark);color:white}
-.background #strip{grid-template-columns:repeat(12,minmax(0,1fr));row-gap:7px}
-.headline #strip{grid-template-columns:repeat(8,minmax(0,1fr));max-width:520px;margin:auto;gap:clamp(3px,.4vw,7px)}
-.frame #strip{grid-template-columns:repeat(15,minmax(0,1fr))}
+.background #strip{grid-template-columns:repeat(14,minmax(0,1fr));row-gap:7px}
+.headline #strip{grid-template-columns:repeat(9,minmax(0,1fr));max-width:520px;margin:auto;gap:clamp(3px,.4vw,7px)}
+.frame #strip{grid-template-columns:repeat(18,minmax(0,1fr))}
 @media(max-width:640px){
  #sceneMenu summary{font-size:13px;gap:7px;min-height:34px;padding:3px 6px 3px 4px}
  #sceneTitle{min-width:0}
@@ -157,7 +157,7 @@ html[lang=en] #selection{font-size:13px}
  .options{gap:5px}
  .options button{font-size:12px;padding:3px}
  .options+h3{margin-top:9px;padding-top:9px}
- .frame #strip{grid-template-columns:repeat(8,minmax(0,1fr));row-gap:6px}
+ .frame #strip,.background #strip{grid-template-columns:repeat(9,minmax(0,1fr));row-gap:6px}
 }
 @media(max-width:395px){
  #sceneMenu summary{font-size:12px;gap:5px}

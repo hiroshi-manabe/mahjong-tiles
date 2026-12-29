@@ -28,7 +28,7 @@ Use the thumbnail menu in the [scene editor](https://hiroshi-manabe.github.io/ma
 | With a tile wall | `?scene=scatter`, `?scene=river`, `?scene=win` |
 | Without a tile wall | `?scene=background`, `?scene=headline`, `?scene=frame`, `?scene=foreground` |
 
-Select a tile in the image or tray. Use **Face down** to show its yellow back. Press it again to restore the face and rotation, or choose a replacement to show the new face. Tiles that start face down are fixed. Shuffling leaves hidden tiles in place. Entering a complete hand or choosing a preset in `win` and `foreground` changes the faces but keeps the same positions hidden.
+Select a tile in the image or tray. Toggle **Face down** to hide or reveal its face without changing its rotation. Loose yellow backs in `scatter`, `background`, `headline` and `frame` each have a preset face. You can also choose a replacement directly to reveal the new face. The tile walls stay fixed. Shuffling leaves hidden tiles in place. Entering a complete hand or choosing a preset in `win` and `foreground` changes the faces but keeps the same positions hidden.
 
 Use **Tile 180°** to turn the selected face or **Scene 180°** to rotate the entire picture. Each position keeps its orientation when you replace a tile. The eye hides the outline. Each scene keeps its own undo and redo history until the page reloads. Switching languages preserves edits. The URL identifies the starting scene. Save or copy the image to keep your changes. **Original PNG** always downloads the unedited scene.
 
