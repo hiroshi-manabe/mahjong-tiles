@@ -181,7 +181,7 @@ def apply(work, target, codes):
                 data = np.fromfile(work/(code+suffix), np.uint8)
                 return data.reshape(finish.H, finish.W, 4)[:,:,3].astype('f')/255
             base, mask = alpha('.face'), alpha('.ink')
-            if code.endswith('p'):
+            if code[1]=='p':
                 baked = finish.adjust(finish.circle_ivory(base, fade), base)
                 normal = finish.adjust(finish.circle_ivory(coverage, fade), coverage)
             else:

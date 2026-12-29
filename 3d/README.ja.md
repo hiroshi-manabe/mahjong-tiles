@@ -1,10 +1,10 @@
 # 麻雀牌の3Dモデル
 
-[English](README.md) · [SVG版](../README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.1.0)
+[English](README.md) · [SVG版](../README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.3.0)
 
-日本のリーチ麻雀で使う基本の34種と赤五萬・赤五筒・赤五索を、4種類の仕上げで用意しました。牌の地はどれも光沢のある象牙色の樹脂で、黄色い背には少し強めの艶を持たせています。寸法は幅21 mm、高さ28 mm、厚さ16 mmです。[GLBファイル](models/) は1点につき牌1枚で、必要なマテリアルとテクスチャを内蔵しています。白は無地、赤五はポッチなしです。
+日本のリーチ麻雀で使う基本の34種と赤五萬・赤五筒・赤五索を、4種類の仕上げで用意しました。牌の地はどれも光沢のある象牙色の樹脂で、黄色い背には少し強めの艶を持たせています。寸法は幅21 mm、高さ28 mm、厚さ16 mmです。[GLBファイル](models/) は1点につき牌1枚で、必要なマテリアルとテクスチャを内蔵しています。白は無地です。赤五はポッチあり・なしの両方を収録しています。
 
-[GLB全148点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-glb.zip) · [3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-viewer.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles.blend) · [PNGテクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.1.0/mahjong-tiles-3d-textures.zip)
+[GLB全160点](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-glb.zip) · [3Dビューアー](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-viewer.zip) · [Blender版](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles.blend) · [PNGテクスチャ一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-textures.zip)
 
 ![東・五筒・一索・五萬。左からフラット、焼き込み、法線マップ、彫りあり](finishes.png)
 
@@ -19,7 +19,15 @@
 
 **3Dビューアー**のZIPを展開し、WebGL 2対応のブラウザーで `index.html` を開いてください。ドラッグで4枚を同時に回転でき、**Light** で光の向きを変えられます。**Clay** で形状だけを、**Wireframe** で三角形の分割と枚数を確認できます。各列の **GLB** ボタンで、その牌を個別に保存できます。
 
-**Blender版**は Blender 5.2 LTS で作成しました。シーンを切り替えると、仕上げごとに37種の牌が並びます。牌は1枚ずつ独立したオブジェクトで、各シーンに牌名のラベル、カメラ、照明を設置しています。テクスチャはファイルに同梱しています。
+**Blender版**は Blender 5.2 LTS で作成しました。シーンを切り替えると、仕上げごとに40種の牌が並びます。牌は1枚ずつ独立したオブジェクトで、各シーンに牌名のラベル、カメラ、照明を設置しています。テクスチャはファイルに同梱しています。
+
+## ポッチ付きの赤五
+
+![彫りありの赤五萬・赤五筒・赤五索。左がポッチなし、右がポッチあり](dotted.png)
+
+4種類の仕上げすべてで、ポッチの位置と大きさを [2D版](../dotted/faces/) に揃えました。彫りあり版では、直径2.45 mm、深さ約0.50 mmの丸いくぼみを彫っています。ビューアーでは **Red fives** のすぐ下にある **Dotted** の行から、角度を保ったまま切り替えられます。
+
+上のGLB一式に加え、[ポッチ付きの12点だけ](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.3.0/mahjong-tiles-3d-dotted.zip)でもダウンロードできます。従来のファイル名はポッチなしのままです。たとえば、彫りありの赤五筒は [0p-engraved.glb](models/0p-engraved.glb) と [0p-dotted-engraved.glb](models/0p-dotted-engraved.glb) から選べます。ファイル一覧では、ポッチ付きの3種にだけ `dotted` を `true` に設定しています。
 
 ## ファイル名と仕様
 
@@ -29,6 +37,7 @@
 | `1p`〜`9p`、`0p` | 一筒〜九筒、赤五筒 |
 | `1s`〜`9s`、`0s` | 一索〜九索、赤五索 |
 | `1z`〜`7z` | 東 南 西 北 白 發 中 |
+| `0m-dotted`、`0p-dotted`、`0s-dotted` | ポッチ付きの赤五萬・赤五筒・赤五索 |
 
 GLBの長さの単位はメートルです。原点は牌の中心で、正面から見て右が +X、絵柄の上が +Y、手前が +Z です。同じ牌を複数並べる場合は、インスタンスとして再利用できます。
 
@@ -38,9 +47,9 @@ GLBの長さの単位はメートルです。原点は牌の中心で、正面�
 
 [樹脂の設定](src/resin.json) では屈折率を1.57、表面の粗さを象牙色の部分で0.177、黄色い背で0.164としています。反射を再現するには、`KHR_materials_ior` と `KHR_materials_specular` の両方に対応したレンダラーをお使いください。フラット・焼き込み・法線マップでは鏡面反射色のマップを使って樹脂と絵柄の光沢を分け、彫りありでは絵柄に個別のマテリアルと頂点カラーを使っています。
 
-読み込み時には頂点カラー、法線、UV、接線を保持してください。テクスチャ一式にはGLBから取り出した960 × 1280ピクセルのPNGを406枚収録しています。`baseColor` と `specularColor` はsRGB、`normal` と `metallicRoughness` はリニアで読み込みます。法線マップは接線空間の +Y 形式です。粗さは緑、金属度は青のチャンネルに入っています。彫りありのカラーマップは象牙色の地の陰影にのみ使います。マテリアルのベースカラー係数をリニア空間で乗算してください。
+読み込み時には頂点カラー、法線、UV、接線を保持してください。テクスチャ一式にはGLBから取り出した960 × 1280ピクセルのPNGを439枚収録しています。`baseColor` と `specularColor` はsRGB、`normal` と `metallicRoughness` はリニアで読み込みます。法線マップは接線空間の +Y 形式です。粗さは緑、金属度は青のチャンネルに入っています。彫りありのカラーマップは象牙色の地の陰影にのみ使います。マテリアルのベースカラー係数をリニア空間で乗算してください。
 
-![Blenderでレンダリングした彫りあり版の全37種](engraved.png)
+![Blenderでレンダリングした彫りあり版の全40種](engraved.png)
 
 ## 絵柄と光の当たり方
 

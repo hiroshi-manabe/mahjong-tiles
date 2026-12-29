@@ -1,4 +1,4 @@
-"""Check all 148 tiles in the reopened Blender file against their source GLBs."""
+"""Check every tile in the reopened Blender file against its source GLB."""
 import json, struct
 from pathlib import Path
 import bpy, bmesh
@@ -8,6 +8,7 @@ from mathutils import Vector
 
 ROOT=Path(__file__).resolve().parents[1]
 codes={n+suit for suit in 'mps' for n in '1234567890'}|{n+'z' for n in '1234567'}
+codes.update('0'+suit+'-dotted' for suit in 'mps')
 finishes={'engraved','baked','normal','textured'}
 assert not any(bpy.utils.blend_paths()), 'The blend file requires external assets'
 assert bpy.context.scene['finish']=='engraved'
@@ -203,5 +204,9 @@ for scene in bpy.data.scenes:
     error=max(check_tile(ob,scene) for ob in tiles)
     print(scene.name,len(tiles),'manifold tiles, max profile offset',round(error,6),'mm')
 assert maps=={im.name for im in bpy.data.images if im.packed_file}
-print('Four scenes, 148 tiles,',uv_count,'UV sets,',tint_count,'tinted meshes,',
+for suit in 'mps':
+    plain=positions['0'+suit]
+    dotted=positions['0'+suit+'-dotted']
+    assert plain[1:]==dotted[1:] and dotted[0]-plain[0]>.021
+print('Four scenes,',len(codes)*len(finishes),'tiles,',uv_count,'UV sets,',tint_count,'tinted meshes,',
       len(maps),'packed images, maximum corner normal error',worst)

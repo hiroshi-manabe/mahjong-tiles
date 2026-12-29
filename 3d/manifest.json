@@ -821,6 +821,75 @@
           "triangles": 40794
         }
       }
+    },
+    "0m-dotted": {
+      "name": "赤五萬（ポッチ付き）",
+      "redFive": true,
+      "models": {
+        "textured": {
+          "file": "models/0m-dotted-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/0m-dotted-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/0m-dotted-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/0m-dotted-engraved.glb",
+          "triangles": 67834
+        }
+      },
+      "dotted": true
+    },
+    "0p-dotted": {
+      "name": "赤五筒（ポッチ付き）",
+      "redFive": true,
+      "models": {
+        "textured": {
+          "file": "models/0p-dotted-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/0p-dotted-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/0p-dotted-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/0p-dotted-engraved.glb",
+          "triangles": 107002
+        }
+      },
+      "dotted": true
+    },
+    "0s-dotted": {
+      "name": "赤五索（ポッチ付き）",
+      "redFive": true,
+      "models": {
+        "textured": {
+          "file": "models/0s-dotted-textured.glb",
+          "triangles": 1438
+        },
+        "baked": {
+          "file": "models/0s-dotted-baked.glb",
+          "triangles": 1438
+        },
+        "normal": {
+          "file": "models/0s-dotted-normal.glb",
+          "triangles": 1438
+        },
+        "engraved": {
+          "file": "models/0s-dotted-engraved.glb",
+          "triangles": 79416
+        }
+      },
+      "dotted": true
     }
   }
 }

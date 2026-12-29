@@ -1,8 +1,10 @@
 # Offline 3D tile comparison
 
-Open the standalone `index.html` from the release in a current browser with WebGL 2 and gzip decompression. The viewer starts on East (東) in Front view with the light at −15°. The file contains 37 thumbnails and all 148 GLBs. No server or internet connection is needed. The viewer unpacks the four models for the selected tile and releases the previous models as you switch.
+Open the standalone `index.html` from the release in a current browser with WebGL 2 and gzip decompression. The viewer starts on East (東) in Front view with the light at −15°. The file contains 40 thumbnails and all 160 GLBs. No server or internet connection is needed. The viewer unpacks the four models for the selected tile and releases the previous models as you switch.
 
-Choose a tile from the rack or use the two arrows beside its name. On a narrow screen, open **All tiles**. The three red fives are grouped together. The white dragon (白) has an intentionally blank face.
+Choose a tile from the rack or use the two arrows beside its name. On a narrow screen, open **All tiles**. The white dragon (白) has an intentionally blank face.
+
+The **Dotted** row sits directly below **Red fives**. Select a red five and press ↓ to see the same suit with a dot, then ↑ to switch back. The view and lighting stay in place. Dotted downloads include `-dotted` in the filename, such as `0p-dotted-engraved.glb`.
 
 All four finishes share a polished ivory-colored resin body and a honey-yellow back. Select **Angle** and move the **Light** slider to follow the reflections across the face and rounded edges.
 

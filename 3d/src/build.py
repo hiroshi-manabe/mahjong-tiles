@@ -54,7 +54,7 @@ def build(folder, codes):
 
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
-    p.add_argument('tiles',nargs='*',help='Optional tile codes, e.g. 1z 5p 0m')
+    p.add_argument('tiles',nargs='*',help='Optional tile codes, e.g. 1z 5p 0m 0m-dotted')
     p.add_argument('--output',type=Path,default=ROOT/'models',help='Destination for GLBs')
     args=p.parse_args()
     if not set(args.tiles)<=set(mesh.CODES):

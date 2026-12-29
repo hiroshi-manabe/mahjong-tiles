@@ -8,7 +8,7 @@ const svg = s => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">
 const read = path => readFileSync(new URL(path,import.meta.url),'utf8');
 const output = process.argv[2];
 for (const code of process.argv.slice(3)) {
-  if (!/^[0-9][mpsz]$/.test(code)) throw Error('Unexpected tile '+code);
+  if (!/^(?:[0-9][mpsz]|0[mps]-dotted)$/.test(code)) throw Error('Unexpected tile '+code);
   let face=read('../artwork/'+code+'.svg'), ink;
   if (code[1]==='p') {
     // Four circle designs are fitted to the flat region of the 3D face.
@@ -16,7 +16,8 @@ for (const code of process.argv.slice(3)) {
     face=svg(marks);
     ink=svg(engravedReds(code,marks)+'<g opacity=".86">'+engrave(marks,{pinzu:true})+'</g>');
   } else {
-    const source=read('../../engraved/'+code+'.svg');
+    const dir=code.endsWith('-dotted') ? '../../dotted/engraved/' : '../../engraved/';
+    const source=read(dir+code.slice(0,2)+'.svg');
     const start=source.indexOf('<g data-layer="face"');
     if(start<0 || !source.includes('data-layer="engraving"')) throw Error('Missing paint on '+code);
     ink=svg(source.slice(start,source.lastIndexOf('</svg>')));

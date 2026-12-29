@@ -5,7 +5,7 @@ import bpy
 root=Path(bpy.data.filepath).parent
 for scene in bpy.data.scenes:
     finish=scene['finish']
-    scene.render.resolution_x=1800
+    scene.render.resolution_x=1960
     scene.render.resolution_y=1120
     scene.render.resolution_percentage=100
     scene.render.use_stamp_filename=False

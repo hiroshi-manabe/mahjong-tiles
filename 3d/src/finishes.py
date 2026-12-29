@@ -68,6 +68,7 @@ def ivory_layer(coverage,fade):
 def red_profile(code, is_train=False):
     if is_train:
         return RED['train']
+    code=code[:2]
     return RED['manzu' if code[1]=='m' and code!='0m' else code]
 
 
@@ -185,7 +186,7 @@ def circle_pigment(rgb, is_red, code):
         '1p':(.871,.716,.755), '9p':(.871,.728,.767),
         '0p':(.877,.752,.794), '7p':(.876,.781,.816),
         '6p':(.877,.795,.823),
-    }.get(code,(.879,.778,.813))
+    }.get(code[:2],(.879,.778,.813))
     red += [1,0,0]
     rgb[is_red] = red
     blue = rgb[~is_red]
@@ -267,7 +268,7 @@ def circle_normal(code, tile, coverage, ivory):
     # In the existing 3x3 supersampled palette, even one red sample
     # puts R at least nine values above G. The red five has no indigo.
     blue = (coverage>0)&(colors[:,:,0].astype(int)-colors[:,:,1]<=6)
-    assert blue.any()==(code!='0p')
+    assert blue.any()==(code[:2]!='0p')
     if blue.any():
         with Image.open(mesh.ROOT/'tint'/'textures'/(code+'-normal.png')) as image:
             n = np.array(image)[:,:,2][blue]/127.5-1

@@ -1,4 +1,4 @@
-"""Build one portable Blender file with four 37-tile catalogue scenes.
+"""Build one portable Blender file with four 40-tile catalogue scenes.
 
 Blender 5.2 in background factory mode. Default: save the file and render
 the engraved catalogue. Pass -- all to render all four, -- build to save
@@ -41,7 +41,7 @@ def setup(scene):
     scene.cycles.use_denoising=True
     scene.cycles.use_adaptive_sampling=True
     scene.cycles.adaptive_threshold=.045 if test else .02
-    scene.render.resolution_x,scene.render.resolution_y=(1440,896) if test else (3060,1904)
+    scene.render.resolution_x,scene.render.resolution_y=(1568,896) if test else (3332,1904)
     scene.render.resolution_percentage=100
     scene.render.use_stamp_filename=False
     scene.render.image_settings.file_format='PNG'
@@ -291,11 +291,17 @@ def felt():
     mesh.materials.append(mat)
 
 
+red_x=102.2
+dotted_x=127.
+
 def layout():
-    # The tenth column, separated by a wider gap, contains the red fives.
+    # A wider gap separates the two red-five columns from the nine ranks.
     for row,suit in enumerate("mps"):
-        for col,rank in enumerate("1234567890"):
-            yield rank+suit,(col*24.8-114.6 if col<9 else 114.6,(1.5-row)*37,8)
+        y=(1.5-row)*37
+        for col,rank in enumerate("123456789"):
+            yield rank+suit,(col*24.8-127,y,8)
+        yield "0"+suit,(red_x,y,8)
+        yield "0"+suit+"-dotted",(dotted_x,y,8)
     for col,rank in enumerate("1234567"):
         yield rank+"z",((col-3)*24.8,-1.5*37,8)
 
@@ -304,8 +310,8 @@ cam=obj('Camera',bpy.data.cameras.new('Studio ortho'),rig)
 cam.data.type='ORTHO'
 cam.data.clip_start=.0001
 cam.data.clip_end=3.
-cam.data.ortho_scale=.27
-cam.data.shift_y=.004/.27
+cam.data.ortho_scale=.294
+cam.data.shift_y=.004/.294
 place(cam,(0,-119,415))
 aim(cam,(0,0,.008))
 lamp('Long softbox',(-380,210,430),(-18,0,10),225,240,6.6,(1,.945,.86))
@@ -346,12 +352,13 @@ for finish,title in finishes.items():
     scene.camera=cam
     scene['finish']=finish
     scene.render.filepath='//'+finish+'.png'
-    tiles=bpy.data.collections.new(title+'  ·  37 tiles')
+    tiles=bpy.data.collections.new(title+'  ·  40 tiles')
     labels=bpy.data.collections.new(title+'  ·  Captions')
     scene.collection.children.link(tiles)
     scene.collection.children.link(labels)
-    caption(labels,'Japanese mahjong    /    '+title,-125,'LEFT',4.65)
-    caption(labels,'Red fives',114.6,'CENTER',3.95)
+    caption(labels,'Japanese mahjong    /    '+title,-137.5,'LEFT',4.65)
+    caption(labels,'Red fives',red_x,'CENTER',3.95)
+    caption(labels,'Dotted',dotted_x,'CENTER',3.95)
     for code,position in layout():
         name=code+'-'+finish
         ob=obj(name,read_tile(ROOT/'models'/(name+'.glb')),tiles)
@@ -363,7 +370,7 @@ for finish,title in finishes.items():
     print('Built',title,len(tiles.objects),'tiles,',len(bpy.data.images),'image blocks',flush=True)
 
 # Keep the engraved catalogue active. The scene selector switches all
-# 37 tiles in one step. All four scenes share the camera, lights and felt.
+# 40 tiles in one step. All four scenes share the camera, lights and felt.
 bpy.context.window.scene=catalogues.get('engraved',next(iter(catalogues.values())))
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
@@ -372,7 +379,7 @@ for area in bpy.context.screen.areas:
         view.clip_end=5.
         view.overlay.show_overlays=False
         view.shading.color_type='TEXTURE'
-        view.region_3d.view_distance=.299
+        view.region_3d.view_distance=.326
         view.region_3d.view_location=(0,.0035,.008)
         view.region_3d.view_rotation=cam.rotation_euler.to_quaternion()
         view.region_3d.view_perspective='ORTHO'

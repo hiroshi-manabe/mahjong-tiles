@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Japanese mahjong · 37 resin tiles · Four finishes</title>
+<title>Japanese mahjong · 40 resin tiles · Four finishes</title>
 <!--THREE-->
 <style>
 :root{color-scheme:light;--green:#143e37;--muted:#536a60;--paper:#f6f5ee;--line:#d6dcd1;--gold:#efc081;--soft:#e6e9df}
@@ -27,14 +27,15 @@ button:hover{background:#dce2d6}.switch{border-radius:9px;background:var(--soft)
 #jp{font:500 20px/1 "Hiragino Mincho ProN","Yu Mincho",serif;white-space:nowrap}
 #name{max-width:124px}
 #choose{display:none}
-#tiles{--gap:clamp(3px,.35vw,6px);display:grid;grid-template-columns:1fr 1fr auto;gap:12px clamp(16px,2vw,30px);flex:auto}
+#tiles{--gap:clamp(3px,.35vw,6px);display:grid;grid-template-columns:1fr 1fr calc(100% / 7 + 43px);gap:12px clamp(16px,2vw,30px);flex:auto}
 .family{gap:9px;min-width:0}
 .family>span{width:68px;font-size:12px;font-weight:500;color:var(--muted)}
 .row{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--gap);flex:1}
 .family:nth-child(2n)>span{width:48px}
-.family:last-child{grid-column:3;grid-row:1/3;flex-direction:column;justify-content:center;padding-left:clamp(16px,2vw,30px);border-left:1px solid var(--line)}
-.family:last-child>span{width:auto;color:#9e372c;font-weight:620}
-.family:last-child .row{grid-template-columns:repeat(3,minmax(0,1fr));width:clamp(106px,9vw,141px);flex:none}
+.family.red{grid-column:3;grid-row:1;padding-left:clamp(12px,1.4vw,20px);border-left:1px solid var(--line)}
+.family.red+.red{grid-row:2}
+.family.red>span{width:58px;color:#9e372c;font-weight:620}
+.family.red .row{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tiles button{padding:0;border-radius:5px;display:block;position:relative;width:100%;aspect-ratio:3/4;border:1px solid #d6d8ce;background:#fffdf6;box-shadow:0 2px 0 #d6c4a8}
 #tiles img{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tiles button:hover{background:#fff;box-shadow:0 2px 0 #b7966e;border-color:#b49567}
@@ -84,7 +85,7 @@ input{cursor:pointer;margin:0}input[type=range]{width:clamp(88px,12vw,165px);acc
  .switch button{padding:6px 10px}.stage-title{padding:16px 14px 0}
  a span{display:none}.stage-title a{padding:8px}
  .family>span{width:62px;font-size:11px}.family:nth-child(2n)>span{width:42px}
- .family:last-child .row{width:95px}
+ .family.red>span{width:53px}
 }
 @media(max-width:899px){
  main{padding-top:20px}
@@ -96,9 +97,9 @@ input{cursor:pointer;margin:0}input[type=range]{width:clamp(88px,12vw,165px);acc
  #current{white-space:nowrap;padding-right:5px}
  #tiles{display:none;position:absolute;right:0;top:100%;margin-top:7px;max-height:78vh;overflow:auto;width:min(510px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 18px 34px #062f2a40,0 1px 4px #062f2a20}
  #tiles.open{display:flex;flex-direction:column;gap:13px}
- .family,.family:last-child{display:flex;padding:0;gap:9px;align-items:center;flex-direction:row;border:0}
- .family>span,.family:nth-child(2n)>span,.family:last-child>span{width:69px;font-size:12px}
- .family:last-child .row{grid-template-columns:repeat(9,minmax(0,1fr));width:auto;flex:1}
+ .family.red{padding:0;border:0}
+ .family>span,.family:nth-child(2n)>span,.family.red>span{width:69px;font-size:12px}
+ .family.red .row{grid-template-columns:repeat(9,minmax(0,1fr))}
  #tiles{--gap:5px}
  .stage{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pane:nth-child(3)::before{display:none}
@@ -124,7 +125,7 @@ input{cursor:pointer;margin:0}input[type=range]{width:clamp(88px,12vw,165px);acc
 }
 @media(max-width:480px){
  #tiles{padding:12px;--gap:4px}
- .family,.family:last-child{display:block}
+ .family{display:block}
  .family>span{display:block;margin-bottom:5px}
  .stage-title a{padding:6px}
 }
@@ -139,7 +140,7 @@ input{cursor:pointer;margin:0}input[type=range]{width:clamp(88px,12vw,165px);acc
   <div><div class="kicker">Japanese mahjong</div><h1>Tile finishes</h1></div>
   <div id="selection">
    <div id="current" aria-live="polite" aria-atomic="true"><span id="jp" lang="ja">東</span><span id="name">East</span></div>
-   <button class="border" id="choose" aria-expanded="false" aria-controls="tiles" aria-label="Choose from all 37 tiles">All tiles<svg class="icon" viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></button>
+   <button class="border" id="choose" aria-expanded="false" aria-controls="tiles" aria-label="Choose from all 40 tiles">All tiles<svg class="icon" viewBox="0 0 20 20"><path d="m5 7 5 5 5-5"/></svg></button>
    <button class="border square" id="previous" title="Previous tile" aria-label="Previous tile"><svg class="icon" viewBox="0 0 20 20"><path d="m12 5-5 5 5 5"/></svg></button>
    <button class="border square" id="next" title="Next tile" aria-label="Next tile"><svg class="icon" viewBox="0 0 20 20"><path d="m8 5 5 5-5 5"/></svg></button>
   </div>

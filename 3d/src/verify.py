@@ -13,9 +13,13 @@ import numpy as np
 from PIL import Image
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
+from catalogue import DOTTED
 
 ROOT = Path(__file__).resolve().parents[1]
 CODES = {n + s for s in "mpsz" for n in ("1234567" if s == "z" else "1234567890")}
+# Red-five marks use the same centers and 7-unit radius as the 2D set.
+DOT_CENTERS = {"0m": (22, 29), "0p": (20, 79), "0s": (60, 140)}
+CODES.update(f"{code}-dotted" for code in DOT_CENTERS)
 FINISHES = ("textured", "baked", "normal", "engraved")
 SIZE = np.array([21, 28, 16])
 WIDTH, HEIGHT = 960, 1280
@@ -181,7 +185,16 @@ def check_geometry(glb, path, code, finish):
             check(pigments == {"Vermilion"}, "incorrect red five")
         xyz = np.vstack(ink)
         check(.5 < 8 - xyz[:, 2].min() < .8 and np.isclose(xyz[:, 2].max(), 8), "incorrect cut depth")
-        if code.endswith("p"):
+        if code[:2] in DOT_CENTERS:
+            cx, cy = DOT_CENTERS[code[:2]]
+            center = np.array([cx - 60, 80 - cy]) * (21 / 120)
+            distance = np.linalg.norm(xyz[:, :2] - center, axis=1)
+            local = xyz[distance < 1.3]
+            check(bool(len(local)) == (code in DOTTED), "unexpected or missing dot")
+            if code in DOTTED:
+                check(distance.min() < .001 and abs(distance[distance < 1.3].max() - 1.225) < .001
+                      and .49 < 8 - local[:, 2].min() < .51, "incorrect red dot geometry")
+        if code[1] == "p":
             for side in (-1, 1):
                 y = side * xyz[:, 1]
                 depth = 8 - xyz[y >= y.max() - .55, 2].min()
@@ -256,6 +269,14 @@ def check_maps(glb, materials, target, code, finish):
                           rgb[:, :, 1].min() == 45, "bad roughness map")
                 check(np.all(rgb[SHOULDER] == base), "map spills onto shoulder: " + slot)
                 check(np.all(rgb == base) == (code == "5z"), "incorrect blank map: " + slot)
+                if code[:2] in DOT_CENTERS and finish != "engraved":
+                    x, y = (8 * c for c in DOT_CENTERS[code[:2]])
+                    patch = rgb[y - 32:y + 32, x - 32:x + 32].astype(int)
+                    if slot == "baseColor":
+                        red = patch[:, :, 0] > patch[:, :, 1] + 40
+                        check((red.mean() > .9) == (code in DOTTED), "incorrect red dot color")
+                    if slot == "normal":
+                        check((patch[:, :, 2].min() < 245) == (code in DOTTED), "incorrect dot normals")
                 maps[slot] = payload
     check(set(maps) == slots and len(doc.get("textures", [])) == len(slots) and
           sources == set(range(len(doc.get("images", [])))), "missing or unused maps")
@@ -278,6 +299,13 @@ def verify():
         check(svg.get("viewBox") == "0 0 120 160" and svg.findtext("{*}title") == tile["name"] and
               tile["redFive"] is code.startswith("0") and tile["models"].keys() == set(FINISHES),
               code + " artwork or manifest mismatch")
+        dots = svg.findall('.//{*}circle[@data-part="red-dot"]')
+        check(tile.get("dotted", False) is (code in DOTTED) and len(dots) == int(code in DOTTED),
+              code + " dot variant mismatch")
+        if code in DOTTED:
+            dot = dots[0]
+            check(tuple(float(dot.get(k)) for k in ("cx", "cy", "r")) == (*DOT_CENTERS[DOTTED[code]], 7),
+                  code + " dot location or radius changed")
         for finish in FINISHES:
             record = tile["models"][finish]
             path = ROOT / "models" / f"{code}-{finish}.glb"

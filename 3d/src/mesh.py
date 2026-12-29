@@ -8,6 +8,7 @@ import shapely as sh
 from scipy.spatial import Delaunay, cKDTree
 from scipy.ndimage import gaussian_filter, map_coordinates
 from svg.path import parse_path, Move, Close
+from catalogue import CODES, DOTTED
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTWORK = ROOT/'artwork'
@@ -25,6 +26,7 @@ CAP=T*.216/.74114
 # same visible red needs different base pigments on different cut profiles.
 RED=json.loads((ROOT/'src/reds.json').read_text())
 RED_PROFILES={code:p for p in RED['profiles'] for code in p['tiles']}
+RED_PROFILES.update({key:RED_PROFILES[base] for key,base in DOTTED.items()})
 
 def red_pigment(code,mat,finish):
     # Preserve the separate material slot of the peacock's train on 一索.
@@ -38,7 +40,6 @@ MATS={'Ivory':('fffaf0',.255),'Apricot':('f3b265',.265),
 # face at once. Diffuse that highlight while retaining the polished back.
 FLAT_ROUGHNESS={'Ivory':.64,'Indigo':.76,'Vermilion':.76,'Emerald':.76,'Burgundy':.76}
 COLORS={'#'+MATS[name][0].upper():name for name in FLAT_ROUGHNESS if name not in ('Ivory','Burgundy')}
-CODES=tuple(r+s for s in 'mps' for r in '1234567890')+tuple(r+'z' for r in '1234567')
 CIRCLE_N=208
 RING=np.arange(CIRCLE_N)*2*pi/CIRCLE_N
 CIRC=np.stack([np.cos(RING),np.sin(RING)],axis=1)
@@ -371,16 +372,16 @@ def rim(mesh,mat,center,inner,outer):
     depth=.98*(sqrt(r*r+root**2)-a)
     mesh.add(mat,*turned(mesh,mat,center,CIRC,centre+x,depth,-.98*x/a))
 
-def dot(mesh,mat,center,r,unit):
+def dot(mesh,mat,center,r,unit,*,slope=.88):
     # A rounded drill tip leaves a bowl, including a horizontal tangent at its centre.
     x=np.linspace(0,r,11 if r>.5 else 8)[1:]
     k=r*.3
-    maximum=.88*sqrt(r*r+k*k)
+    maximum=slope*sqrt(r*r+k*k)
     a=np.sqrt(x*x+k*k)
-    p,ns,t=turned(mesh,mat,center,unit,x,maximum-.88*a,-.88*x/a)
+    p,ns,t=turned(mesh,mat,center,unit,x,maximum-slope*a,-slope*x/a)
     n=len(unit)
     fan=np.column_stack([np.full(n,len(p)),np.arange(n),(np.arange(n)+1)%n])
-    mesh.add(mat,np.vstack([p,[*center,TOP-(maximum-.88*k)]]),
+    mesh.add(mat,np.vstack([p,[*center,TOP-(maximum-slope*k)]]),
              np.vstack([ns,[0.,0.,1.]]),np.vstack([t,fan]))
 
 def carve(mesh,mat,poly,pitch,*,split_tips=False):
@@ -498,7 +499,8 @@ def shape_circles(mesh,rims,tint):
             mesh.parts[mat][i]=(xyz,normals,tri)
 
 def make(code, *, tint=False):
-    items=list(shapes(code))
+    base=DOTTED.get(code,code)
+    items=list(shapes(base))
     mesh=Solid()
     face=body(mesh)
     outlines=[]
@@ -511,9 +513,20 @@ def make(code, *, tint=False):
                       split_tips=code in ('7m','9m'))
         if shape in ('rim','linked-rim'): rims[mat,len(mesh.parts[mat])-1]=shape
         outlines.append(obj)
+    # Calibrate the original circles before drilling the optional dot.
+    # Its area must not change the depth or normals of the five pips.
+    if base.endswith('p'): shape_circles(mesh,rims,tint)
+    if code in DOTTED:
+        mark=ET.parse(ARTWORK/(code+'.svg')).find('.//{*}circle[@data-part="red-dot"]')
+        x,y,r=(float(mark.get(k)) for k in ('cx','cy','r'))
+        center=np.array([x-60,80-y])*SCALE
+        angles=np.arange(64)*2*pi/64
+        unit=np.stack([np.cos(angles),np.sin(angles)],axis=1)
+        outlines.append(sh.Polygon(center+unit*(r*SCALE)))
+        # A broad, shallow bowl of about 0.50 mm at the center.
+        dot(mesh,COLORS[mark.get('fill')],center,r*SCALE,unit,slope=.55)
     ink=sh.union_all(outlines)
     assert (ink.is_empty or face.contains(ink)) and ink.is_valid, code
     assert abs(sum(obj.area for obj in outlines)-ink.area)<1e-7, code+' ink overlap'
     mesh.planar(face.difference(ink),'Ivory',TOP)
-    if code.endswith('p'): shape_circles(mesh,rims,tint)
     mesh.export(code+'-engraved',{})

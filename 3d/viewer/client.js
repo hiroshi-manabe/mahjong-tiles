@@ -332,12 +332,14 @@ function controls(){
 function tileControls(){
   const small=matchMedia('(max-width:899px)');
   const picker=$('tiles'),choose=$('choose');
+  const rows=[...picker.querySelectorAll('.row')].map(row=>[...row.querySelectorAll('[data-tile]')]);
   const index=()=>codes.indexOf(wanted);
   const step=delta=>codes[(index()+delta+codes.length)%codes.length];
   function menu(open,focus=false){
     choose.setAttribute('aria-expanded',open);
     picker.classList.toggle('open',open);
     if(focus)(open?tiles[index()]:choose).focus({preventScroll:true});
+    if(open)tiles[index()].scrollIntoView({block:'nearest'});
   }
   choose.onclick=()=>menu(!picker.classList.contains('open'),true);
   $('previous').onclick=()=>select(step(-1));
@@ -349,10 +351,13 @@ function tileControls(){
   picker.addEventListener('keydown',e=>{
     if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
     e.preventDefault();
-    const i=index(),col=i>=34?i-34:i%9,row=i>=34?4:Math.floor(i/9);
-    const rows=[0,9,18,27,34,37];
-    const toRow=r=>codes[Math.min(rows[r]+col,rows[r+1]-1)];
-    const next={ArrowLeft:step(-1),ArrowRight:step(1),ArrowUp:toRow((row+4)%5),ArrowDown:toRow((row+1)%5),Home:codes[0],End:codes.at(-1)};
+    const active=tiles[index()];
+    const row=rows.findIndex(r=>r.includes(active)),col=rows[row].indexOf(active);
+    const vertical=delta=>{
+      const target=rows[(row+delta+rows.length)%rows.length];
+      return target[Math.min(col,target.length-1)].dataset.tile;
+    };
+    const next={ArrowLeft:step(-1),ArrowRight:step(1),ArrowUp:vertical(-1),ArrowDown:vertical(1),Home:codes[0],End:codes.at(-1)};
     select(next[e.key]);
     tiles[index()].focus();
   });

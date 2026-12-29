@@ -12,26 +12,30 @@ const artwork=resolve(process.argv[4] || resolve(directory,'../artwork'));
 const template=read('page.html','utf8');
 const finishes=Array.from(template.matchAll(/data-finish="([a-z]+)"/g),m=>m[1]);
 if (finishes.join('/')!=='textured/baked/normal/engraved') throw new Error('Expected four finishes.');
-const suits=['Characters','Circles','Bamboo','Honors','Red fives'];
+const suits=['Characters','Circles','Bamboo','Honors','Red fives','Dotted'];
 const honors=['East','South','West','North','White dragon','Green dragon','Red dragon'];
 const ranks=['Red five','One','Two','Three','Four','Five','Six','Seven','Eight','Nine'];
 const tiles=[];
 function button(code){
   const rank=Number(code[0]), suit=code[1];
-  const label=suit==='z'?honors[rank-1]:ranks[rank]+' '+(suit==='s'?'bamboo':suit==='p'?'circle':'character')+(rank===1||suit==='s'?'':'s');
+  const kind=suit==='s'?'bamboo':suit==='p'?'circle':'character';
+  const number=code.endsWith('-dotted')?'Dotted red five':ranks[rank];
+  const label=suit==='z'?honors[rank-1]:number+' '+kind+(rank===1||suit==='s'?'':'s');
   const svg=read(resolve(artwork,code+'.svg'));
   const jp=svg.toString().match(/<title>([^<>&"]+)<\/title>/)?.[1];
   if(!jp) throw new Error('Missing tile name for '+code);
   const title=jp+' · '+label+(code==='5z'?' (blank)':'')+' · '+code;
   const active=code==='1z';
   tiles.push(code);
-  return '<button type="button" data-tile="'+code+'" data-jp="'+jp+'" data-name="'+label+
+  return '<button type="button" data-tile="'+code+'" data-jp="'+jp.replace('（ポッチ付き）','')+'" data-name="'+label+
     '" aria-label="'+title+'" title="'+title+'" aria-pressed="'+active+'" tabindex="'+(active?0:-1)+'">'+
     '<img alt="" draggable="false" src="data:image/svg+xml;base64,'+svg.toString('base64')+'"></button>';
 }
 const picker=suits.map((suit,i)=>{
-  const codes=i===4?['0m','0p','0s']:Array.from({length:i===3?7:9},(_,r)=>(r+1)+'mpsz'[i]);
-  return '<div class="family" role="group" aria-label="'+suit+'"><span>'+suit+
+  const codes=i<4?Array.from({length:i===3?7:9},(_,r)=>(r+1)+'mpsz'[i]):
+    ['0m','0p','0s'].map(code=>i===4?code:code+'-dotted');
+  const group=i===5?'Dotted red fives':suit;
+  return '<div class="family'+(i>=4?' red':'')+'" role="group" aria-label="'+group+'"><span>'+suit+
     '</span><div class="row">'+codes.map(button).join('')+'</div></div>';
 }).join('\n');
 const {outputFiles}=await build({
