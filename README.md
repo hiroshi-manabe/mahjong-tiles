@@ -14,7 +14,7 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 [Open the hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en) · [Try a 3D hand with two calls and a rotated river](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand2=AboHCBCDTPQbAWVXEkkkHMLeIgKVRcGZMDS)
 
-Build a hand with a separate draw and melds. Switch between **Flat** and **3D** at any time. In 3D, the hand stands upright while the calls and discards lie on the table.
+Build a hand with a separate draw and melds. Switch between **Flat** and **3D** at any time. **Riichi stick** shows a 1,000-point stick above the hand independently of the river. In 3D, the hand stands upright while the calls and discards lie on the table.
 
 Choose **Add river** and enter up to 24 discards in order, six per row. Select a discard and choose **Sideways** to mark a riichi declaration. **Rotate river 180°** turns the entire arrangement, including the sideways tile. Hiding the river keeps your discards in the browser and omits them from PNGs and links created with **Share**.
 

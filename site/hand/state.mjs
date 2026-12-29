@@ -13,7 +13,7 @@ const hsFields=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)
   &&Object.keys(v).length===keys.length&&keys.every(key=>Object.hasOwn(v,key));
 const hsTiles=(a,max)=>Array.isArray(a)&&a.length<=max
   &&Array.from(a).every(k=>k!==null&&hsCodes.includes(k));
-const hsLegacy=['hand','draw','melds','riichi','discard','back','bg'];
+const hsLegacy=['hand','draw','melds','riichi','back','bg'];
 const hsCurrent=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
 export const riverLimit=24;
 
@@ -46,7 +46,7 @@ function hsFitRow(row,limit){
 export function validHand(v){
   return (hsFields(v,hsLegacy)||(hsFields(v,hsCurrent)&&hsValidRiver(v)))
     &&Array.isArray(v.melds)&&hsTiles(v.hand,handLimit(v.melds.length))
-    &&hsCodes.includes(v.draw)&&hsCodes.includes(v.discard)
+    &&hsCodes.includes(v.draw)
     &&typeof v.riichi==='boolean'&&hsBacks.includes(v.back)&&hsBackgrounds.includes(v.bg)
     &&Array.from(v.melds).every(m=>
       hsFields(m,['type','from','tiles'])&&hsTypes.includes(m.type)&&hsSources.includes(m.from)
@@ -55,10 +55,11 @@ export function validHand(v){
 
 export function handFragment(v){
   if(!validHand(v))return null;
-  // Header, draw, declaration discard, concealed count and meld count.
+  // Both link formats reserve the third character for the former standalone
+  // declaration tile. Leave it empty so the remaining offsets stay stable.
   const style=10*hsBackgrounds.indexOf(v.bg)+2*hsBacks.indexOf(v.back)+Number(v.riichi);
   const tile=k=>hsAlphabet[hsCodes.indexOf(k)];
-  let out=hsAlphabet[style]+tile(v.draw)+tile(v.discard)
+  let out=hsAlphabet[style]+tile(v.draw)+tile(null)
     +hsAlphabet[v.hand.length]+hsAlphabet[v.melds.length]+v.hand.map(tile).join('');
   for(const {type,from,tiles} of v.melds){
     out+=hsAlphabet[3*hsTypes.indexOf(type)+hsSources.indexOf(from)]+tiles.map(tile).join('');
@@ -76,9 +77,9 @@ export function parseHandFragment(hash){
   if(typeof hash!=='string'||!/^#hand[12]=[A-Za-z0-9_-]{5,53}$/.test(hash))return null;
   const legacy=hash.startsWith('#hand1=');
   const data=Array.from(hash.slice(7),c=>hsAlphabet.indexOf(c));
-  const [style,draw,discard,count,groups]=data;
+  const [style,draw,oldDiscard,count,groups]=data;
   const limit=handLimit(groups);
-  if(limit<0||count>limit+Number(legacy))return null;
+  if(oldDiscard>=hsCodes.length||limit<0||count>limit+Number(legacy))return null;
   let pos=5;
   function take(n){
     const tiles=data.slice(pos,pos+n).map(i=>hsCodes[i]);
@@ -86,7 +87,7 @@ export function parseHandFragment(hash){
     return tiles;
   }
   const v={hand:take(count),draw:hsCodes[draw],melds:[],riichi:!!(style%2),
-    discard:hsCodes[discard],back:hsBacks[Math.floor(style/2)%5],bg:hsBackgrounds[Math.floor(style/10)]};
+    back:hsBacks[Math.floor(style/2)%5],bg:hsBackgrounds[Math.floor(style/10)]};
   for(let i=0;i<groups;i++){
     const tag=data[pos++],type=hsTypes[Math.floor(tag/3)],from=hsSources[tag%3];
     v.melds.push({type,from,tiles:take(hsSize(type))});

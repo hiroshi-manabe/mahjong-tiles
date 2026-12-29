@@ -18,10 +18,10 @@ const labels={
   riverText:['捨てた順に入力します。萬子 m・筒子 p・索子 s・字牌 z。赤五は 0、ポッチ付きは 0* です。','Enter discards in order. Use m, p, s and z for characters, circles, bamboo and honors, 0 for red fives and 0* for dotted fives.'],
   chi:['チー','Chi'],pon:['ポン','Pon'],daiminkan:['大明槓','Open kan'],kakan:['加槓','Added kan'],ankan:['暗槓','Closed kan'],
   sort:['理牌','Sort'],notation:['手牌を入力','Enter tiles'],clear:['全消去','Clear'],apply:['反映する','Apply'],
-  append:['手牌','Hand'],draw:['ツモ牌','Draw'],discard:['宣言牌','Discard'],pick:['牌を選ぶ','Pick a tile'],none:['なし','None'],
+  append:['手牌','Hand'],draw:['ツモ牌','Draw'],riichiStick:['リーチ棒','Riichi stick'],
   cancel:['キャンセル','Cancel'],blankDraw:['ツモ','Draw'],next:['次の牌を追加','Add the next tile'],
   tiles:['牌の選択','Tiles'],calls:['副露・暗槓','Melds'],backs:['暗槓の背色','Kan backs'],bg:['PNGの背景','Background'],
-  countHint:['槓子は3枚として数えます。宣言牌は含みません。','Each kan counts as three tiles. The declaration discard is excluded.'],
+  countHint:['槓子は3枚として数えます。','Each kan counts as three tiles.'],
   transparent:['透明','Transparent'],felt:['緑の卓','Felt'],white:['白','White'],yellow:['黄','Yellow'],blue:['青','Blue'],green:['緑','Green'],sky:['水色','Sky blue'],black:['黒','Black'],
   earlier:['左へ移動','Move left'],later:['右へ移動','Move right'],remove:['削除','Remove'],toDraw:['ツモ牌にする','Set as draw'],toHand:['手牌に戻す','Return to hand'],
   hint:['牌を選ぶと差し替えや移動ができます。','Select a tile to replace or move it.'],
@@ -39,7 +39,7 @@ const labels={
   left:['上家','Left'],across:['対面','Across'],right:['下家','Right'],run:['順子の組み合わせ','Sequence'],
   redHint:['見本の五を押すと、通常・赤・ポッチ付きと切り替わります。','Click a visible five in the preview to cycle normal, red and dotted.'],
   choose:['鳴いた牌を選択','Select the called tile'],chooseKan:['槓する牌を選択','Select a tile for the kan'],
-  textHelp:['萬子 m・筒子 p・索子 s・字牌 z。赤五は 0、ポッチ付きは 0*、ツモ牌は + の後に入力します。副露と宣言牌はそのまま残ります。','Use m, p, s and z for characters, circles, bamboo and honors. Use 0 for a red five, 0* for a dotted five and + before the draw. Melds and discards stay in place.'],
+  textHelp:['萬子 m・筒子 p・索子 s・字牌 z。赤五は 0、ポッチ付きは 0*、ツモ牌は + の後に入力します。副露と河はそのまま残ります。','Use m, p, s and z for characters, circles, bamboo and honors. Use 0 for a red five, 0* for a dotted five and + before the draw. Melds and the river stay in place.'],
   invalid:['牌の表記と枚数を確認してください。','Check the tile codes and number of tiles.'],
   full:['これ以上は追加できません。牌を選ぶと差し替えられます。','Hand full. Select a tile to replace it.'],
   copied:['コピーしました','Copied'],copyFail:['コピーできませんでした。PNGを保存してください。','Copy failed. Save a PNG instead.'],
@@ -65,17 +65,17 @@ function toast(text){
   timer=setTimeout(()=>$('toast').hidden=true,3100);
 }
 const copy=v=>JSON.parse(JSON.stringify(v));
-const blank=()=>withHandDefaults({hand:[],draw:null,melds:[],discard:null,riichi:false,back:'yellow',bg:'transparent'});
+const blank=()=>withHandDefaults({hand:[],draw:null,melds:[],riichi:false,back:'yellow',bg:'transparent'});
 function example(key){
   const def={
     puzzle:{...parseNotation('234567m23405p67s + 8p')},
     open:{...parseNotation('234m067p8s + 8s'),melds:[buildMeld('chi','left','3s',2),buildMeld('pon','across','7z')]},
-    riichi:{...parseNotation('234678m340p2366s'),riichi:true,discard:'9p'},
+    riichi:{...parseNotation('234678m340p2366s'),riichi:true},
     ankan:{...parseNotation('234m406p678s3z + 3z'),melds:[buildMeld('ankan','left','1s')]},
     kakan:{...parseNotation('345m234p5688s + 7s'),melds:[buildMeld('kakan','across','6z')]},
     daiminkan:{...parseNotation('345m67p22z + 5p'),melds:[buildMeld('pon','right','7z'),buildMeld('daiminkan','left','8s')]}
   }[key];
-  return {hand:[],draw:null,melds:[],discard:null,riichi:false,...def};
+  return {hand:[],draw:null,melds:[],riichi:false,...def};
 }
 const starterTiles={chi:'3m',pon:'7z',daiminkan:'4p',kakan:'6z',ankan:'1s'};
 const kinds=Object.keys(starterTiles);
@@ -215,7 +215,7 @@ function paint(){
     if(revision===paintRevision)updateBoard(true);
   }).catch(()=>{if(revision===paintRevision)loadError()});
   $('art').setAttribute('aria-label',[handNotation(v),...v.melds.map(g=>t(g.type)+' '+g.tiles.join(' ')),
-    v.riichi?t('riichi')+' '+(v.discard||''):'',
+    v.riichi?t('riichiStick'):'',
     v.riverVisible&&v.river.length?t('river')+' '+handNotation({hand:v.river}):''].filter(Boolean).join(' · '));
   if(viewOnly)return;
   for(const box of layout.hits){
@@ -267,7 +267,7 @@ function refreshSelection(){
   $('riverTarget').textContent=t('river')+' '+v.river.length;
   const target=onRiver?'river':onHand||which==='add'&&next!=='draw'?'add':next;
   for(const b of $('targets').children){
-    b.hidden=b.dataset.target==='discard'&&!v.riichi||b.dataset.target==='river'&&!v.riverVisible;
+    b.hidden=b.dataset.target==='river'&&!v.riverVisible;
     pressed(b,target===b.dataset.target);
   }
   for(const b of $('hits').children)pressed(b,b.dataset.hit===next);
@@ -291,7 +291,6 @@ function refreshSelection(){
   $('toDraw').disabled=which==='draw'&&(!v.draw||!room);
   $('toDraw').textContent=t(onHand?'toDraw':'toHand');
   $('remove').disabled=!code;
-  pressed($('pickDiscard'),which==='discard');
   showCalls(v,onHand||which==='draw'?code:null);
 }
 function replace(key,code){
@@ -327,9 +326,7 @@ function render(){
   $('meldCount').textContent=v.melds.length+' / 4';
   $('undo').disabled=!stack.at;$('redo').disabled=stack.at===stack.list.length-1;
   $('sort').disabled=v.hand.length<2;
-  $('riichi').setAttribute('aria-checked',String(v.riichi));$('declaration').hidden=!v.riichi;
-  $('noDiscard').disabled=!v.discard;
-  $('pickDiscard').textContent=v.discard?tileName(v.discard):t('pick');
+  $('riichi').setAttribute('aria-checked',String(v.riichi));
   $('shared').hidden=!shared;
   for(const b of $('examples').children)pressed(b,handFragment({...v,...example(b.dataset.value)})===handFragment(v));
   for(const b of $('viewMode').children)pressed(b,b.dataset.value===v.view);
@@ -502,9 +499,7 @@ $('riverExample').onclick=()=>change(v=>{
 $('markRiichi').onclick=()=>change(v=>{
   const pos=+which.slice(1);v.riverRiichi=v.riverRiichi===pos?null:pos;
 },which);
-$('riichi').onclick=()=>change(v=>{v.riichi=!v.riichi;if(!v.riichi)v.discard=null});
-$('pickDiscard').onclick=()=>select('discard');
-$('noDiscard').onclick=()=>change(v=>v.discard=null);
+$('riichi').onclick=()=>change(v=>v.riichi=!v.riichi,which);
 $('sort').onclick=()=>change(v=>v.hand.sort((a,b)=>tileOrder(a)-tileOrder(b)));
 $('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view}));
 $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);

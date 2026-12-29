@@ -9,7 +9,7 @@ const sample={
   hand:'2m 3m 4m 0p 6p 7p 8s'.split(' '),draw:'8s',
   melds:[{type:'chi',from:'left',tiles:['3s','2s','4s']},
     {type:'pon',from:'across',tiles:['7z','7z','7z']}],
-  riichi:false,discard:null,back:'yellow',bg:'transparent'
+  riichi:false,back:'yellow',bg:'transparent'
 };
 
 test('notation preserves the explicit draw, order, fullwidth input and red fives',()=>{
@@ -35,7 +35,7 @@ test('each fixed group costs three slots and the last tile can be a draw',()=>{
   for(const [count,limit] of [13,10,7,4,1].entries()){
     assert.equal(handLimit(count),limit);
     const hand=codes.slice(0,limit);
-    const v={...sample,hand,draw:'0s-dotted',melds:melds.slice(0,count),riichi:true,discard:'7p'};
+    const v={...sample,hand,draw:'0s-dotted',melds:melds.slice(0,count),riichi:true};
     const row=handNotation({hand,draw:null});
     assert.deepEqual(parseNotation(row,count),{hand,draw:null});
     assert.deepEqual(parseNotation(row+' + 0*s',count),{hand,draw:v.draw});
@@ -95,7 +95,7 @@ test('all tile codes, calls, directions, colors and backgrounds round-trip',()=>
         const tiles=Array.from({length},(_,j)=>codes[(i+j+n)%codes.length]);
         return {type,from,tiles};
       });
-      const value={hand:[k],draw:k,melds,riichi:i%2===0,discard:k,
+      const value={hand:[k],draw:k,melds,riichi:i%2===0,
         back:['yellow','blue','green','sky','black'][i%5],bg:['transparent','felt','white'][i%3]};
       const hash=handFragment(value);
       assert.match(hash,/^#hand1=[A-Za-z0-9_-]{5,43}$/);
@@ -109,7 +109,7 @@ test('all tile codes, calls, directions, colors and backgrounds round-trip',()=>
 test('invalid data is rejected without imposing gameplay rules',()=>{
   const call=sample.melds[0];
   for(const bad of [null,{}, ...[
-    {hand:[null]}, {hand:new Array(2)}, {hand:Array(19).fill('1m')}, {draw:'9z'}, {discard:'5s-dotted'},
+    {hand:[null]}, {hand:new Array(2)}, {hand:Array(19).fill('1m')}, {draw:'9z'}, {discard:'9p'},
     {riichi:1}, {extra:true}, {bg:'invalid'}, {back:'orange'}, {melds:Array(5).fill(call)},
     ...[{tiles:['1m']},{type:'kan'},{from:'bottom'},{type:'ankan'},{extra:0}].map(x=>({melds:[{...call,...x}]}))
   ].map(fields=>({...sample,...fields}))]){
@@ -128,6 +128,22 @@ test('legacy snapshots upgrade to a flat hand without revealing a river',()=>{
   assert.deepEqual(parseHandFragment(handFragment(updated)),updated);
   updated.river.push('1m');
   assert.deepEqual(withHandDefaults(legacy).river,[]);
+});
+
+test('old declaration tiles are dropped without changing the stick or the river',()=>{
+  const hand={...parseNotation('234678m340p2366s'),melds:[],riichi:true,back:'yellow',bg:'transparent'};
+  const withRiver={...hand,view:'3d',riverVisible:true,riverRotated:true,riverRiichi:10,
+    river:parseRiverNotation('1z9m3z1p2s8p 9s7m6s3p4m9p')};
+  for(const [hash,expected] of [
+    ['#hand1=BoSNABCDFGHMNTVWZZ',hand],
+    ['#hand2=BoSNABCDFGHMNTVWZZHMLeIgKVRcGZMDS',withRiver]
+  ]){
+    const parsed=parseHandFragment(hash);
+    assert.deepEqual(parsed,expected);
+    assert.equal(handFragment(parsed),hash.replace('BoS','Boo'));
+    assert.deepEqual(parseHandFragment(handFragment(parsed)),expected);
+    assert.equal(parseHandFragment(hash.replace('BoS','Bo_')),null);
+  }
 });
 
 test('river notation keeps chronological order and accepts four rows of six',()=>{
@@ -172,7 +188,7 @@ test('hand2 snapshots preserve hidden rivers, back colors, marked positions, and
     for(let length=0;length<=riverLimit;length++){
       const river=codes.slice(codes.length-length);
       for(const riverRiichi of length?[null,0,length-1]:[null]){
-        const v={hand:['7z'],draw:'0m-dotted',melds:kans,riichi:true,discard:'0s',bg:'white',back:'black',
+        const v={hand:['7z'],draw:'0m-dotted',melds:kans,riichi:true,bg:'white',back:'black',
           view,riverVisible,riverRotated,river,riverRiichi};
         const hash=handFragment(v);
         assert.equal(hash.length,7+26+3+length);

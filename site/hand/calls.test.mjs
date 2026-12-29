@@ -4,7 +4,7 @@ import {bestMeld,planMeld,proposeMeld} from './calls.mjs';
 import {buildMeld} from './layout.mjs';
 import {handLimit,parseHandFragment,parseNotation,validHand} from './state.mjs';
 
-const make=(text,melds=[])=>({...parseNotation(text,melds.length),melds,back:'blue',bg:'transparent',riichi:false,discard:null});
+const make=(text,melds=[])=>({...parseNotation(text,melds.length),melds,back:'blue',bg:'transparent',riichi:false});
 const count=v=>v.hand.length+Number(!!v.draw)+3*v.melds.length;
 const fromRow=(v,type,code)=>proposeMeld(v,type,'across',code);
 

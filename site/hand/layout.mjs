@@ -112,19 +112,12 @@ export function diagram(model,{slots=false}={}){
   }
   // The hit regions include empty positions and the top of an added kan.
   const rowHeight=Math.max(0,...hits.map(box=>-box.y));
-  // A declaration is a separate discard. It never consumes the draw.
+  // The stick is independent of sideways tiles in the river.
   if(model.riichi){
     if(cursor<396)for(const box of [...pieces,...hits])box.x+=(396-cursor)/2;
-    const discardHeight=turned+edge;
-    const height=stick+(model.discard?discardHeight+24:0);
     const x=Math.max(0,(cursor-396)/2);
     const bottom=rowHeight?-(rowHeight+26):0;
-    pieces.push({code:'stick',angle:0,x,y:bottom-height,w:396,h:stick});
-    if(model.discard){
-      const box={x:x+118,y:bottom-discardHeight,w:tileH,h:discardHeight};
-      pieces.push({...box,code:model.discard,angle:-1});
-      hits.push({...box,key:'discard'});
-    }
+    pieces.push({code:'stick',angle:0,x,y:bottom-stick,w:396,h:stick});
     cursor=Math.max(cursor,396);
   }
   const pad=model.bg==='transparent'?6:32;

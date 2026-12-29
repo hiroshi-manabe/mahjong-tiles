@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tileW,tileH,tileOrder,buildMeld,meldLayout,diagram} from './layout.mjs';
 
-const base={hand:[],draw:null,melds:[],back:'blue',bg:'transparent',riichi:false,discard:null};
+const base={hand:[],draw:null,melds:[],back:'blue',bg:'transparent',riichi:false};
 const sources=['left','across','right'];
 const kinds=['chi','pon','daiminkan','kakan','ankan'];
 const center=b=>b.x+b.w/2;
@@ -78,8 +78,8 @@ test('empty concealed and draw positions reserve space only in the editor',()=>{
   for(const [count,capacity] of [13,10,7,4,1].entries()){
     const melds=Array.from({length:count},(_,i)=>buildMeld(['kakan','pon','ankan','daiminkan'][i],'right','3s'));
     for(const length of [0,capacity-1,capacity])for(const draw of [null,'7z']){
-      for(const riichi of [false,true])for(const discard of [null,'8s']){
-        const hand=Array(length).fill('2p'),model={...base,hand,draw,riichi,discard,melds};
+      for(const riichi of [false,true]){
+        const hand=Array(length).fill('2p'),model={...base,hand,draw,riichi,melds};
         const edit=checkGeometry(model,{slots:true}),compact=checkGeometry(model);
         const {pieces,hits}=edit;
         const missing=Array.from({length:capacity-length},(_,i)=>'empty'+(length+i));
@@ -97,25 +97,37 @@ test('empty concealed and draw positions reserve space only in the editor',()=>{
   }
 });
 
-test('riichi keeps the separate drawn tile upright, centering the discard and stick even on short rows',()=>{
-  for(const length of [0,1,2,3,13])for(const draw of [null,'1z'])for(const discard of [null,'7z']){
+test('riichi adds only a centered stick and leaves the hand and draw upright',()=>{
+  for(const view of ['flat','3d'])for(const length of [0,1,2,3,13])for(const draw of [null,'1z']){
     const hand=Array(length).fill('4p');
-    const {pieces,w}=checkGeometry({...base,hand,draw,riichi:true,discard});
+    const model={...base,view,hand,draw,riichi:true};
+    const {pieces,hits,w,h}=diagram(model);
     const stick=pieces.find(p=>p.code==='stick');
     assert.equal(center(stick),w/2);
-    const row=pieces.filter(p=>p.code==='4p'||p.code==='1z');
-    if(row.length)assert.equal(row[0].x+row.at(-1).x+tileW,w);
-    else assert.equal(diagram({...base,riichi:true,discard}).h,(discard?186:42)+12);
-    if(draw){
-      assert.equal(row.at(-1).angle,0);
-      if(length)assert.ok(row.at(-1).x>row.at(-2).x+tileW);
-    }
-    if(discard){
-      const turned=pieces.find(p=>p.code==='7z');
-      assert.equal(turned.angle,-1);
-      assert.equal(center(turned),w/2);
-      assert.ok(turned.y>stick.y+stick.h);
-      if(row.length)assert.ok(turned.y+turned.h<row[0].y);
+    const row=pieces.filter(p=>p.code!=='stick');
+    assert.equal(pieces.length,hand.length+Number(!!draw)+1);
+    assert.equal(hits.length,row.length);
+    assert.ok(row.every(p=>p.angle===0));
+    if(row.length){
+      assert.equal(row[0].x+row.at(-1).x+tileW,w);
+      assert.equal(row[0].y,stick.y+stick.h+26);
+    }else assert.equal(h,stick.h+12);
+    if(draw&&length)assert.ok(row.at(-1).x>row.at(-2).x+tileW);
+  }
+});
+
+test('toggling the stick never changes river tiles or the sideways marker',()=>{
+  for(const view of ['flat','3d'])for(const riverRotated of [false,true])for(const riverRiichi of [null,2]){
+    const model={...base,view,hand:['1z','2z'],river:['1p','2p','3p'],riverVisible:true,riverRotated,riverRiichi};
+    for(const slots of [false,true]){
+      const before=diagram(model,{slots}),after=diagram({...model,riichi:true},{slots});
+      // In a compact image the stick may be wider than either row.
+      const river=layout=>layout.pieces.filter(p=>p.code.endsWith('p')).map(p=>({...p,x:p.x-layout.w/2}));
+      assert.deepEqual(river(after),river(before));
+      assert.equal(river(after).filter(p=>p.angle%2).length,Number(riverRiichi!==null));
+      assert.deepEqual(after.hits.map(p=>p.key),before.hits.map(p=>p.key));
+      assert.equal(after.pieces.length,before.pieces.length+1);
+      assert.equal(after.h-before.h,(view==='3d'?46:42)+26);
     }
   }
 });
@@ -127,7 +139,7 @@ test('all meld types fit with short rows and up to four calls without overlappin
       const hand=Array(length).fill('9m');
       const melds=[m,...Array.from({length:count-1},(_,i)=>buildMeld(kinds[i+1],sources[i],'1z'))];
       for(const riichi of [false,true]){
-        const {hits}=checkGeometry({...base,hand,draw:length?'8s':null,melds,riichi,discard:'7z',bg});
+        const {hits}=checkGeometry({...base,hand,draw:length?'8s':null,melds,riichi,bg});
         for(const [i,group] of melds.entries()){
           const region=hits.find(p=>p.key==='m'+i);
           assert.equal(region.w,meldLayout(group,base.back).w);
@@ -157,7 +169,7 @@ test('hidden and empty rivers leave no space in the exported hand',()=>{
 
 test('turn the complete river, including the riichi tile and the short row, while preserving discard order',()=>{
   for(const view of ['flat','3d'])for(const river of [discards,discards.slice(0,11)]){
-    const model={...base,view,hand:['5z'],riichi:true,discard:'1s',river,riverVisible:true,riverRiichi:10};
+    const model={...base,view,hand:['5z'],riichi:true,river,riverVisible:true,riverRiichi:10};
     const upright=diagram(model),rotated=diagram({...model,riverRotated:true});
     const getRiver=layout=>layout.pieces.filter(b=>river.includes(b.code));
     const row=getRiver(upright),opposite=getRiver(rotated);
@@ -184,7 +196,7 @@ test('turn the complete river, including the riichi tile and the short row, whil
 
 test('only standing hand tiles use the low angle, with rear tiles painted before their neighbors',()=>{
   const melds=[buildMeld('kakan','right','0m'),buildMeld('ankan','left','1s')];
-  const model={...base,view:'3d',hand:['5p'],draw:'8s',melds,riichi:true,discard:'7s',
+  const model={...base,view:'3d',hand:['5p'],draw:'8s',melds,riichi:true,
     river:discards,riverVisible:true,riverRotated:true,riverRiichi:10};
   const {view,pieces}=diagram(model);
   assert.equal(view,'3d');

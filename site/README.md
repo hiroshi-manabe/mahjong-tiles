@@ -61,11 +61,11 @@ Choose **Hand mode** in the scene menu or open the [hand editor](https://hiroshi
 
 Choose tiles to fill the highlighted position. After the concealed row fills, the next tile goes in the draw position. Once both are full, select a tile to replace it. Drag tiles or whole melds to reorder them. **Sort** only changes the concealed tiles.
 
-**Enter tiles** accepts strings such as `234m067p8s + 8s`. Use `m`, `p`, `s` and `z` for characters, circles, bamboo and honors. The honors run from east through north, then white, green and red. Use `0` for a red five and `0*` for a dotted red five. A plus separates the draw. One extra tile entered inline also becomes the draw. The entry leaves melds and the riichi declaration alone.
+**Enter tiles** accepts strings such as `234m067p8s + 8s`. Use `m`, `p`, `s` and `z` for characters, circles, bamboo and honors. The honors run from east through north, then white, green and red. Use `0` for a red five and `0*` for a dotted red five. A plus separates the draw. One extra tile entered inline also becomes the draw. The entry leaves melds, the river and the riichi stick unchanged.
 
 The meld buttons show suggested groups. Select a tile in the row to prioritize it. New groups reuse matching tiles and fill any missing positions within the limit. Choices that would overflow are disabled. Selecting **Added kan** can upgrade a matching pon in place, even with four declared groups. Review the proposed changes and confirm to apply them in a single undo step.
 
-Select an existing meld to edit its tiles or change the direction of the call. Click a five in the meld preview to cycle through its finishes. Riichi adds a stick and an optional sideways discard above the hand. Partial rows, seven pairs and thirteen orphans use the same editor. It checks capacity and leaves scoring and other rule checks to the author.
+Select an existing meld to edit its tiles or change the direction of the call. Click a five in the meld preview to cycle through its finishes. **Riichi stick** shows a 1,000-point stick above the hand. To show a declaration tile, select a discard in the river and choose **Sideways**. These controls work independently. Partial rows, seven pairs and thirteen orphans use the same editor. It checks capacity and leaves scoring and other rule checks to the author.
 
 **Flat** shows tile faces. **3D** uses the engraved models rendered at fixed camera elevations of 22° for the standing hand and draw, and 65° for melds and discards. The browser loads the poses needed for the current diagram. To rebuild the [3D sprites](hand/art3d/) from the models, use `python3 site/hand/render.py` with Blender 5.2 on the path and Pillow with WebP support.
 
