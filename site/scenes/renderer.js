@@ -1,6 +1,6 @@
 'use strict';
-// One shared texture map. The visible-pixel mask and the original image stay
-// fixed. Each edit only recalculates the pixels of the modified tile.
+// Keep an upright, face-up image and only reproject artwork on changed tiles.
+// Composite the backs over it before applying any whole-scene rotation.
 function makeRenderer(assets, canvas) {
   const view=canvas.getContext('2d',{alpha:false});
   const scratch=document.createElement('canvas');
@@ -48,23 +48,26 @@ function makeRenderer(assets, canvas) {
   // Fit the contrast to the original render for each lighting direction.
   const contrast={self:.88,right:.84,opposite:.84,left:.84,near:.92,loose:.95};
   const near=kernel(60), middle=kernel(116), far=kernel(272);
-  let frame,src,blank,map,previous,meta,epoch=0;
+  let frame,src,blank,map,backs,bodies,composite,previous,meta,epoch=0;
   async function setup(m){
     const generation=++epoch;
-    const [bg,empty,ids]=await Promise.all([read(m.base),read(m.clean),read(m.map),loadAtlas()]);
+    const [bg,empty,ids,reverse,shells]=await Promise.all([
+      read(m.base),read(m.clean),read(m.map),read(m.backs),read(m.bodies),loadAtlas()
+    ]);
     if(generation!==epoch)return false;
     // This second canvas keeps the shared texture atlas intact.
     const tmp=document.createElement('canvas');tmp.width=m.width;tmp.height=m.height;
     const c=tmp.getContext('2d',{willReadFrequently:true,alpha:false});
     const fetchPixels=img=>{c.drawImage(img,0,0);return c.getImageData(0,0,m.width,m.height).data};
     src=fetchPixels(bg);blank=fetchPixels(empty);
+    backs=fetchPixels(reverse);bodies=fetchPixels(shells);composite=null;
     const markers=fetchPixels(ids);
     map=new Uint8Array(m.width*m.height);
     for(let j=0;j<map.length;j++)map[j]=markers[j*4];
     tmp.width=tmp.height=1;
     meta=m;canvas.width=m.width;canvas.height=m.height;
     frame=new ImageData(src.slice(),m.width,m.height);
-    previous={hand:m.items.map(item=>item.code),turned:new Set(),upsideDown:false};
+    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:new Set(),upsideDown:false};
     view.putImageData(frame,0,0);
     return true;
   }
@@ -109,9 +112,31 @@ function makeRenderer(assets, canvas) {
       }
     }
   }
+  function withBacks(down){
+    if(!down.size)return frame;
+    const hidden=new Uint8Array(256);
+    for(const i of down)hidden[meta.items[i].id]=1;
+    composite??=new ImageData(meta.width,meta.height);
+    const dst=composite.data;
+    dst.set(frame.data);
+    // Red and green identify the two visible tile bodies at each pixel.
+    // Blue is the second body's share along blurred or antialiased edges.
+    // The back pass includes the sides, so the colored band moves too.
+    for(let j=0;j<bodies.length;j+=4){
+      const first=hidden[bodies[j]], weight=bodies[j+2];
+      const mix=first*(255-weight)+hidden[bodies[j+1]]*weight;
+      if(!mix)continue;
+      if(mix===255){
+        dst[j]=backs[j];dst[j+1]=backs[j+1];dst[j+2]=backs[j+2];
+      }else{
+        for(let c=j;c<j+3;c++)dst[c]+=(backs[c]-dst[c])*mix/255;
+      }
+    }
+    return composite;
+  }
   function render(snapshot){
-    const {hand,turned,upsideDown}=snapshot;
-    let changed=previous.upsideDown!==upsideDown;
+    const {hand,turned,down,upsideDown}=snapshot;
+    let changed=previous.upsideDown!==upsideDown || previous.down!==down;
     for(let i=0;i<hand.length;i++){
       if(previous.hand[i]===hand[i] && previous.turned.has(i)===turned.has(i))continue;
       stamp(meta.items[i],hand[i],turned.has(i));changed=true;
@@ -120,7 +145,7 @@ function makeRenderer(assets, canvas) {
     if(!changed)return;
     // Keep the working pixels unrotated. The output canvas is shared by the
     // preview, PNG download and clipboard, including when the scene is turned.
-    view.putImageData(frame,0,0);
+    view.putImageData(withBacks(down),0,0);
     if(upsideDown){
       view.save();
       view.setTransform(-1,0,0,-1,canvas.width,canvas.height);

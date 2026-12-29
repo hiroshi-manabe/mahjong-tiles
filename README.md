@@ -12,7 +12,7 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 ## Mahjong scenes
 
-Choose a preview to open the scene in your browser. Select a tile in the image or tray to replace it. You can rotate individual tiles or the entire image by 180° and save the result as a PNG. The original PNGs are also available below.
+Open a preview and select a tile in the image or tray. You can replace it, turn it **Face down**, or rotate it by 180°. Press **Face down** again to restore its face and rotation. Tiles that start face down stay fixed. You can also rotate the entire image and save the result as a PNG. The original PNGs are available below.
 
 ### With a tile wall
 

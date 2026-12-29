@@ -172,15 +172,22 @@ html[lang=en] #selection{font-size:13px}
 .turns{display:flex;align-items:stretch;gap:6px}
 .turns button{min-height:36px;padding:0 10px;gap:6px;color:var(--dark);font-size:13px;white-space:nowrap;background:var(--white);border:1px solid #bdcdc0}
 .turns svg{width:17px;height:17px}
+.turns img{width:14px;height:auto}
 .turns button:hover{background:#e9f1e9}
 .turns button[aria-pressed=true]{color:white;background:var(--dark);border-color:var(--dark)}
-@container (max-width:765px){
+@container (max-width:865px){
   #reset .extra{display:none}
   #reset{margin-left:0;padding:0}
   #sceneTitle{min-width:0}
 }
-@container (max-width:640px){
+@container (max-width:740px){
   .tools{flex-wrap:wrap;row-gap:7px}
   .turns{order:3;width:100%}
   .turns button{flex:1;min-height:32px;font-size:12px}
+}
+@container (max-width:375px){
+  .turns{gap:4px}
+  .turns button{font-size:11px;padding:0 4px;gap:3px}
+  .turns svg{width:14px;height:14px}
+  .turns img{width:12px}
 }

@@ -4,12 +4,14 @@ const $ = id => document.getElementById(id);
 const assets = JSON.parse($('data').textContent);
 $('data').remove();
 const {scenes,names,picker}=assets;
+$('faceDown').firstElementChild.src=assets.back;
 const renderer=makeRenderer(assets,$('scene'));
 let language=document.documentElement.lang;
 const messages = {
   brand:['麻雀牌','Mahjong Tiles'], title:['麻雀素材エディター','Scene editor'], source:['元のPNG','Original PNG'], copy:['コピー','Copy image'],download:['PNGを保存','Save PNG'],
   undo:['元に戻す','Undo'],redo:['やり直す','Redo'],reset:['初期状態に戻す','Reset'],preset:['手牌の例','Example hands'],
   turnTile:['選択牌を180°','Tile 180°'],turnScene:['画像全体を180°','Scene 180°'],
+  faceDown:['裏向き','Face down'],conceal:['選択した牌を裏向きにする','Turn the selected tile face down'],reveal:['選択した牌を表に戻す','Turn the selected tile face up'],
   rotateTile:['選択した牌を180°回転','Rotate selected tile 180°'],rotateScene:['画像全体を180°回転','Rotate entire image 180°'],
   rotated:['上下逆','Rotated 180°'],
   picker:['差し替える牌','Replace with'],how:['画像か下の一覧で牌を選び、差し替えます。','Select a tile in the image or tray, then choose a replacement.'],
@@ -33,7 +35,7 @@ for(const [id,scene] of Object.entries(scenes)){
   const initial=scene.items.map(s=>s.code);
   messages[id]=scene.label;
   const start=scene.initial;
-  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),upsideDown:false}]};
+  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:new Set(),upsideDown:false}]};
 }
 let mode,state,slots,current,active,hover,timeout,ready=false,outlined=true,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
@@ -116,7 +118,12 @@ function group(id,codes,parent){
   for(const k of codes){
     const btn=tileButton(row,k);choices.set(k,btn);btn.dataset.key=k;
     btn.onclick=()=>{
-      const hand=currentHand().slice();hand[current]=k;commit(hand,current);
+      const hand=currentHand().slice();hand[current]=k;
+      // A direct choice shows the chosen face, even if the tile was hidden.
+      const down=snapshot().down;
+      if(!down.has(current))return commit(hand,current);
+      const remaining=new Set(down);remaining.delete(current);
+      commit(hand,current,{down:remaining});
     };
   }
 }
@@ -128,8 +135,9 @@ function notify(text){
   timeout=setTimeout(()=>$('toast').hidden=true,2900);
 }
 function sync(){
-  const {hand,turned,upsideDown}=snapshot();
-  const faceLabel=(k,i)=>tileName(k)+(turned.has(i)?' · '+t('rotated'):'');
+  const {hand,turned,down,upsideDown}=snapshot();
+  const hidden=down.has(current);
+  const faceLabel=(k,i)=>down.has(i)?t('faceDown'):tileName(k)+(turned.has(i)?' · '+t('rotated'):'');
   if(scenes[mode].hand){
     const key=Object.keys(hands).find(id=>hands[id].join()===hand.join())||'custom';
     $('preset').value=key;
@@ -137,23 +145,30 @@ function sync(){
   }
   $('undo').disabled=!state.step;
   $('redo').disabled=state.step===state.history.length-1;
-  $('reset').disabled=!upsideDown&&!turned.size&&hand.join()===state.initial.join();
-  $('rotateTile').setAttribute('aria-pressed',String(turned.has(current)));
+  $('reset').disabled=!upsideDown&&!turned.size&&!down.size&&hand.join()===state.initial.join();
+  $('faceDown').setAttribute('aria-pressed',String(hidden));
+  $('faceDown').title=t(hidden?'reveal':'conceal');
+  $('rotateTile').disabled=hidden;
+  $('rotateTile').setAttribute('aria-pressed',String(!hidden&&turned.has(current)));
   $('rotateScene').setAttribute('aria-pressed',String(upsideDown));
   $('targets').classList.toggle('turned',upsideDown);
   $('thumbnail').classList.toggle('turned',upsideDown);
-  $('selection').textContent=position(current)+'　'+tileName(hand[current]);
+  $('selection').textContent=position(current)+'　'+(hidden?t('faceDown'):tileName(hand[current]));
   $('visibility').setAttribute('aria-pressed',String(outlined));label($('visibility'),t(outlined?'hide':'show'));
   active.setAttribute('d',outlined?slots[current].path:'');hint(null);
   const g=slots[current].group;
   for(const [name,btn] of seats)btn.setAttribute('aria-pressed',String(g===name));
   for(const [i,btn] of strip.entries()){
     const k=hand[i];btn.hidden=mode==='river'&&slots[i].group!==g;
-    if(btn.dataset.key!==k){btn.firstChild.src=picker[k];btn.dataset.key=k}
-    btn.firstChild.classList.toggle('turned',turned.has(i));
+    const covered=down.has(i);
+    if(btn.dataset.key!==k||btn.hasAttribute('data-down')!==covered){
+      btn.firstChild.src=covered?assets.back:picker[k];
+      btn.dataset.key=k;btn.toggleAttribute('data-down',covered);
+    }
+    btn.firstChild.classList.toggle('turned',!covered&&turned.has(i));
     btn.setAttribute('aria-pressed',String(current===i));label(btn,position(i)+' · '+faceLabel(k,i));
   }
-  for(const [k,b] of choices)b.setAttribute('aria-pressed',String(hand[current]===k));
+  for(const [k,b] of choices)b.setAttribute('aria-pressed',String(!hidden&&hand[current]===k));
   $('scene').setAttribute('aria-label',t(mode)+(upsideDown?' · '+t('rotated'):'')+' · '+hand.map(faceLabel).join(', '));
 }
 function updateLabels(){
@@ -211,14 +226,15 @@ async function openScene(key){
     ready=false;console.error(err);$('loading').dataset.t='fail';$('loading').textContent=t('fail');
   }
 }
-// Orientation belongs to a placement so a replacement face takes the same
-// direction. Never mutate the set shared by earlier undo entries.
-function commit(hand,i,turned=snapshot().turned,upsideDown=snapshot().upsideDown){
+// Orientation and visibility belong to positions, including when loading a
+// whole hand. Never mutate the sets shared by earlier undo entries.
+function commit(hand,i,changes={}){
   const prev=snapshot();
-  if(upsideDown===prev.upsideDown&&turned===prev.turned&&hand.join()===prev.hand.join()){select(i);return}
+  const {turned,down,upsideDown}={...prev,...changes};
+  if(upsideDown===prev.upsideDown&&turned===prev.turned&&down===prev.down&&hand.join()===prev.hand.join()){select(i);return}
   const {history,step}=state;
   history[step].focus=current;
-  history.length=step+1;history.push({hand,focus:i,turned,upsideDown});
+  history.length=step+1;history.push({hand,focus:i,turned,down,upsideDown});
   if(history.length>150)history.shift();
   state.step=history.length-1;
   if(prev.upsideDown!==upsideDown&&i===current)sync();else select(i);
@@ -229,7 +245,8 @@ function move(d){
   state.step+=d;select(state.history[state.step].focus);paint();
 }
 $('shuffle').onclick=()=>{
-  const ids=slots.flatMap((s,i)=>s.group==='near'?[]:[i]);
+  const {down}=snapshot();
+  const ids=slots.flatMap((s,i)=>s.group==='near'||down.has(i)?[]:[i]);
   const hand=currentHand().slice();
   for(let i=ids.length-1;i>0;i--){
     const a=ids[i],b=ids[Math.floor(Math.random()*(i+1))];
@@ -255,15 +272,19 @@ for(const b of tabs)b.onclick=()=>{
 };
 $('preset').onchange=e=>{const next=hands[e.target.value];if(next)commit(next.slice(),13)};
 $('undo').onclick=()=>move(-1);$('redo').onclick=()=>move(1);
-$('reset').onclick=()=>commit(state.initial,state.start,new Set(),false);
+$('reset').onclick=()=>commit(state.initial,state.start,{turned:new Set(),down:new Set(),upsideDown:false});
+$('faceDown').onclick=()=>{
+  const down=new Set(snapshot().down);
+  if(down.has(current))down.delete(current);else down.add(current);
+  commit(currentHand(),current,{down});
+};
 $('rotateTile').onclick=()=>{
   const turned=new Set(snapshot().turned);
   if(turned.has(current))turned.delete(current);else turned.add(current);
-  commit(currentHand(),current,turned);
+  commit(currentHand(),current,{turned});
 };
 $('rotateScene').onclick=()=>{
-  const {hand,turned,upsideDown}=snapshot();
-  commit(hand,current,turned,!upsideDown);
+  commit(currentHand(),current,{upsideDown:!snapshot().upsideDown});
 };
 $('visibility').onclick=()=>{outlined=!outlined;sync()};
 // Change languages in place so the active edits and undo stacks survive.
@@ -330,7 +351,8 @@ $('cancel').onclick=()=>$('notation').close();
 const png=()=>new Promise((resolve,reject)=>$('scene').toBlob(b=>b?resolve(b):reject(new Error('PNG')),'image/png'));
 $('export').onclick=async()=>{
   try{
-    const suffix=scenes[mode].hand
+    // Don't reveal a concealed tile in the downloaded file name.
+    const suffix=scenes[mode].hand&&!snapshot().down.size
       ?(mode==='foreground'?'standing-':'')+notation(currentHand()).replace(' + ','-').replaceAll('*','d')
       :mode;
     const name='mahjong-'+suffix+'.png';

@@ -7,7 +7,7 @@ const text=name=>readFile(new URL(name,import.meta.url),'utf8');
 const json=async name=>JSON.parse(await text(name));
 
 // Keep original PNGs directly downloadable. Only the selected scene fetches
-// its full-size render, blank surfaces and visibility mask.
+// its full-size render, blank surfaces, tile backs and visibility masks.
 export async function build({root,out}){
   const target=join(out,'scenes');
   await mkdir(join(target,'data'),{recursive:true});
@@ -20,6 +20,8 @@ export async function build({root,out}){
   const uv=await json('data/texture.json');
   assert.deepEqual(Object.keys(uv).sort(),Object.keys(tiles).sort());
   const assets={scenes:{},picker:{},names:{},uv,atlas:await data('texture.webp')};
+  const back=await readFile(join(out,'2d/thumb/upright-back.png'));
+  assets.back='data:image/png;base64,'+back.toString('base64');
   for(const [code,tile] of Object.entries(tiles)){
     // All 40 picker tiles are visible at once. Embed the 2D thumbnails so the
     // controls arrive together, with no burst of requests before a scene loads.
@@ -44,7 +46,8 @@ export async function build({root,out}){
     const hand=scene.items.some(s=>s.group==='drawn');
     if(hand)assert(count===14 && scene.items[13].group==='drawn');
     assets.scenes[key]={...scene,initial,hand,label:[ja,en],base:key+'.png',
-      clean:await data(key+'-clean.webp'),map:await data(key+'-mask.png')};
+      clean:await data(key+'-clean.webp'),map:await data(key+'-mask.png'),
+      backs:await data(key+'-backs.webp'),bodies:await data(key+'-bodies.png')};
   }
   const [html,css,renderer,editor]=await Promise.all(
     ['editor.html','editor.css','renderer.js','editor.js'].map(text));
