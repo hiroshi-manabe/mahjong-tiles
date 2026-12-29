@@ -20,9 +20,9 @@
 
 牌の選択欄で **「ドラ表示牌」** を選び、めくった順に5枚まで追加できます。[初期表示の例](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN)では、手牌の右にドラ表示牌の四筒があり、ツモった五筒が手牌の中に並んでいます。
 
-**「牌山を表示」** をオンにすると、手牌の上に牌山が現れ、左から3列目がドラ表示牌になります。槓ドラ表示牌を追加するたびに右隣の牌がめくれ、左端の嶺上牌が1枚ずつ減ります。[槓の前](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN)と[1回槓した後](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY)を見比べられます。**「牌の背色」** は牌山と暗槓に共通です。
+**「王牌を表示」** をオンにすると、手牌の上に王牌が現れ、左から3列目がドラ表示牌になります。槓ドラ表示牌を追加するたびに右隣の牌がめくれ、左端の嶺上牌が1枚ずつ減ります。[槓の前](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN)と[1回槓した後](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY)を見比べられます。**「牌の背色」** は王牌と暗槓に共通です。
 
-リーチ和了の図では **「裏ドラを表示」** をオンにし、**「裏ドラ」** で下段の表示牌を選びます。槓ドラの下には槓裏の表示牌が入ります。リーチ棒の表示とは独立しています。暗槓のあるツモ和了を[表示牌だけの図](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=BgoKBBCDNTPZabgMUUUUBAAACNaFCfB)と[牌山付きの図](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=BgoKBBCDNTPZabgMUUUURAAACNaFCfB)で見比べられます。
+リーチ和了の図では **「裏ドラを表示」** をオンにし、**「裏ドラ」** で下段の表示牌を選びます。槓ドラの下には槓裏の表示牌が入ります。リーチ棒の表示とは独立しています。暗槓のあるツモ和了を[表示牌だけの図](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=BgoKBBCDNTPZabgMUUUUBAAACNaFCfB)と[王牌付きの図](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=BgoKBBCDNTPZabgMUUUURAAACNaFCfB)で見比べられます。
 
 **「河を追加」** を押し、捨てた順に牌を選びます。河は1行6枚、最大24枚です。河の牌を選ぶと **「横向き」** でリーチ宣言牌を指定できます。**「河を180°回転」** で、並びと牌の向きが一緒に変わります。河を隠しても入力した牌はブラウザーに残り、保存するPNGと「共有」で作るリンクからは除かれます。
 

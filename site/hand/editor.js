@@ -33,7 +33,7 @@ const labels={
   uraStart:['「ドラ表示牌」で上段の牌を先に選びます。','Select Dora indicators to fill the top row first.'],
   uraFull:['下段の表示牌を選ぶと差し替えられます。','Select a lower indicator to replace it.'],
   uraClear:['裏ドラ表示牌をすべて消去','Clear all ura indicators'],
-  indicatorWall:['牌山を表示','Show wall'],nextIndicator:['槓ドラ表示牌を追加','Add kan indicator'],
+  indicatorWall:['王牌を表示','Show dead wall'],nextIndicator:['槓ドラ表示牌を追加','Add kan indicator'],
   indicatorsOnly:['表示牌は手牌の右に並びます。','Indicators beside the hand'],
   indicatorHelp:['めくった牌を選びます。槓ドラを含めて5枚まで。','Choose the tiles turned face up. Add up to five, including kan indicators.'],
   indicatorFull:['5枚あります。表示牌を選ぶと差し替えられます。','All five indicators are in use. Select one to replace it.'],
