@@ -12,7 +12,7 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 ## Mahjong scenes
 
-Choose a preview to open the scene in your browser. Select a tile in the image or the tray below it, pick a replacement and save the edited PNG. The original PNGs are also available below.
+Choose a preview to open the scene in your browser. Select a tile in the image or tray to replace it. You can rotate individual tiles or the entire image by 180° and save the result as a PNG. The original PNGs are also available below.
 
 ### With a tile wall
 

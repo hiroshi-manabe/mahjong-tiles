@@ -9,6 +9,9 @@ let language=document.documentElement.lang;
 const messages = {
   brand:['麻雀牌','Mahjong Tiles'], title:['麻雀素材エディター','Scene editor'], source:['元のPNG','Original PNG'], copy:['コピー','Copy image'],download:['PNGを保存','Save PNG'],
   undo:['元に戻す','Undo'],redo:['やり直す','Redo'],reset:['初期状態に戻す','Reset'],preset:['手牌の例','Example hands'],
+  turnTile:['選択牌を180°','Tile 180°'],turnScene:['画像全体を180°','Scene 180°'],
+  rotateTile:['選択した牌を180°回転','Rotate selected tile 180°'],rotateScene:['画像全体を180°回転','Rotate entire image 180°'],
+  rotated:['上下逆','Rotated 180°'],
   picker:['差し替える牌','Replace with'],how:['画像か下の一覧で牌を選び、差し替えます。','Select a tile in the image or tray, then choose a replacement.'],
   m:['萬子','Characters'],p:['筒子','Circles'],s:['索子','Bamboo'],z:['字牌','Honors'],red:['赤五','Red fives'],dot:['赤五・ポッチ付き','Dotted fives'],
   drawn:['ツモ牌','Winning tile'],slot:['枚目','Tile'],strip:['選択できる牌','Editable tiles'],show:['選択枠を表示','Show selection'],hide:['選択枠を隠す','Hide selection'],
@@ -30,11 +33,12 @@ for(const [id,scene] of Object.entries(scenes)){
   const initial=scene.items.map(s=>s.code);
   messages[id]=scene.label;
   const start=scene.initial;
-  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start}]};
+  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),upsideDown:false}]};
 }
 let mode,state,slots,current,active,hover,timeout,ready=false,outlined=true,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
-const currentHand=()=>state.history[state.step].hand;
+const snapshot=()=>state.history[state.step];
+const currentHand=()=>snapshot().hand;
 const hands={
   get original(){return state.initial},
   dragons:'2m 3m 4m 5p 5z 5z 5z 6z 6z 6z 7z 7z 7z 5p'.split(' '),
@@ -124,7 +128,8 @@ function notify(text){
   timeout=setTimeout(()=>$('toast').hidden=true,2900);
 }
 function sync(){
-  const hand=currentHand();
+  const {hand,turned,upsideDown}=snapshot();
+  const faceLabel=(k,i)=>tileName(k)+(turned.has(i)?' · '+t('rotated'):'');
   if(scenes[mode].hand){
     const key=Object.keys(hands).find(id=>hands[id].join()===hand.join())||'custom';
     $('preset').value=key;
@@ -132,7 +137,11 @@ function sync(){
   }
   $('undo').disabled=!state.step;
   $('redo').disabled=state.step===state.history.length-1;
-  $('reset').disabled=hand.join()===state.initial.join();
+  $('reset').disabled=!upsideDown&&!turned.size&&hand.join()===state.initial.join();
+  $('rotateTile').setAttribute('aria-pressed',String(turned.has(current)));
+  $('rotateScene').setAttribute('aria-pressed',String(upsideDown));
+  $('targets').classList.toggle('turned',upsideDown);
+  $('thumbnail').classList.toggle('turned',upsideDown);
   $('selection').textContent=position(current)+'　'+tileName(hand[current]);
   $('visibility').setAttribute('aria-pressed',String(outlined));label($('visibility'),t(outlined?'hide':'show'));
   active.setAttribute('d',outlined?slots[current].path:'');hint(null);
@@ -141,10 +150,11 @@ function sync(){
   for(const [i,btn] of strip.entries()){
     const k=hand[i];btn.hidden=mode==='river'&&slots[i].group!==g;
     if(btn.dataset.key!==k){btn.firstChild.src=picker[k];btn.dataset.key=k}
-    btn.setAttribute('aria-pressed',String(current===i));label(btn,position(i)+' · '+tileName(k));
+    btn.firstChild.classList.toggle('turned',turned.has(i));
+    btn.setAttribute('aria-pressed',String(current===i));label(btn,position(i)+' · '+faceLabel(k,i));
   }
   for(const [k,b] of choices)b.setAttribute('aria-pressed',String(hand[current]===k));
-  $('scene').setAttribute('aria-label',t(mode)+' · '+hand.map(tileName).join(', '));
+  $('scene').setAttribute('aria-label',t(mode)+(upsideDown?' · '+t('rotated'):'')+' · '+hand.map(faceLabel).join(', '));
 }
 function updateLabels(){
   const m=scenes[mode];
@@ -160,7 +170,7 @@ function locale(lang){
   language=lang;
   document.documentElement.lang=lang;document.title=t('title')+' · '+t('brand');
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
-  for(const id of ['undo','redo','reset','copy','preset','strip','tabs','seats'])label($(id),t(id));
+  for(const id of ['undo','redo','reset','copy','preset','strip','tabs','seats','rotateTile','rotateScene'])label($(id),t(id));
   if(mode)updateLabels();
   label($('codes'),t('notation'));
   for(const [k,b] of choices)label(b,tileName(k));
@@ -171,7 +181,7 @@ function locale(lang){
   if(active)sync();
 }
 function paint(){
-  if(ready)renderer.render(currentHand());
+  if(ready)renderer.render(snapshot());
 }
 async function openScene(key){
   const rev=++generation;
@@ -201,13 +211,18 @@ async function openScene(key){
     ready=false;console.error(err);$('loading').dataset.t='fail';$('loading').textContent=t('fail');
   }
 }
-function commit(hand,i){
-  if(hand.join()===currentHand().join()){select(i);return}
+// Orientation belongs to a placement so a replacement face takes the same
+// direction. Never mutate the set shared by earlier undo entries.
+function commit(hand,i,turned=snapshot().turned,upsideDown=snapshot().upsideDown){
+  const prev=snapshot();
+  if(upsideDown===prev.upsideDown&&turned===prev.turned&&hand.join()===prev.hand.join()){select(i);return}
   const {history,step}=state;
   history[step].focus=current;
-  history.length=step+1;history.push({hand,focus:i});
+  history.length=step+1;history.push({hand,focus:i,turned,upsideDown});
   if(history.length>150)history.shift();
-  state.step=history.length-1;select(i);paint();
+  state.step=history.length-1;
+  if(prev.upsideDown!==upsideDown&&i===current)sync();else select(i);
+  paint();
 }
 function move(d){
   if(!state.history[state.step+d])return;
@@ -240,7 +255,16 @@ for(const b of tabs)b.onclick=()=>{
 };
 $('preset').onchange=e=>{const next=hands[e.target.value];if(next)commit(next.slice(),13)};
 $('undo').onclick=()=>move(-1);$('redo').onclick=()=>move(1);
-$('reset').onclick=()=>commit(state.initial.slice(),state.start);
+$('reset').onclick=()=>commit(state.initial,state.start,new Set(),false);
+$('rotateTile').onclick=()=>{
+  const turned=new Set(snapshot().turned);
+  if(turned.has(current))turned.delete(current);else turned.add(current);
+  commit(currentHand(),current,turned);
+};
+$('rotateScene').onclick=()=>{
+  const {hand,turned,upsideDown}=snapshot();
+  commit(hand,current,turned,!upsideDown);
+};
 $('visibility').onclick=()=>{outlined=!outlined;sync()};
 // Change languages in place so the active edits and undo stacks survive.
 for(const link of document.querySelectorAll('.mt-nav [hreflang]')){

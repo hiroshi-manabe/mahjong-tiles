@@ -38,6 +38,7 @@ SOFTWARE.
 <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></symbol>
 <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6"/></symbol>
 <symbol id="eyeIcon" viewBox="0 0 24 24"><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="turnIcon" viewBox="0 0 24 24"><path d="M3 14a9 9 0 1 1 18 0m-4-4 4 4 2-5"/><path d="M7 19h10"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="editIcon" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15z"/></symbol>
 </svg>
@@ -59,6 +60,10 @@ SOFTWARE.
 <h3 data-t="open"></h3><div class="options">@@BACKGROUNDS@@</div>
 </div>
 </details>
+<div class="turns">
+<button type="button" id="rotateTile" aria-pressed="false"><svg aria-hidden="true"><use href="#turnIcon"/></svg><span data-t="turnTile"></span></button>
+<button type="button" id="rotateScene" aria-pressed="false"><svg aria-hidden="true"><use href="#turnIcon"/></svg><span data-t="turnScene"></span></button>
+</div>
 <div class="row">
 <button id="visibility" class="icon eye"><svg><use href="#eyeIcon"/><path class="strike" d="m3 3 18 18"/></svg></button>
 <button class="icon" id="undo" disabled><svg><use href="#undoIcon"/></svg></button>

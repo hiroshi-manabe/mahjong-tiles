@@ -64,12 +64,13 @@ function makeRenderer(assets, canvas) {
     tmp.width=tmp.height=1;
     meta=m;canvas.width=m.width;canvas.height=m.height;
     frame=new ImageData(src.slice(),m.width,m.height);
-    previous=m.items.map(item=>item.code);
+    previous={hand:m.items.map(item=>item.code),turned:new Set(),upsideDown:false};
     view.putImageData(frame,0,0);
     return true;
   }
-  function stamp(slot,code) {
-    const original=code===slot.code;
+  function stamp(slot,code,turned) {
+    // The blank White Dragon has no markings to turn.
+    const original=code===slot.code && (!turned || code==='5z');
     const ink=original || code==='5z'?null:tex(code);
     const [x0,y0,w,h]=slot.rect, x1=x0+w,y1=y0+h;
     // In the orthographic artwork the whole image is in focus.
@@ -96,7 +97,9 @@ function makeRenderer(assets, canvas) {
           const dx=samples[k]*rad+samples[k+2]*aa,dy=samples[k+1]*rad+samples[k+3]*aa;
           const tx=(480*u+dx*ux+dy*uy)|0,ty=(640*v+dx*vx+dy*vy)|0;
           if(tx<0||tx>=480||ty<0||ty>=640){red+=255;green+=255;blue+=255;continue}
-          const t=(ty*480+tx)*4;
+          // Turn the artwork in the tile's own coordinates. This preserves
+          // perspective, illumination and the mask of any overlapping tile.
+          const t=(turned ? (639-ty)*480+(479-tx) : ty*480+tx)*4;
           red+=ink[t];green+=ink[t+1];blue+=ink[t+2];
         }
         const scale=16384/(255*samples.length);
@@ -106,13 +109,24 @@ function makeRenderer(assets, canvas) {
       }
     }
   }
-  function render(codes){
-    let changed=false;
-    for(let i=0;i<codes.length;i++){
-      if(previous[i]===codes[i])continue;
-      stamp(meta.items[i],codes[i]);previous[i]=codes[i];changed=true;
+  function render(snapshot){
+    const {hand,turned,upsideDown}=snapshot;
+    let changed=previous.upsideDown!==upsideDown;
+    for(let i=0;i<hand.length;i++){
+      if(previous.hand[i]===hand[i] && previous.turned.has(i)===turned.has(i))continue;
+      stamp(meta.items[i],hand[i],turned.has(i));changed=true;
     }
-    if(changed)view.putImageData(frame,0,0);
+    previous=snapshot;
+    if(!changed)return;
+    // Keep the working pixels unrotated. The output canvas is shared by the
+    // preview, PNG download and clipboard, including when the scene is turned.
+    view.putImageData(frame,0,0);
+    if(upsideDown){
+      view.save();
+      view.setTransform(-1,0,0,-1,canvas.width,canvas.height);
+      view.drawImage(canvas,0,0);
+      view.restore();
+    }
   }
   return {setup,render};
 }
