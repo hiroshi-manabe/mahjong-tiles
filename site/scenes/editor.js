@@ -3,8 +3,7 @@
 const $ = id => document.getElementById(id);
 const assets = JSON.parse($('data').textContent);
 $('data').remove();
-const {scenes,names,picker}=assets;
-$('faceDown').firstElementChild.src=assets.back;
+const {scenes,names,picker,colors}=assets;
 const renderer=makeRenderer(assets,$('scene'));
 let language=document.documentElement.lang;
 const messages = {
@@ -13,6 +12,7 @@ const messages = {
   turnTile:['選択牌を180°','Tile 180°'],turnScene:['画像全体を180°','Scene 180°'],
   faceDown:['裏向き','Face down'],conceal:['選択した牌を裏向きにする','Turn the selected tile face down'],reveal:['選択した牌を表向きにする','Turn the selected tile face up'],
   howReveal:['「裏向き」を解除すると絵柄が見えます。','Turn off “Face down” to reveal this tile.'],
+  backColor:['牌の背色','Back color'],
   rotateTile:['選択した牌を180°回転','Rotate selected tile 180°'],rotateScene:['画像全体を180°回転','Rotate entire image 180°'],
   rotated:['上下逆','Rotated 180°'],
   picker:['差し替える牌','Replace with'],how:['画像か下の一覧で牌を選び、差し替えます。','Select a tile in the image or tray, then choose a replacement.'],
@@ -37,7 +37,7 @@ for(const [id,scene] of Object.entries(scenes)){
   messages[id]=scene.label;
   const start=scene.initial;
   scene.initialDown=new Set(scene.items.flatMap((s,i)=>s.down?[i]:[]));
-  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,upsideDown:false}]};
+  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,upsideDown:false,color:'yellow'}]};
 }
 let mode,state,slots,current,active,hover,timeout,ready=false,outlined=true,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
@@ -108,6 +108,20 @@ function targets(){
   hover=svgNode('path','marker');hover.id='hover';
 }
 const seats=new Map();
+const swatches=new Map();
+for(const [color,{label:caption,thumb}] of Object.entries(colors)){
+  const key='back-'+color;
+  messages[key]=caption;
+  const btn=element('button',$('backColors'));
+  btn.dataset.color=color;
+  const img=element('img',btn);
+  img.src=thumb;img.alt='';img.draggable=false;
+  element('span',btn).dataset.t=key;
+  btn.onclick=()=>{
+    if(snapshot().color!==color)commit(currentHand(),current,{color});
+  };
+  swatches.set(color,btn);
+}
 for(const name of new Set(scenes.river.items.map(item=>item.group))){
   const b=element('button',$('seats'));b.dataset.t=name;seats.set(name,b);
   b.onclick=()=>{if(slots[current].group!==name)select(slots.findIndex(s=>s.group===name))};
@@ -137,7 +151,11 @@ function notify(text){
   timeout=setTimeout(()=>$('toast').hidden=true,2900);
 }
 function sync(){
-  const {hand,turned,down,upsideDown}=snapshot();
+  const {hand,turned,down,upsideDown,color}=snapshot();
+  const back=colors[color].thumb;
+  for(const [id,b] of swatches)b.setAttribute('aria-pressed',String(color===id));
+  const icon=$('faceDown').firstElementChild;
+  if(icon.dataset.color!==color){icon.src=back;icon.dataset.color=color}
   const hidden=down.has(current);
   const faceLabel=(k,i)=>down.has(i)?t('faceDown'):tileName(k)+(turned.has(i)?' · '+t('rotated'):'');
   if(scenes[mode].hand){
@@ -148,7 +166,7 @@ function sync(){
   $('undo').disabled=!state.step;
   $('redo').disabled=state.step===state.history.length-1;
   const originalSides=slots.every((s,i)=>down.has(i)===!!s.down);
-  $('reset').disabled=!upsideDown&&!turned.size&&originalSides&&hand.join()===state.initial.join();
+  $('reset').disabled=color==='yellow'&&!upsideDown&&!turned.size&&originalSides&&hand.join()===state.initial.join();
   $('how').textContent=t(hidden?'howReveal':'how');
   $('faceDown').setAttribute('aria-pressed',String(hidden));
   $('faceDown').title=t(hidden?'reveal':'conceal');
@@ -165,15 +183,16 @@ function sync(){
   for(const [i,btn] of strip.entries()){
     const k=hand[i];btn.hidden=mode==='river'&&slots[i].group!==g;
     const covered=down.has(i);
-    if(btn.dataset.key!==k||btn.hasAttribute('data-down')!==covered){
-      btn.firstChild.src=covered?assets.back:picker[k];
+    if(btn.dataset.key!==k||btn.hasAttribute('data-down')!==covered||(covered&&btn.dataset.color!==color)){
+      btn.firstChild.src=covered?back:picker[k];
+      if(covered)btn.dataset.color=color;else delete btn.dataset.color;
       btn.dataset.key=k;btn.toggleAttribute('data-down',covered);
     }
     btn.firstChild.classList.toggle('turned',!covered&&turned.has(i));
     btn.setAttribute('aria-pressed',String(current===i));label(btn,position(i)+' · '+faceLabel(k,i));
   }
   for(const [k,b] of choices)b.setAttribute('aria-pressed',String(!hidden&&hand[current]===k));
-  $('scene').setAttribute('aria-label',t(mode)+(upsideDown?' · '+t('rotated'):'')+' · '+hand.map(faceLabel).join(', '));
+  $('scene').setAttribute('aria-label',t(mode)+(upsideDown?' · '+t('rotated'):'')+' · '+t('backColor')+' '+t('back-'+color)+' · '+hand.map(faceLabel).join(', '));
 }
 function updateLabels(){
   const m=scenes[mode];
@@ -234,14 +253,14 @@ async function openScene(key){
 // whole hand. Never mutate the sets shared by earlier undo entries.
 function commit(hand,i,changes={}){
   const prev=snapshot();
-  const {turned,down,upsideDown}={...prev,...changes};
-  if(upsideDown===prev.upsideDown&&turned===prev.turned&&down===prev.down&&hand.join()===prev.hand.join()){select(i);return}
+  const {turned,down,upsideDown,color}={...prev,...changes};
+  if(color===prev.color&&upsideDown===prev.upsideDown&&turned===prev.turned&&down===prev.down&&hand.join()===prev.hand.join()){select(i);return}
   const {history,step}=state;
   history[step].focus=current;
-  history.length=step+1;history.push({hand,focus:i,turned,down,upsideDown});
+  history.length=step+1;history.push({hand,focus:i,turned,down,upsideDown,color});
   if(history.length>150)history.shift();
   state.step=history.length-1;
-  if(prev.upsideDown!==upsideDown&&i===current)sync();else select(i);
+  if((prev.upsideDown!==upsideDown||prev.color!==color)&&i===current)sync();else select(i);
   paint();
 }
 function move(d){
@@ -276,7 +295,7 @@ for(const b of tabs)b.onclick=()=>{
 };
 $('preset').onchange=e=>{const next=hands[e.target.value];if(next)commit(next.slice(),13)};
 $('undo').onclick=()=>move(-1);$('redo').onclick=()=>move(1);
-$('reset').onclick=()=>commit(state.initial,state.start,{turned:new Set(),down:scenes[mode].initialDown,upsideDown:false});
+$('reset').onclick=()=>commit(state.initial,state.start,{turned:new Set(),down:scenes[mode].initialDown,upsideDown:false,color:'yellow'});
 $('faceDown').onclick=()=>{
   const down=new Set(snapshot().down);
   if(down.has(current))down.delete(current);else down.add(current);

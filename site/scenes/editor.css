@@ -191,3 +191,23 @@ html[lang=en] #selection{font-size:13px}
   .turns svg{width:14px;height:14px}
   .turns img{width:12px}
 }
+.back-row{display:flex;align-items:center;gap:16px;margin:12px 0 0;font-size:13px}
+#backLabel{color:var(--muted);font-weight:600;white-space:nowrap}
+#backColors{display:flex;gap:6px;flex:1;min-width:0}
+#backColors button{flex:1;min-height:37px;font-size:13px;gap:7px;border:1px solid var(--line);background:var(--white);white-space:nowrap}
+#backColors img{display:block;width:16px;height:auto}
+#backColors button:hover{border-color:#79a091}
+#backColors button[aria-pressed=true]{background:#e2eee6;color:var(--dark);border-color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark)}
+.back-row+.tray{margin-top:10px}
+@container(max-width:530px){
+  .back-row{margin-top:8px;gap:8px;font-size:12px}
+  #backColors{gap:4px}
+  #backColors button{font-size:12px;gap:4px}
+  #backColors img{width:14px}
+  .back-row+.tray{margin-top:8px}
+}
+@container(max-width:440px){
+  #backColors button{flex-direction:column;gap:2px;line-height:1.2;min-height:46px;font-size:11px}
+  #backColors img{width:13px}
+  html[lang=en] #backLabel{white-space:normal;max-width:3.6em}
+}

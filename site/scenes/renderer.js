@@ -48,17 +48,72 @@ function makeRenderer(assets, canvas) {
   // Fit the contrast to the original render for each lighting direction.
   const contrast={self:.88,right:.84,opposite:.84,left:.84,near:.92,loose:.95};
   const near=kernel(60), middle=kernel(116), far=kernel(272);
+  // Two renders of the same resin under identical lights separate the
+  // colored diffuse response from the reflections that survive on charcoal.
+  // Work in linear light and keep the exact source bytes for yellow.
+  const linear=Float32Array.from({length:256},(_,n)=>{
+    const x=n/255;
+    return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+  });
+  const srgb=Uint8ClampedArray.from({length:4097},(_,n)=>{
+    const x=n/4096;
+    return 255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055);
+  });
+  const encode=x=>srgb[Math.max(0,Math.min(4096,Math.round(x*4096)))];
+  const gold=assets.colors.yellow.rgb.map(v=>linear[v]);
+  const dark=assets.colors.black.rgb.map(v=>linear[v]);
+  function coating(dst,reference){
+    // The alpha mask excludes the ivory, ink, felt and accessories. Retain
+    // just the affected pixels, including the original visible side bands.
+    let count=0;
+    for(let i=3;i<reference.length;i+=4)if(reference[i])count++;
+    const offsets=new Uint32Array(count);
+    const samples=new Uint8Array(count*6);
+    for(let i=0,n=0;i<reference.length;i+=4){
+      if(!reference[i+3])continue;
+      offsets[n]=i;
+      for(let c=0;c<3;c++){
+        samples[n*6+c]=dst[i+c];
+        samples[n*6+c+3]=reference[i+c];
+      }
+      n++;
+    }
+    return color=>{
+      const [r,g,b]=assets.colors[color].rgb.map((v,c)=>linear[v]-dark[c]);
+      for(let n=0,j=0;n<count;n++,j+=6){
+        const i=offsets[n];
+        if(color==='yellow'){
+          dst[i]=samples[j];dst[i+1]=samples[j+1];dst[i+2]=samples[j+2];
+          continue;
+        }
+        const kr=linear[samples[j+3]],kg=linear[samples[j+4]],kb=linear[samples[j+5]];
+        // Yellow has little blue light to measure. Estimate illumination
+        // from the two stronger channels, including at defocused edges.
+        const red=Math.max(0,(linear[samples[j]]-kr)/(gold[0]-dark[0]));
+        const green=Math.max(0,(linear[samples[j+1]]-kg)/(gold[1]-dark[1]));
+        dst[i]=encode(kr+r*red);
+        dst[i+1]=encode(kg+g*green);
+        dst[i+2]=encode(kb+b*(.35*red+.65*green));
+      }
+    };
+  }
+  let paintOriginal,paintReverse;
   let frame,src,blank,map,reverse,bodies,composite,previous,meta,epoch=0;
   async function setup(m){
     const generation=++epoch;
-    const [bg,empty,ids,other,shells]=await Promise.all([
-      read(m.base),read(m.clean),read(m.map),read(m.backs),read(m.bodies),loadAtlas()
+    const [bg,empty,ids,other,shells,resin]=await Promise.all([
+      read(m.base),read(m.clean),read(m.map),read(m.backs),read(m.bodies),read(m.resin),loadAtlas()
     ]);
     if(generation!==epoch)return false;
+    if(resin.width!==m.width||resin.height!==2*m.height)throw new Error('Mismatched resin image');
     // This second canvas keeps the shared texture atlas intact.
     const tmp=document.createElement('canvas');tmp.width=m.width;tmp.height=m.height;
-    const c=tmp.getContext('2d',{willReadFrequently:true,alpha:false});
-    const fetchPixels=img=>{c.drawImage(img,0,0);return c.getImageData(0,0,m.width,m.height).data};
+    const c=tmp.getContext('2d',{willReadFrequently:true});
+    c.globalCompositeOperation='copy';
+    const fetchPixels=(img,y=0)=>{
+      c.drawImage(img,0,y,m.width,m.height,0,0,m.width,m.height);
+      return c.getImageData(0,0,m.width,m.height).data;
+    };
     src=fetchPixels(bg);blank=fetchPixels(empty);
     reverse=fetchPixels(other);bodies=fetchPixels(shells);composite=null;
     const markers=fetchPixels(ids);
@@ -72,10 +127,12 @@ function makeRenderer(assets, canvas) {
       map[j]=markers[j*4];
       if(concealed[map[j]])cleanPixels[j]=otherPixels[j];
     }
-    tmp.width=tmp.height=1;
     meta=m;canvas.width=m.width;canvas.height=m.height;
     frame=new ImageData(src.slice(),m.width,m.height);
-    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:m.initialDown,upsideDown:false};
+    paintOriginal=coating(frame.data,fetchPixels(resin));
+    paintReverse=coating(reverse,fetchPixels(resin,m.height));
+    tmp.width=tmp.height=1;
+    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:m.initialDown,upsideDown:false,color:'yellow'};
     view.putImageData(frame,0,0);
     return true;
   }
@@ -147,8 +204,11 @@ function makeRenderer(assets, canvas) {
     return composite;
   }
   function render(snapshot){
-    const {hand,turned,down,upsideDown}=snapshot;
+    const {hand,turned,down,upsideDown,color}=snapshot;
     let changed=previous.upsideDown!==upsideDown || previous.down!==down;
+    if(previous.color!==color){
+      paintOriginal(color);paintReverse(color);changed=true;
+    }
     for(let i=0;i<hand.length;i++){
       const slot=meta.items[i];
       // A neighbor can sample this layer at a blurred edge. Restore the

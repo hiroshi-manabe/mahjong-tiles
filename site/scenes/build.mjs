@@ -3,9 +3,27 @@ import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {raster} from '../../src/cut.mjs';
 
 const text=name=>readFile(new URL(name,import.meta.url),'utf8');
 const json=async name=>JSON.parse(await text(name));
+
+// Broad, evenly lit midtones sampled from Japanese tile sets. Only change
+// the base gradient on the small back thumbnails, retaining the rim glints.
+const colors={
+  yellow:['黄','Yellow','#edae47'], blue:['青','Blue','#2850b8'],
+  green:['緑','Green','#07996e'], sky:['水色','Sky blue','#5ebee6'],
+  black:['黒','Black','#222426']
+};
+function thumbnail(svg,hex){
+  const rgb=hex.slice(1).match(/../g).map(v=>parseInt(v,16));
+  const tint=svg.replace(/<linearGradient id="resin-upright-back"[^]*?<\/linearGradient>/,gradient=>
+    gradient.replace(/#([a-f\d]{2})[a-f\d]{4}/gi,(_,red)=>{
+      const scale=parseInt(red,16)/237;
+      return '#'+rgb.map(v=>Math.round(v*scale).toString(16).padStart(2,'0')).join('');
+    }));
+  return raster(tint,1).asPng();
+}
 
 // Keep original PNGs directly downloadable. Only the selected scene fetches
 // its full-size render, blank surfaces, tile backs and visibility masks.
@@ -22,9 +40,13 @@ export async function build({root,out}){
   const {tiles}=JSON.parse(await readFile(join(root,'3d/manifest.json'),'utf8'));
   const uv=await json('data/texture.json');
   assert.deepEqual(Object.keys(uv).sort(),Object.keys(tiles).sort());
-  const assets={scenes:{},picker:{},names:{},uv,atlas:await data('texture.webp')};
-  const back=await readFile(join(out,'2d/thumb/upright-back.png'));
-  assets.back='data:image/png;base64,'+back.toString('base64');
+  const assets={scenes:{},picker:{},names:{},colors:{},uv,atlas:await data('texture.webp')};
+  const svg=await readFile(join(root,'upright/back.svg'),'utf8');
+  for(const [id,[ja,en,hex]] of Object.entries(colors)){
+    const back=id==='yellow'?await readFile(join(out,'2d/thumb/upright-back.png')):thumbnail(svg,hex);
+    assets.colors[id]={label:[ja,en],rgb:hex.slice(1).match(/../g).map(v=>parseInt(v,16)),
+      thumb:'data:image/png;base64,'+back.toString('base64')};
+  }
   for(const [code,tile] of Object.entries(tiles)){
     // All 40 picker tiles are visible at once. Embed the 2D thumbnails so the
     // controls arrive together, with no burst of requests before a scene loads.
@@ -52,7 +74,8 @@ export async function build({root,out}){
     if(hand)assert(count===14 && scene.items[13].group==='drawn');
     assets.scenes[key]={...scene,initial,hand,label:[ja,en],base:key+'.png',
       clean:await data(key+'-clean.webp'),map:await data(key+'-mask.png'),
-      backs:await data(key+'-backs.webp'),bodies:await data(key+'-bodies.png')};
+      backs:await data(key+'-backs.webp'),bodies:await data(key+'-bodies.png'),
+      resin:await data(key+'-resin.webp')};
   }
   const [html,css,renderer,editor]=await Promise.all(
     ['editor.html','editor.css','renderer.js','editor.js'].map(text));
