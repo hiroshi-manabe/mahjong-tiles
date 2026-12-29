@@ -2,7 +2,8 @@
 // v1 assigns a byte to each physical tile, in ascending slot ID order.
 // Keep these tables stable even if the gallery or picker is rearranged.
 function makeSceneLinks(scenes){
-  const layouts=['scatter','river','win','background','headline','frame','foreground'];
+  const layouts=['scatter','river','win','background','headline','frame','foreground',
+    'dora','riichi','portrait','overlay','vertical','dragons','winds','reds','dice','sticks','puzzle','pairs','orphans','chips'];
   const colors=['yellow','blue','green','sky','black'];
   const codes=[
     ...['m','p','s'].flatMap(s=>Array.from('1234567890',n=>n+s)),

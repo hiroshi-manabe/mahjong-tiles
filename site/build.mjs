@@ -8,6 +8,8 @@ import {build as three} from './three/build.mjs';
 import {build as extras} from './extras/build.mjs';
 import {build as scenes} from './scenes/build.mjs';
 import {build as hand} from './hand/build.mjs';
+import {build as gallery} from './gallery/build.mjs';
+import {catalog,editable} from './scenes/catalog.mjs';
 import {home,wrap} from './template.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -46,7 +48,7 @@ for(const [i,code] of ['3m','5p','2s','1s','7z','1z'].entries()){
 }
 await writeFile(join(out,'2d.png'),raster(sheet+'</svg>',2).asPng());
 await writeFile(join(out,'index.html'),home());
-for(const build of [two,three,extras,scenes])await build({root,out});
+for(const build of [two,three,extras,scenes,gallery])await build({root,out});
 for(const name of ['2d','3d','accessories','solitaire','scenes']){
  const page=join(out,name,'index.html');
  const html=wrap(await readFile(page,'utf8'),name);
@@ -54,4 +56,4 @@ for(const name of ['2d','3d','accessories','solitaire','scenes']){
  await writeFile(page,html);
 }
 await hand({root,out});
-console.log('Built four viewers, the hand editor and the scene editor with '+count+' SVGs and GLBs, plus seven PNG scenes in _site/');
+console.log('Built four viewers, the hand editor and the scene editor with '+count+' SVGs and GLBs, plus '+catalog.length+' PNGs ('+editable.length+' editable) in _site/');

@@ -8,7 +8,7 @@ h1,h2{font:400 1em/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.047em}
 h1{font-size:clamp(44px,5.3vw,80px)}
 .intro{margin:0 0 clamp(26px,4vh,50px)}
 .intro p{font-size:clamp(15px,1.25vw,19px);margin-top:14px;color:#52675f}
-.shelves,.table-scenes,.backgrounds,.hand-showcase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.65vw,28px)}
+.shelves,.table-scenes,.hand-showcase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.65vw,28px)}
 .shelf{display:block;min-width:0;border-radius:12px}
 .picture{overflow:hidden;border-radius:12px;background:#0c443a;aspect-ratio:5/4;box-shadow:0 1px 1px #36483420}
 .picture img{width:100%;height:auto;display:block}
@@ -36,11 +36,12 @@ h1{font-size:clamp(44px,5.3vw,80px)}
 .hand-caption svg{width:16px;height:16px;color:#ffd18b}
 .hand-preview:hover .hand-caption{color:#ffd18b}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.scenes h3{display:flex;align-items:center;gap:12px;margin:clamp(24px,3.5vh,40px) 0 14px;font-size:16px;font-weight:600}
-.scenes h3::after{content:"";height:1px;background:#cdd5cb;flex:1}
-.ratio{font-size:13px;color:#52675f;font-weight:500}
-.table-scenes .picture{aspect-ratio:3/2}
-.backgrounds .picture{aspect-ratio:16/9}
+.scene-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.scene-heading .hand-start{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:600;white-space:nowrap}
+.scene-heading p{max-width:none}
+.table-scenes .picture{aspect-ratio:16/10}
+.table-scenes .cutout{background:#d5e6de}
+.scenes .cutout img{object-fit:contain}
 .scenes img{height:100%;object-fit:cover}
 .scene-name{margin-top:9px;font-weight:560}
 .scene-name svg{width:18px;height:18px}
@@ -64,10 +65,9 @@ html[lang=ja] p{line-height:1.8}
  .gallery{width:min(92%,740px);padding-top:36px}
  .shelves{grid-template-columns:repeat(2,1fr);gap:30px 20px}
  .shelf h2{font-size:26px}
- .table-scenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
- .backgrounds{gap:16px}
+ .table-scenes{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
  .scene-name{font-size:clamp(13px,2.1vw,14px)}
- .scenes-copy{grid-column:1/-1}
+ .scene-heading{align-items:flex-start}
  .scenes h2,.hand-copy h2{font-size:26px;margin-bottom:6px}
  .scenes p,.hand-copy p{max-width:none}
  .hand-showcase{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -96,9 +96,9 @@ html[lang=ja] p{line-height:1.8}
  .scenes,.hand-showcase{margin-top:23px;padding-top:20px}
  .hand-actions{gap:18px;font-size:13px}
  .hand-preview{border-radius:8px}
- .table-scenes{gap:12px 8px}
- .backgrounds{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
- .scenes h3{margin:21px 0 10px;gap:9px;font-size:14px}
+ .table-scenes{gap:16px 14px}
+ .scene-heading{display:block;margin-bottom:14px}
+ .scene-heading .hand-start{margin-top:12px;font-size:13px}
  .scenes h2,html[lang=ja] .scenes h2,.hand-copy h2,html[lang=ja] .hand-copy h2{font-size:21px}
  .scenes p,.hand-copy p{font-size:13px}
  .scene-name{font-size:clamp(12px,3.35vw,15px);margin-top:6px;gap:1px}

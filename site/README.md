@@ -19,14 +19,22 @@ The [Pages workflow](../.github/workflows/pages.yml) builds the site on pushes t
 
 Copy the address after selecting a tile or accessory. For example, [a dotted red five](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?tile=0p-dotted) opens in four 3D finishes and [the framed White Dragon](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?tile=5z-frame) opens alongside its SVG. The language switch preserves the selected piece. The gallery follows the browser language until a visitor chooses English or Japanese.
 
-## Scene editor
+## Image gallery and scene editor
 
-Use the thumbnail menu in the [scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) to switch between seven scenes. To open one directly, add a query to the editor URL.
+The [image gallery](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en) lists 23 original PNGs. Select a category to link directly to it, or choose an image to preview it at a larger size. Use the left and right arrow keys to browse the current category. For transparent images, the backdrop switch affects only the preview.
 
-| Layout | Scene queries |
+The homepage features four images. The gallery, homepage and [scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) use the same [catalog](scenes/catalog.mjs). Each editable layout has its own URL, e.g. `scenes/?scene=dora`.
+
+| Gallery section | Editable scene IDs |
 | --- | --- |
-| With a tile wall | `?scene=scatter`, `?scene=river`, `?scene=win` |
-| Without a tile wall | `?scene=background`, `?scene=headline`, `?scene=frame`, `?scene=foreground` |
+| At the table | `dora`, `riichi`, `scatter`, `river`, `win`, `portrait` |
+| Backgrounds and frames | `headline`, `frame`, `foreground`, `background`, `overlay`, `vertical` |
+| Cutouts | `dragons`, `winds`, `reds`, `dice`, `sticks`, `chips` |
+| Puzzles and examples | `puzzle`, `pairs`, `orphans` |
+
+The tile mosaic and seamless pattern are direct downloads. Both overlays, all six cutouts and the two winning examples keep their transparent backgrounds on export.
+
+In scenes with discards, the buttons above the tray select a river, the foreground hand or the dora indicator when available. Shuffling mixes visible discards only. In the discard puzzle, **Enter tiles** replaces the first 14 tiles while keeping the four rivers and indicator. This is an illustration with fixed positions. The author chooses a plausible arrangement.
 
 Select a tile in the image or tray. Toggle **Face down** to hide or reveal its face without changing its rotation. Loose face-down tiles in `scatter`, `background`, `headline` and `frame` each have a preset face. You can also choose a replacement directly to reveal the new face. Shuffling leaves hidden tiles in place. Entering a complete hand or choosing a preset in `win` and `foreground` changes the faces but keeps the same positions hidden.
 
@@ -47,13 +55,13 @@ Use **Share** to copy a snapshot of the current scene or open it in a new tab. E
 - An [editor link](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?scene=win#v1=EQECAw4iIiIjIyMkJCQO) opens an independent copy. Edits update the fragment in that tab and survive reload. The original link still opens the original snapshot. **Import into my editor** saves the displayed arrangement to the corresponding personal scene. Undo restores the prior arrangement.
 - An [image-only link](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?scene=win&view=image#v1=EQECAw4iIiIjIyMkJCQO) shows the fitted canvas without controls or outlines. It can be embedded in an iframe. Use the PNG download for a standalone image file.
 
-The editor decodes the `#v1=` fragment locally without uploading the arrangement. Version 1 uses URL-safe base64, with one byte for the layout and back color followed by a byte per tile in ascending physical slot ID order. The low six bits select the tile, bit 6 stores rotation and bit 7 stores face-down status. Keep the tables in [links.js](scenes/links.js) stable for existing links. Run `node --test site/scenes/links.test.mjs` to check the example URLs and round trips across the seven layouts.
+The editor decodes the `#v1=` fragment locally without uploading the arrangement. Version 1 uses URL-safe base64, with one byte for the layout and back color followed by a byte per tile in ascending physical slot ID order. The low six bits select the tile, bit 6 stores rotation and bit 7 stores face-down status. Keep the tables in [links.js](scenes/links.js) stable for existing links. Run `node --test site/scenes/links.test.mjs` to check the example URLs and round trips across all editable layouts.
 
 ### Rendering
 
-The [original PNGs](../scenes/) and WebP gallery previews are also available under `scenes/` on Pages. The [editor](scenes/) loads the selected PNG, its blank surfaces, tile backs and visibility masks, plus one shared texture atlas. The data in `scenes/data/` comes from the original cameras and 3D tile placements. A mask assigns each visible surface to one tile, and the renderer projects new artwork onto it with depth-dependent blur. A second mask blends in a Blender render of the reversed tiles, including the colored band along each side. Its red and green channels hold tile IDs and its blue channel gives the second tile’s weight where edges overlap.
+The [original PNGs](../scenes/) and WebP gallery previews are also available under `scenes/` on Pages. The [editor](scenes/) loads the selected PNG, its blank surfaces, tile backs and visibility masks, plus one shared texture atlas. The data in `scenes/data/` records the visible tile positions and surface projections. A mask assigns each visible surface to one tile, and the renderer projects new artwork onto it with depth-dependent blur. A second mask blends in the reversed tiles, including the colored band along each side. Its red and green channels hold tile IDs and its blue channel gives the second tile’s weight where edges overlap.
 
-Each `*-resin.webp` stacks charcoal renders of the original and reversed poses. The alpha channel marks the visible back material. The renderer compares yellow and charcoal in linear light to estimate the illumination for the other three colors while retaining reflections. Selecting yellow restores the original pixel values. Changes to the camera or tile placement require new masks, projections and matching renders.
+Each `*-resin.webp` stacks charcoal references for the original and reversed poses. For `riichi`, `portrait` and `dora`, these use the projected material boundaries and estimated illumination. The alpha channel marks the visible back material. The renderer compares yellow and charcoal in linear light to estimate the illumination for the other three colors while retaining reflections. Selecting yellow restores the original pixel values. Changes to the camera or tile placement require new masks, projections and matching renders.
 
 ## Hand mode
 

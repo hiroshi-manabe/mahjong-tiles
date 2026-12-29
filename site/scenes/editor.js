@@ -13,6 +13,7 @@ const incoming=links.decode(requested,location.hash);
 let shared=!!incoming;
 let language=root.lang;
 const messages = {
+  ...assets.headings,
   brand:['麻雀牌','Mahjong Tiles'], title:['麻雀素材エディター','Scene editor'], source:['元のPNG','Original PNG'], copy:['コピー','Copy image'],download:['PNGを保存','Save PNG'],
   share:['共有','Share'],shareHeading:['この場面を共有','Share this scene'],closeShare:['閉じる','Close'],
   editLink:['編集用リンク','Editor link'],editLinkHint:['同じ牌の配置を開いて、編集できます。','Open this arrangement in the editor and make changes.'],
@@ -41,11 +42,11 @@ const messages = {
   copied:['画像をコピーしました','Image copied'],copyFail:['コピーできませんでした。PNGを保存してください。','Clipboard unavailable. Use Save PNG instead.'],
   storageFail:['このブラウザーでは自動保存できません。必要な画像はPNGで保存してください。','Autosave is unavailable in this browser. Save a PNG to keep your image.'],
   exportFail:['保存できませんでした','Could not save the image'],custom:['編集中の手牌','Custom hand'],
-  original:['国士無双','Thirteen Orphans'],dragons:['大三元','Big Three Dragons'],gates:['純正九蓮宝燈','Pure Nine Gates'],green:['緑一色','All Green'],
-  notation:['手牌を入力','Enter tiles'],notationHelp:['例　19m19p19s1234567z + 7z　最後の1枚がツモ牌です。赤五は 0、ポッチ付きは 0* で入力できます。','Example  19m19p19s1234567z + 7z. The last tile is the winning tile. Use 0 for a red five or 0* for a dotted red five.'],
-  invalid:['m・p・s・z を使い、ツモ牌を含めて14枚入力してください。','Enter 14 tiles using m, p, s and z, including the winning tile.'],
-  tabs:['場面を選ぶ','Choose a scene'],wall:['牌山あり','With a tile wall'],open:['牌山なし','Without a tile wall'],
-  seats:['牌の場所','Position'],self:['自家','You'],right:['下家','Right'],opposite:['対面','Across'],left:['上家','Left'],near:['手前の手牌','Foreground hand'],
+  original:['国士無双','Thirteen Orphans'],bigThree:['大三元','Big Three Dragons'],gates:['純正九蓮宝燈','Pure Nine Gates'],green:['緑一色','All Green'],
+  notation:['手牌を入力','Enter tiles'],notationHelp:['例　19m19p19s1234567z + 7z　赤五は 0、ポッチ付きは 0* で入力できます。','Example  19m19p19s1234567z + 7z. Use 0 for a red five or 0* for a dotted red five.'],
+  invalid:['m・p・s・z を使い、14枚入力してください。','Enter 14 tiles using m, p, s and z.'],
+  tabs:['場面を選ぶ','Choose a scene'],allImages:['素材をすべて見る','Browse all images'],
+  seats:['牌の場所','Position'],self:['自家','You'],right:['下家','Right'],opposite:['対面','Across'],left:['上家','Left'],near:['手牌','Hand'],indicator:['ドラ表示牌','Dora indicator'],
   shuffle:['シャッフル','Shuffle'],discardsOnly:['捨て牌を混ぜる','Shuffle discards'],mixRiver:['捨て牌だけをシャッフル','Shuffle discards only'],
   cancel:['キャンセル','Cancel'],apply:['反映する','Apply']
 };
@@ -57,6 +58,7 @@ for(const [id,scene] of Object.entries(scenes)){
   const initial=scene.items.map(s=>s.code);
   messages[id]=scene.label;
   const start=scene.initial;
+  scene.grouped=scene.items.some(s=>s.group==='self');
   scene.initialDown=new Set(scene.items.flatMap((s,i)=>s.down?[i]:[]));
   states[id]={initial,start,current:start,outlined:true,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,color:'yellow'}]};
   if(!shared&&!imageOnly&&!location.hash)storage.restore(id,states[id]);
@@ -68,7 +70,7 @@ const snapshot=()=>state.history[state.step];
 const currentHand=()=>snapshot().hand;
 const hands={
   get original(){return state.initial},
-  dragons:'2m 3m 4m 5p 5z 5z 5z 6z 6z 6z 7z 7z 7z 5p'.split(' '),
+  bigThree:'2m 3m 4m 5p 5z 5z 5z 6z 6z 6z 7z 7z 7z 5p'.split(' '),
   gates:'1m 1m 1m 2m 3m 4m 5m 6m 7m 8m 9m 9m 9m 0m'.split(' '),
   green:'2s 3s 4s 2s 3s 4s 6s 6s 6s 8s 8s 6z 6z 6z'.split(' ')
 };
@@ -83,10 +85,11 @@ const label=(el,v)=>{el.title=v; el.setAttribute('aria-label',v)};
 function position(i){
   const g=slots[i].group;
   if(g==='drawn')return t(g);
-  const seat=mode==='river'?t(g)+' ':'';
+  if(g==='dora')return t('indicator');
+  const seat=scenes[mode].grouped?t(g)+' ':'';
   const num=i-slots.findIndex(s=>s.group===g)+1;
   if(language==='ja')return seat+num+t('slot');
-  return mode==='river'?(g==='near'?'Hand':t(g))+' · '+num:t('slot')+' '+num;
+  return seat?t(g)+' · '+num:t('slot')+' '+num;
 }
 const strip=[], choices=new Map();
 function element(tag,parent,cls=''){
@@ -147,8 +150,8 @@ for(const [color,{label:caption,thumb}] of Object.entries(colors)){
   };
   swatches.set(color,btn);
 }
-for(const name of new Set(scenes.river.items.map(item=>item.group))){
-  const b=element('button',$('seats'));b.dataset.t=name;seats.set(name,b);
+for(const name of ['self','right','opposite','left','near','dora']){
+  const b=element('button',$('seats'));b.dataset.t=name==='dora'?'indicator':name;seats.set(name,b);
   b.onclick=()=>{if(slots[current].group!==name)select(slots.findIndex(s=>s.group===name))};
 }
 const reds=()=>['0m','0p','0s'];
@@ -169,7 +172,7 @@ function group(id,codes,parent){
   }
 }
 for(const s of 'mpsz')group(s,Array.from({length:s==='z'?7:9},(_,i)=>(i+1)+s),$('groups'));
-const last=element('div',$('groups'),'reds');
+const last=element('div',$('groups'),'pick-reds');
 group('red',reds(),last);group('dot',reds().map(k=>k+'-dotted'),last);
 function notify(text){
   clearTimeout(timeout);$('toast').textContent=text;$('toast').hidden=false;
@@ -202,9 +205,13 @@ function sync(){
   $('visibility').setAttribute('aria-pressed',String(outlined));label($('visibility'),t(outlined?'hide':'show'));
   active.setAttribute('d',outlined?slots[current].path:'');hint(null);
   const g=slots[current].group;
-  for(const [name,btn] of seats)btn.setAttribute('aria-pressed',String(g===name));
+  if(scenes[mode].grouped){
+    for(const [name,btn] of seats)btn.setAttribute('aria-pressed',String(g===name));
+    const length=slots.filter(slot=>slot.group===g).length;
+    $('strip').style.setProperty('--slots',length);
+  }
   for(const [i,btn] of strip.entries()){
-    const k=hand[i];btn.hidden=mode==='river'&&slots[i].group!==g;
+    const k=hand[i];btn.hidden=scenes[mode].grouped&&slots[i].group!==g;
     const covered=down.has(i);
     if(btn.dataset.key!==k||btn.hasAttribute('data-down')!==covered||(covered&&btn.dataset.color!==color)){
       btn.firstChild.src=covered?back:picker[k];
@@ -225,7 +232,7 @@ function updateLabels(){
   const size=m.width+' × '+m.height;
   label($('source'),t('source')+' · '+t(mode)+' · '+size);
   label($('export'),t('download')+' · '+size);
-  label($('shuffle'),t(mode==='river'?'mixRiver':'shuffle'));
+  label($('shuffle'),t(m.grouped?'mixRiver':'shuffle'));
 }
 function locale(lang){
   language=lang;
@@ -259,12 +266,23 @@ async function openScene(key){
   current=state.current;
   const m=scenes[mode];slots=m.items;
   window.mahjongPage.select({scene:mode});
-  document.querySelector('main').className=mode+(m.hand?' hand':'');
+  const main=document.querySelector('main');
+  main.className=mode;
+  main.classList.toggle('hand',m.hand);
+  main.classList.toggle('grouped',m.grouped);
+  main.classList.toggle('transparent',!!m.alpha);
+  main.classList.toggle('tall',m.height>m.width);
+  stage.style.setProperty('--ratio',m.width/m.height);
+  $('strip').style.setProperty('--slots',slots.length);
   $('thumbnail').src=mode+'.webp';
-  $('preset').parentNode.hidden=$('entry').hidden=!m.hand;
-  $('shuffle').lastElementChild.dataset.t=mode==='river'?'discardsOnly':'shuffle';
+  $('preset').parentNode.hidden=!m.hand;
+  // These examples also keep the complete hand in the first fourteen slots.
+  $('entry').hidden=!m.hand&&!['puzzle','pairs','orphans'].includes(key);
+  $('shuffle').lastElementChild.dataset.t=m.grouped?'discardsOnly':'shuffle';
   $('shuffle').lastElementChild.textContent=t($('shuffle').lastElementChild.dataset.t);
-  $('shuffle').hidden=m.hand;$('seats').hidden=mode!=='river';
+  $('shuffle').hidden=m.hand;
+  $('seats').hidden=!m.grouped;
+  for(const [name,b] of seats)b.hidden=!slots.some(slot=>slot.group===name);
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.scene===mode));
   stage.style.aspectRatio=m.width+' / '+m.height;
   stage.setAttribute('aria-busy','true');
@@ -319,7 +337,7 @@ function move(d){
 }
 $('shuffle').onclick=()=>{
   const {down}=snapshot();
-  const ids=slots.flatMap((s,i)=>s.group==='near'||down.has(i)?[]:[i]);
+  const ids=slots.flatMap((s,i)=>s.group==='near'||s.group==='dora'||down.has(i)?[]:[i]);
   const hand=currentHand().slice();
   for(let i=ids.length-1;i>0;i--){
     const a=ids[i],b=ids[Math.floor(Math.random()*(i+1))];
@@ -412,14 +430,14 @@ function readHand(text){
   return out.length===14?out:undefined;
 }
 $('entry').onclick=()=>{
-  $('codes').value=notation(currentHand());$('codeError').textContent='';
+  $('codes').value=notation(currentHand().slice(0,14));$('codeError').textContent='';
   $('notation').showModal();$('codes').select();
 };
 $('editForm').onsubmit=e=>{
   e.preventDefault();
   const next=readHand($('codes').value);
   if(!next){$('codeError').textContent=t('invalid');$('codes').focus();return}
-  $('notation').close();commit(next,13);
+  $('notation').close();commit([...next,...currentHand().slice(14)],13);
 };
 $('cancel').onclick=()=>$('notation').close();
 const png=()=>new Promise((resolve,reject)=>$('scene').toBlob(b=>b?resolve(b):reject(new Error('PNG')),'image/png'));

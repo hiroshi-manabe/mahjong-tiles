@@ -2,7 +2,7 @@
 
 [English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja) · [麻雀素材エディター](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja) · [手牌エディター](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja)
+**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja) · [素材ギャラリー](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja) · [麻雀素材エディター](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja) · [手牌エディター](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja)
 
 日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。[麻雀用品](accessories/README.ja.md)と[上海用の追加牌](solitaire/README.ja.md)も同じ縮尺で使えます。
 
@@ -32,7 +32,18 @@
 
 ## 麻雀の画像素材
 
-プレビューを開き、画像かその下の一覧から牌を選ぶと、差し替えや180°回転ができます。**「裏向き」** で表と裏を切り替えられます。最初から裏向きで散らばっている牌も、選んで「裏向き」を解除すると表になります。編集した画像はPNGで保存できます。元のPNGは各表の最下段からダウンロードできます。
+[**素材ギャラリーで全23点を見る**](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja)
+
+ギャラリーで画像を選ぶと、原寸のPNGを読み込んで拡大表示します。透過素材は暗い背景でも確認できます。背景の市松模様は保存されません。
+
+| [卓上風景](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#table) | [背景・フレーム](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#backgrounds) | [透過カット](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#cutouts) | [問題・解説](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#examples) |
+| --- | --- | --- | --- |
+| [![ドラ表示牌のアップ](scenes/dora.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=dora) | [![牌の総柄](scenes/mosaic.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/mosaic.png) | [![三元牌](scenes/dragons.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=dragons) | [![何切るの卓](scenes/puzzle.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=puzzle) |
+| リーチの一打、ドラ表示牌、縦長の卓上など6点 | 縦横の透過フレーム、繰り返せる総柄など8点 | 三元牌、風牌、赤五三種、牌と小物など6点 | 何切るの卓、七対子、国士無双の3点 |
+
+全23点のPNGをダウンロードできます。牌の総柄とシームレス背景を除く21点は「編集」から牌を差し替えられます。「何切るの卓」では手牌14枚、4人の河、ドラ表示牌を個別に編集できます。「手牌を入力」で手牌だけをまとめて変更できます。
+
+エディターで画像かその下の一覧から牌を選ぶと、差し替えや180°回転ができます。**「裏向き」** で表と裏を切り替えられます。最初から裏向きで散らばっている牌も、選んで「裏向き」を解除すると表になります。編集した画像はPNGで保存できます。
 
 **「牌の背色」** では黄・青・緑・水色・黒の5色から選べます。固定の牌山も含め、すべての牌の裏面と側面の帯が同じ色に変わります。
 
@@ -42,7 +53,7 @@
 
 共有された場面は、**「自分の編集に取り込む」** を押すまで自分の保存内容に影響しません。どちらのリンクにも裏向きの牌の絵柄が含まれます。絵柄を伏せたまま出題したい場合は、PNGで共有してください。
 
-### 牌山あり
+### 牌山のある素材の例
 
 | [散らばった牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [捨て牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [卓上の手牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
 | --- | --- | --- |
@@ -50,7 +61,7 @@
 | 表向き39枚と裏向き4枚 | 捨て牌28枚と手前の手牌10枚 | 手牌13枚とツモ牌1枚 |
 | [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
 
-### 牌山なし
+### 牌山のない素材の例
 
 | [ばらまき](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=background) | [タイトル用](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=headline) | [囲み枠](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=frame) | [立てた手牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=foreground) |
 | --- | --- | --- | --- |

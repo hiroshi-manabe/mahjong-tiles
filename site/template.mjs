@@ -1,4 +1,4 @@
-import {scenes,backgrounds} from './scenes/catalog.mjs';
+import {catalog,featured} from './scenes/catalog.mjs';
 import {withHandDefaults,handFragment,parseNotation} from './hand/state.mjs';
 import {buildMeld} from './hand/layout.mjs';
 import {readFileSync} from 'node:fs';
@@ -10,9 +10,9 @@ const viewers=[
   ['accessories','Accessories','麻雀用品','Accessories','麻雀用品','Scoring sticks, dice, table markers and chips.','点棒、サイコロ、起家マーク、焼き鳥マーク、チップ。'],
   ['solitaire','Mahjong Solitaire','上海用の追加牌','Solitaire','上海用の牌','Four flowers, four seasons and a framed White Dragon.','四君子、季節牌、青い飾り枠の白板。']
 ];
-const editor=['scenes','Scene editor','麻雀素材エディター','Scenes','素材'];
 const hand=['hand','Hand editor','手牌エディター','Hand','手牌'];
-const defs=[...viewers,hand,editor];
+const gallery=['gallery','Image gallery','麻雀素材','Gallery','素材'];
+const defs=[...viewers,hand,gallery];
 
 // The cover art and editable examples use exactly the same tiles.
 export function handExample(view){
@@ -29,14 +29,14 @@ function handPreview(view){
  <img src="./hand-${view}.webp" width="1858" height="${flat?342:396}" alt="">
  </a>`;
 }
-function sceneLink({key,en,ja}){
+function sceneLink({key,en,ja,alpha}){
  return `<a class="shelf" href="./scenes/?scene=${key}" data-mt-link>
- <div class="picture"><img src="./scenes/${key}.webp" alt=""></div>
+ <div class="picture${alpha?' cutout':''}"><img loading="lazy" src="./scenes/${key}.webp" alt=""></div>
  <span class="scene-name">${text(en,ja)}${arrow}</span>
  </a>`;
 }
-const text=(en,ja)=>'<span class="mt-en">'+en+'</span><span class="mt-ja">'+ja+'</span>';
-const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg>';
+export const text=(en,ja)=>'<span class="mt-en">'+en+'</span><span class="mt-ja">'+ja+'</span>';
+export const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg>';
 const external='<svg aria-hidden="true" width="14" height="14" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M4 12l8-8M4 4h8v8"/></svg>';
 // The URLs in both READMEs can override the browser language. Persist only
 // an explicit choice, and keep links usable when storage is unavailable.
@@ -83,7 +83,7 @@ const navScript=`window.mahjongPage.refreshNav=()=>{
 };
 window.mahjongPage.refreshNav();`;
 function nav(id,prefix){
- const current=key=>id===key?' aria-current="page"':'';
+ const current=key=>id===key||id==='scenes'&&key==='gallery'?' aria-current="page"':'';
  return `<nav class="mt-nav"><div class="mt-bar">
  <a href="${prefix}" data-mt-link class="mt-id"${current('')}><img alt="" width="25" height="31" src="${prefix}mark.svg"/>${text('Mahjong Tiles','麻雀牌')}</a>
  <div class="mt-sections">${defs.map(([key,title,jp,short,shortJp])=>`<a href="${prefix}${key}/" data-mt-link${current(key)}><span class="mt-full">${text(title,jp)}</span><span class="mt-short">${text(short,shortJp)}</span></a>`).join('')}</div>
@@ -133,16 +133,15 @@ export function home(){
  ${handPreview('3d')}
  </section>
  <section class="scenes" aria-labelledby="scenes-title">
- <div class="table-scenes">
+ <div class="scene-heading">
  <div class="scenes-copy">
- <h2 id="scenes-title">${text(editor[1],editor[2])}</h2>
- <p>${text('Choose a scene, swap the tiles and save a full-size PNG.','画像を選んで牌を差し替え、原寸のPNGで保存できます。')}</p>
+ <h2 id="scenes-title">${text(gallery[1],gallery[2])}</h2>
+ <p>${text('Download a PNG or swap the tiles in the scene editor.','卓上風景や透過カットを選び、牌を差し替えてPNGで保存できます。')}</p>
  </div>
- ${scenes.map(sceneLink).join('')}
+ <a href="./gallery/" class="hand-start" data-mt-link>${text('Browse all '+catalog.length+' images','素材をすべて見る（'+catalog.length+'点）')}${arrow}</a>
  </div>
- <h3>${text('Backgrounds without a tile wall','牌山のない背景素材')}<span class="ratio">16:9</span></h3>
- <div class="backgrounds">
- ${backgrounds.map(sceneLink).join('')}
+ <div class="table-scenes">
+ ${featured.map(sceneLink).join('')}
  </div>
  </section>
  <div class="colophon">

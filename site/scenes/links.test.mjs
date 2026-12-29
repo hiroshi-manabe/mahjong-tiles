@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {backgrounds,scenes} from './catalog.mjs';
+import {catalog,editable,featured} from './catalog.mjs';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
-const layouts=Object.fromEntries([...scenes,...backgrounds].map(({key})=>
+const layouts=Object.fromEntries(editable.map(({key})=>
   [key,JSON.parse(read('data/'+key+'-positions.json'))]));
 const location=new URL('https://example.org/mahjong-tiles/scenes/?lang=ja&scene=river#old');
 // Exercise the same script that build.mjs inlines in the browser.
@@ -46,5 +46,38 @@ test('physical slots keep their faces and flags when the tray order changes',()=
         }
       }
     }
+  }
+});
+
+test('all gallery downloads and featured editor links have matching assets',()=>{
+  assert.equal(new Set(catalog.map(s=>s.key)).size,catalog.length);
+  assert.ok(featured.every(item=>editable.includes(item)));
+  for(const {key,size,alpha,count,start} of catalog){
+    const png=readFileSync(new URL('../../scenes/'+key+'.png',import.meta.url));
+    const [width,height]=[png.readUInt32BE(16),png.readUInt32BE(20)];
+    assert.equal(png[25]===6,!!alpha,key);
+    if(size){
+      assert.deepEqual([width,height],size);
+      assert.ok(!layouts[key]);
+      continue;
+    }
+    const scene=layouts[key];
+    assert.deepEqual([width,height],[scene.width,scene.height]);
+    assert.equal(scene.items.length,count);
+    assert.ok(scene.items.some(s=>s.id===start));
+    for(const {rect:[x,y,w,h],xy:[cx,cy]} of scene.items){
+      assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=width && y+h<=height,key);
+      assert.ok(cx>=0 && cy>=0 && cx<width && cy<height,key);
+    }
+  }
+});
+
+test('bulk hand entry in the discard puzzle ends before the rivers and dora',()=>{
+  const {items}=layouts.puzzle;
+  assert.equal(items.filter(s=>s.group==='near').length,14);
+  assert.ok(items.slice(0,14).every(s=>s.group==='near'));
+  assert.equal(items.filter(s=>s.group==='dora').length,1);
+  for(const seat of ['self','right','opposite','left']){
+    assert.equal(items.filter(s=>s.group===seat).length,9);
   }
 });

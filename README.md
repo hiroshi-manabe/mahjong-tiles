@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
-**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en) · [Scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) · [Hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en)
+**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en) · [Image gallery](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en) · [Scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) · [Hand editor](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en)
 
 Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit. [Table accessories](accessories/) and [Mahjong Solitaire tiles](solitaire/) use the same scale.
 
@@ -32,7 +32,18 @@ Save a PNG with a transparent, felt or white background. Editor and image-only l
 
 ## Mahjong scenes
 
-Open a preview and select a tile in the image or tray. Toggle **Face down** to hide or reveal it, including loose tiles that start face down. You can replace the selected tile, rotate it by 180°, and save the result as a PNG. The original PNGs are available below.
+[**Browse all 23 images**](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en)
+
+Open an image to preview the full-resolution PNG. For transparent images you can switch to a dark background. The preview backdrop stays out of the file.
+
+| [At the table](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#table) | [Backgrounds and frames](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#backgrounds) | [Cutouts](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#cutouts) | [Puzzles and examples](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#examples) |
+| --- | --- | --- | --- |
+| [![Dora close-up](scenes/dora.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=dora) | [![Tile mosaic](scenes/mosaic.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/mosaic.png) | [![Three dragons](scenes/dragons.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=dragons) | [![What would you discard?](scenes/puzzle.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=puzzle) |
+| Six views including riichi, dora and a portrait scene | Eight backgrounds including two transparent overlays and a seamless pattern | Six groups of tiles with dragons, winds, red fives and accessories | A discard puzzle, Seven Pairs and Thirteen Orphans |
+
+Download any of the 23 PNGs. **Edit** opens the 21 scenes with replaceable tiles. The tile mosaic and seamless pattern are download-only. In the discard puzzle, change the 14-tile hand, all four rivers and the dora indicator individually. **Enter tiles** replaces just the hand in one step.
+
+In the editor, select a tile in the image or tray. Toggle **Face down** to hide or reveal it, including loose tiles that start face down. You can replace the selected tile, rotate it by 180°, and save the result as a PNG.
 
 Choose yellow, blue, green, sky blue or black under **Back color**. The color applies to all backs and side bands in the scene, including the fixed tile walls.
 
@@ -42,7 +53,7 @@ Use the expand icon beside the eye to preview the image. Click, tap or press Esc
 
 Shared edits stay separate until you choose **Import into my editor**. Both links include the identities of face-down tiles. To keep those secret, share a PNG.
 
-### With a tile wall
+### Examples with a tile wall
 
 | [Scattered tiles](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [Discards](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [Hand on the table](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
 | --- | --- | --- |
@@ -50,7 +61,7 @@ Shared edits stay separate until you choose **Import into my editor**. Both link
 | 39 face-up and 4 face-down tiles | 28 discards and 10 foreground tiles | 13 tiles and the winning draw |
 | [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
 
-### Without a tile wall
+### Examples without a tile wall
 
 | [All-over scatter](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=background) | [Title space](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=headline) | [Open frame](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=frame) | [Standing hand](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=foreground) |
 | --- | --- | --- | --- |

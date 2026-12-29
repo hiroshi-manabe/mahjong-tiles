@@ -1,7 +1,7 @@
 'use strict';
 // Paint each face on the pose that shows it, then composite the flipped tiles.
 function makeRenderer(assets, canvas) {
-  const view=canvas.getContext('2d',{alpha:false});
+  const view=canvas.getContext('2d');
   const scratch=document.createElement('canvas');
   const ctx=scratch.getContext('2d',{willReadFrequently:true});
   const table=assets.uv;
