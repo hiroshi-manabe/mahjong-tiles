@@ -28,7 +28,7 @@ SOFTWARE.
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Mahjong Tiles · Scene editor</title>
-<meta name="description" content="Download three mahjong scenes or replace tiles in your browser and save a full-resolution PNG.">
+<meta name="description" content="Download seven mahjong scenes or replace tiles in your browser and save a full-resolution PNG.">
 <style>@@STYLE@@</style>
 </head>
 <body>
@@ -52,12 +52,15 @@ SOFTWARE.
 <main>
 <section class="left">
 <div class="tools">
-<div class="seg tabs" id="tabs" role="group">
-<button data-scene="scatter" data-t="scatter"></button>
-<button data-scene="river" data-t="river"></button>
-<button data-scene="win" data-t="win"></button>
+<details id="sceneMenu">
+<summary><img id="thumbnail" alt=""><span id="sceneTitle"></span><svg viewBox="0 0 24 24"><use href="#down"/></svg></summary>
+<div id="tabs" role="group">
+<h3 data-t="wall"></h3><div class="options">@@TABLES@@</div>
+<h3 data-t="open"></h3><div class="options">@@BACKGROUNDS@@</div>
 </div>
+</details>
 <div class="row">
+<button id="visibility" class="icon eye"><svg><use href="#eyeIcon"/><path class="strike" d="m3 3 18 18"/></svg></button>
 <button class="icon" id="undo" disabled><svg><use href="#undoIcon"/></svg></button>
 <button class="icon" id="redo" disabled><svg><use href="#undoIcon"/></svg></button>
 <button class="icon" id="reset" disabled><svg><use href="#resetIcon"/></svg><span class="extra" data-t="reset"></span></button>
@@ -66,7 +69,6 @@ SOFTWARE.
 <div class="stage" aria-busy="true">
 <canvas id="scene" width="1920" height="1280" aria-label="Mahjong"></canvas>
 <svg id="targets" preserveAspectRatio="none" viewBox="0 0 1920 1280" aria-hidden="true"></svg>
-<button id="visibility" class="eye"><svg><use href="#eyeIcon"/><path class="strike" d="m3 3 18 18"/></svg></button>
 <div id="loading" data-t="load"></div>
 </div>
 <div class="tray">

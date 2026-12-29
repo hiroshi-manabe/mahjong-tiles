@@ -1,3 +1,4 @@
+import {scenes,backgrounds} from './scenes/catalog.mjs';
 import {readFileSync} from 'node:fs';
 const local=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const repo='https://github.com/hiroshi-manabe/mahjong-tiles';
@@ -9,11 +10,12 @@ const viewers=[
 ];
 const editor=['scenes','Scene editor','麻雀素材エディター','Scenes','素材'];
 const defs=[...viewers,editor];
-const scenes=[
-  ['scatter','Scatter','散らばった牌'],
-  ['river','Discards','捨て牌'],
-  ['win','Hand','手牌']
-];
+function sceneLink({key,en,ja}){
+ return `<a class="shelf" href="./scenes/?scene=${key}" data-mt-link>
+ <div class="picture"><img src="./scenes/${key}.webp" alt=""></div>
+ <span class="scene-name">${text(en,ja)}${arrow}</span>
+ </a>`;
+}
 const text=(en,ja)=>'<span class="mt-en">'+en+'</span><span class="mt-ja">'+ja+'</span>';
 const arrow='<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6.5-6.5L19 12l-6.5 6.5"/></svg>';
 const external='<svg aria-hidden="true" width="14" height="14" fill="none" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M4 12l8-8M4 4h8v8"/></svg>';
@@ -86,7 +88,7 @@ export function home(){
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Japanese Mahjong Tiles</title>
-<meta name="description" content="Explore Japanese mahjong tiles and accessories. Save SVGs and 3D models, or edit tiles in three scenes and download a PNG.">
+<meta name="description" content="Explore Japanese mahjong tiles and accessories. Save SVGs and 3D models, or edit tiles in seven scenes and download a PNG.">
 <style>${local('home.css')}</style></head>
 <body>
 <main class="gallery">
@@ -101,14 +103,17 @@ export function home(){
  </a>`).join('')}
  </div>
  <section class="scenes" aria-labelledby="scenes-title">
+ <div class="table-scenes">
  <div class="scenes-copy">
  <h2 id="scenes-title">${text(editor[1],editor[2])}</h2>
  <p>${text('Choose a scene, swap the tiles and save a full-size PNG.','画像を選んで牌を差し替え、原寸のPNGで保存できます。')}</p>
  </div>
- ${scenes.map(([key,en,ja])=>`<a class="shelf" href="./scenes/?scene=${key}" data-mt-link>
- <div class="picture"><img src="./scenes/${key}.webp" alt=""></div>
- <span class="scene-name">${text(en,ja)}${arrow}</span>
- </a>`).join('')}
+ ${scenes.map(sceneLink).join('')}
+ </div>
+ <h3>${text('Backgrounds without a tile wall','牌山のない背景素材')}<span class="ratio">16:9</span></h3>
+ <div class="backgrounds">
+ ${backgrounds.map(sceneLink).join('')}
+ </div>
  </section>
  <div class="colophon">
  <a href="${repo}/releases/latest"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="1.6" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>${text('Offline viewers & downloads','オフライン版・素材一式')}</a>

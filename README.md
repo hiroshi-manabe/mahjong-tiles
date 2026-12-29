@@ -14,11 +14,23 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 Choose a preview to open the scene in your browser. Select a tile in the image or the tray below it, pick a replacement and save the edited PNG. The original PNGs are also available below.
 
+### With a tile wall
+
 | [Scattered tiles](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [Discards](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [Thirteen Orphans](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
 | --- | --- | --- |
 | [![Tiles scattered around a wall on green felt](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=scatter) | [![Four players’ discards around the dice](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=river) | [![A Thirteen Orphans hand with a sideways Red Dragon](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=win) |
 | 39 visible tile faces | 28 discards and 10 foreground tiles | 13 tiles and the winning draw |
 | [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
+
+### Without a tile wall
+
+| [All-over scatter](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=background) | [Title space](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=headline) | [Open frame](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=frame) | [Standing hand](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=foreground) |
+| --- | --- | --- | --- |
+| [![Loose tiles and two dice on green felt](scenes/background.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=background) | [![Tiles, dice and scoring sticks on the right](scenes/headline.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=headline) | [![Tiles around the edges of the table](scenes/frame.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=frame) | [![Thirteen Orphans with East drawn on the right](scenes/foreground.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=foreground) |
+| Full-slide background | Space on the left for a title | Open center for a diagram | Room above the hand for a question |
+| [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/background.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/headline.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/frame.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/foreground.png) |
+
+In both Thirteen Orphans and Standing hand, you can enter a complete hand or choose a preset.
 
 ## 3D tiles
 

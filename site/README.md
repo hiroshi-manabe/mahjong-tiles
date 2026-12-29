@@ -21,7 +21,14 @@ Copy the address after selecting a tile or accessory. For example, [a dotted red
 
 ## Scene editor
 
-The [scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) accepts `?scene=scatter`, `?scene=river` and `?scene=win`. Select a tile in the image or the tray, then choose a replacement. The eye hides the outline. Each scene keeps separate undo and redo history until the page reloads. Switching languages preserves edits. The URL identifies the starting scene, so save a PNG to keep your changes.
+Use the thumbnail menu in the [scene editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) to switch between seven scenes. To open one directly, add a query to the editor URL.
+
+| Layout | Scene queries |
+| --- | --- |
+| With a tile wall | `?scene=scatter`, `?scene=river`, `?scene=win` |
+| Without a tile wall | `?scene=background`, `?scene=headline`, `?scene=frame`, `?scene=foreground` |
+
+Select a tile in the image or the tray, then choose a replacement. The eye hides the outline. The `win` and `foreground` scenes also accept a complete hand or a preset. Each scene keeps separate undo and redo history until the page reloads. Switching languages preserves edits. The URL identifies the starting scene, so save a PNG to keep your changes.
 
 The [original PNGs](../scenes/) and WebP gallery previews are also available under `scenes/` on Pages. The [editor](scenes/) loads the selected PNG, its blank surfaces and its visibility mask, plus one shared texture atlas. The data in `scenes/data/` comes from the original cameras and 3D tile placements. A mask assigns each visible surface to one tile, and the renderer projects new artwork onto it with depth-dependent blur. Resetting a tile restores its original pixels. Changes to the camera or tile placement require matching new masks, projections and blank surfaces.
 

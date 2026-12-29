@@ -8,7 +8,7 @@ h1,h2{font:400 1em/1.12 Georgia,"Times New Roman",serif;letter-spacing:-.047em}
 h1{font-size:clamp(44px,5.3vw,80px)}
 .intro{margin:0 0 clamp(26px,4vh,50px)}
 .intro p{font-size:clamp(15px,1.25vw,19px);margin-top:14px;color:#52675f}
-.shelves,.scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.65vw,28px)}
+.shelves,.table-scenes,.backgrounds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.65vw,28px)}
 .shelf{display:block;min-width:0;border-radius:12px}
 .picture{overflow:hidden;border-radius:12px;background:#0c443a;aspect-ratio:5/4;box-shadow:0 1px 1px #36483420}
 .picture img{width:100%;height:auto;display:block}
@@ -19,7 +19,11 @@ h1{font-size:clamp(44px,5.3vw,80px)}
 .shelf:hover h2,.shelf:hover .scene-name,.colophon a:hover{color:#9b3626}
 .scenes{border-top:1px solid #cdd5cb;padding-top:clamp(24px,3.5vh,48px);margin-top:clamp(28px,4.5vh,60px)}
 .scenes h2{margin-top:0}
-.scenes .picture{aspect-ratio:3/2}
+.scenes h3{display:flex;align-items:center;gap:12px;margin:clamp(24px,3.5vh,40px) 0 14px;font-size:16px;font-weight:600}
+.scenes h3::after{content:"";height:1px;background:#cdd5cb;flex:1}
+.ratio{font-size:13px;color:#52675f;font-weight:500}
+.table-scenes .picture{aspect-ratio:3/2}
+.backgrounds .picture{aspect-ratio:16/9}
 .scenes img{height:100%;object-fit:cover}
 .scene-name{margin-top:9px;font-weight:560}
 .scene-name svg{width:18px;height:18px}
@@ -38,7 +42,9 @@ html[lang=ja] p{line-height:1.8}
  .gallery{width:min(92%,740px);padding-top:36px}
  .shelves{grid-template-columns:repeat(2,1fr);gap:30px 20px}
  .shelf h2{font-size:26px}
- .scenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .table-scenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .backgrounds{gap:16px}
+ .scene-name{font-size:clamp(13px,2.1vw,14px)}
  .scenes-copy{grid-column:1/-1}
  .scenes h2{font-size:26px;margin-bottom:6px}
  .scenes p{max-width:none}
@@ -54,7 +60,10 @@ html[lang=ja] p{line-height:1.8}
  .picture{border-radius:8px}
  .shelf p{font-size:13px;line-height:1.45}
  html[lang=ja] .shelf p{line-height:1.55}
- .scenes{margin-top:23px;padding-top:20px;gap:12px 8px}
+ .scenes{margin-top:23px;padding-top:20px}
+ .table-scenes{gap:12px 8px}
+ .backgrounds{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+ .scenes h3{margin:21px 0 10px;gap:9px;font-size:14px}
  .scenes h2,html[lang=ja] .scenes h2{font-size:21px}
  .scenes p{font-size:13px}
  .scene-name{font-size:clamp(12px,3.35vw,15px);margin-top:6px;gap:1px}

@@ -52,4 +52,4 @@ for(const name of ['2d','3d','accessories','solitaire','scenes']){
  if(!html.includes('class="mt-nav"')||!html.includes('const nav=')||html.length>1024**2)throw Error(name+' page failed validation');
  await writeFile(page,html);
 }
-console.log('Built four viewers and the scene editor with '+count+' SVGs and GLBs, plus three PNG scenes in _site/');
+console.log('Built four viewers and the scene editor with '+count+' SVGs and GLBs, plus seven PNG scenes in _site/');

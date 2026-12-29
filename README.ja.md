@@ -12,13 +12,25 @@
 
 ## 麻雀の画像素材
 
-プレビューを選ぶと、その場面がエディターで開きます。画像かその下の一覧から牌を選び、好きな牌に差し替えてPNGで保存できます。元の画像は表の最下段のリンクからどうぞ。
+プレビューを選ぶと、その場面がエディターで開きます。画像かその下の一覧から牌を選び、好きな牌に差し替えてPNGで保存できます。元の画像は各表の最下段からダウンロードできます。
+
+### 牌山あり
 
 | [散らばった牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [捨て牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [国士無双](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
 | --- | --- | --- |
 | [![緑の卓上で牌山の周りに散らばった牌](scenes/scatter.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=scatter) | [![サイコロを囲む4人の捨て牌](scenes/river.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=river) | [![国士無双の手牌と横向きの中](scenes/win.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=win) |
 | 表が見える39枚 | 捨て牌28枚と手前の手牌10枚 | 手牌13枚とツモ牌1枚 |
 | [PNG · 1920 × 1272](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/scatter.png) | [PNG · 1920 × 1115](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/river.png) | [PNG · 1920 × 1280](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/win.png) |
+
+### 牌山なし
+
+| [ばらまき](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=background) | [タイトル用](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=headline) | [囲み枠](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=frame) | [立てた手牌](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=foreground) |
+| --- | --- | --- | --- |
+| [![緑の卓上に散らばった牌とサイコロ2個](scenes/background.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=background) | [![右側に寄せた牌とサイコロ、点棒](scenes/headline.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=headline) | [![四辺を牌で囲んだ緑の卓上](scenes/frame.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=frame) | [![画面下に並ぶ国士無双の手牌とツモ牌の東](scenes/foreground.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=foreground) |
+| スライド全面の背景に | 左側にタイトルを配置 | 中央に図や解説を配置 | 手牌の上に問題文を配置 |
+| [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/background.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/headline.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/frame.png) | [PNG · 1920 × 1080](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/foreground.png) |
+
+「国士無双」と「立てた手牌」では、手牌をまとめて入力したり、用意された手牌の例から選んだりできます。
 
 ## 3Dモデル
 

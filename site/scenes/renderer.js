@@ -72,7 +72,9 @@ function makeRenderer(assets, canvas) {
     const original=code===slot.code;
     const ink=original || code==='5z'?null:tex(code);
     const [x0,y0,w,h]=slot.rect, x1=x0+w,y1=y0+h;
-    const strength=contrast[slot.group] ?? 1;
+    // In the orthographic artwork the whole image is in focus.
+    const strength=meta.blur===0?1:(contrast[slot.group] ?? 1);
+    const aa=meta.blur===0?1.1:1.45;
     const H=slot.H, dst=frame.data, W=meta.width, blur=meta.blur, focus=meta.focus;
     for(let y=y0;y<y1;y++){
       const Y=y+.5;
@@ -91,7 +93,7 @@ function makeRenderer(assets, canvas) {
         const rad=Math.abs(1-focus*z)*blur, samples=rad<1.5?near:rad<4?middle:far;
         let red=0,green=0,blue=0;
         for(let k=0;k<samples.length;k+=4){
-          const dx=samples[k]*rad+samples[k+2]*1.45,dy=samples[k+1]*rad+samples[k+3]*1.45;
+          const dx=samples[k]*rad+samples[k+2]*aa,dy=samples[k+1]*rad+samples[k+3]*aa;
           const tx=(480*u+dx*ux+dy*uy)|0,ty=(640*v+dx*vx+dy*vy)|0;
           if(tx<0||tx>=480||ty<0||ty>=640){red+=255;green+=255;blue+=255;continue}
           const t=(ty*480+tx)*4;

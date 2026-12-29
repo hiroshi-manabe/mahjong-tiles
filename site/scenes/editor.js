@@ -18,7 +18,7 @@ const messages = {
   original:['国士無双','Thirteen Orphans'],dragons:['大三元','Big Three Dragons'],gates:['純正九蓮宝燈','Pure Nine Gates'],green:['緑一色','All Green'],
   notation:['手牌を入力','Enter tiles'],notationHelp:['例　19m19p19s1234567z + 7z　最後の1枚がツモ牌です。赤五は 0、ポッチ付きは 0* で入力できます。','Example  19m19p19s1234567z + 7z. The last tile is the winning tile. Use 0 for a red five or 0* for a dotted red five.'],
   invalid:['m・p・s・z を使い、ツモ牌を含めて14枚入力してください。','Enter 14 tiles using m, p, s and z, including the winning tile.'],
-  tabs:['場面','Scenes'],scatter:['散らばった牌','Scatter'],river:['捨て牌','Discards'],win:['手牌','Hand'],
+  tabs:['場面を選ぶ','Choose a scene'],wall:['牌山あり','With a tile wall'],open:['牌山なし','Without a tile wall'],
   seats:['牌の場所','Position'],self:['自家','You'],right:['下家','Right'],opposite:['対面','Across'],left:['上家','Left'],near:['手前の手牌','Foreground hand'],
   shuffle:['シャッフル','Shuffle'],discardsOnly:['捨て牌を混ぜる','Shuffle discards'],mixRiver:['捨て牌だけをシャッフル','Shuffle discards only'],
   cancel:['キャンセル','Cancel'],apply:['反映する','Apply']
@@ -28,14 +28,15 @@ const t = key => messages[key][language==='ja'?0:1];
 const states={};
 for(const [id,scene] of Object.entries(scenes)){
   const initial=scene.items.map(s=>s.code);
-  const start=id==='scatter'?scene.items.findIndex(s=>s.id===86):id==='river'?6:13;
+  messages[id]=scene.label;
+  const start=scene.initial;
   states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start}]};
 }
 let mode,state,slots,current,active,hover,timeout,ready=false,outlined=true,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
 const currentHand=()=>state.history[state.step].hand;
 const hands={
-  original:states.win.initial,
+  get original(){return state.initial},
   dragons:'2m 3m 4m 5p 5z 5z 5z 6z 6z 6z 7z 7z 7z 5p'.split(' '),
   gates:'1m 1m 1m 2m 3m 4m 5m 6m 7m 8m 9m 9m 9m 0m'.split(' '),
   green:'2s 3s 4s 2s 3s 4s 6s 6s 6s 8s 8s 6z 6z 6z'.split(' ')
@@ -124,7 +125,7 @@ function notify(text){
 }
 function sync(){
   const hand=currentHand();
-  if(mode==='win'){
+  if(scenes[mode].hand){
     const key=Object.keys(hands).find(id=>hands[id].join()===hand.join())||'custom';
     $('preset').value=key;
     $('preset').querySelector('[value=custom]').hidden=key!=='custom';
@@ -147,6 +148,8 @@ function sync(){
 }
 function updateLabels(){
   const m=scenes[mode];
+  $('sceneTitle').textContent=t(mode);
+  label($('sceneMenu').querySelector('summary'),t('tabs')+' · '+t(mode));
   $('source').href=m.base;
   const size=m.width+' × '+m.height;
   label($('source'),t('source')+' · '+t(mode)+' · '+size);
@@ -175,11 +178,12 @@ async function openScene(key){
   ready=false;mode=key;state=states[mode];current=state.current;outlined=true;
   const m=scenes[mode];slots=m.items;
   window.mahjongPage.select({scene:mode});
-  document.querySelector('main').className=mode;
-  $('preset').parentNode.hidden=$('entry').hidden=mode!=='win';
+  document.querySelector('main').className=mode+(m.hand?' hand':'');
+  $('thumbnail').src=mode+'.webp';
+  $('preset').parentNode.hidden=$('entry').hidden=!m.hand;
   $('shuffle').lastElementChild.dataset.t=mode==='river'?'discardsOnly':'shuffle';
   $('shuffle').lastElementChild.textContent=t($('shuffle').lastElementChild.dataset.t);
-  $('shuffle').hidden=mode==='win';$('seats').hidden=mode!=='river';
+  $('shuffle').hidden=m.hand;$('seats').hidden=mode!=='river';
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.scene===mode));
   stage.style.aspectRatio=m.width+' / '+m.height;
   stage.setAttribute('aria-busy','true');
@@ -218,7 +222,19 @@ $('shuffle').onclick=()=>{
   }
   commit(hand,current);
 };
+const menu=$('sceneMenu');
+function closeMenu(restoreFocus=false){
+  menu.open=false;
+  if(restoreFocus)menu.querySelector('summary').focus({preventScroll:true});
+}
+document.addEventListener('pointerdown',e=>{
+  if(menu.open&&!menu.contains(e.target))closeMenu();
+});
+document.addEventListener('focusin',e=>{
+  if(menu.open&&!menu.contains(e.target))closeMenu();
+});
 for(const b of tabs)b.onclick=()=>{
+  closeMenu(true);
   const key=b.dataset.scene;
   if(mode!==key||!ready)openScene(key);
 };
@@ -240,6 +256,7 @@ for(const link of document.querySelectorAll('.mt-nav [hreflang]')){
 }
 window.addEventListener('keydown',e=>{
   if($('notation').open)return;
+  if(menu.open&&e.key==='Escape'){closeMenu(true);return}
   if((e.ctrlKey||e.metaKey)&&!e.altKey){
     if(e.key.toLowerCase()==='z'){e.preventDefault();move(e.shiftKey?1:-1)}
     if(e.key.toLowerCase()==='y'){e.preventDefault();move(1)}
@@ -289,7 +306,9 @@ $('cancel').onclick=()=>$('notation').close();
 const png=()=>new Promise((resolve,reject)=>$('scene').toBlob(b=>b?resolve(b):reject(new Error('PNG')),'image/png'));
 $('export').onclick=async()=>{
   try{
-    const suffix=mode==='win'?notation(currentHand()).replace(' + ','-').replaceAll('*','d'):mode;
+    const suffix=scenes[mode].hand
+      ?(mode==='foreground'?'standing-':'')+notation(currentHand()).replace(' + ','-').replaceAll('*','d')
+      :mode;
     const name='mahjong-'+suffix+'.png';
     const bytes=await png();
     const a=document.createElement('a');a.href=URL.createObjectURL(bytes);a.download=name;

@@ -1,4 +1,5 @@
-import {access,copyFile,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {scenes,backgrounds} from './catalog.mjs';
+import {copyFile,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -20,13 +21,14 @@ export async function build({root,out}){
   assert.deepEqual(Object.keys(uv).sort(),Object.keys(tiles).sort());
   const assets={scenes:{},picker:{},names:{},uv,atlas:await data('texture.webp')};
   for(const [code,tile] of Object.entries(tiles)){
-    // Use the same small tile thumbnails as the 2D viewer.
+    // All 40 picker tiles are visible at once. Embed the 2D thumbnails so the
+    // controls arrive together, with no burst of requests before a scene loads.
     const path='../2d/thumb/'+(code.endsWith('-dotted')?'dotted-':'')+'flat-'+code.slice(0,2)+'.png';
-    await access(join(target,path));
-    assets.picker[code]=path;
+    const png=await readFile(join(target,path));
+    assets.picker[code]='data:image/png;base64,'+png.toString('base64');
     assets.names[code]=tile.name;
   }
-  for(const [key,count] of Object.entries({scatter:39,river:38,win:14})){
+  for(const {key,en,ja,count,start} of [...scenes,...backgrounds]){
     for(const suffix of ['.png','.webp']){
       const name=key+suffix;
       await copyFile(join(root,'scenes',name),join(target,name));
@@ -37,12 +39,19 @@ export async function build({root,out}){
     for(const slot of scene.items){
       assert.ok(assets.picker[slot.code] && slot.H.length===9 && slot.path.startsWith('M'));
     }
-    assets.scenes[key]={...scene,base:key+'.png',
+    const initial=scene.items.findIndex(slot=>slot.id===start);
+    assert(initial>=0);
+    const hand=scene.items.some(s=>s.group==='drawn');
+    if(hand)assert(count===14 && scene.items[13].group==='drawn');
+    assets.scenes[key]={...scene,initial,hand,label:[ja,en],base:key+'.png',
       clean:await data(key+'-clean.webp'),map:await data(key+'-mask.png')};
   }
   const [html,css,renderer,editor]=await Promise.all(
     ['editor.html','editor.css','renderer.js','editor.js'].map(text));
-  const page=html.replace('@@STYLE@@',()=>css)
+  const options=items=>items.map(({key})=>
+    `<button data-scene="${key}"><img alt="" src="${key}.webp"><span data-t="${key}"></span></button>`).join('');
+  const page=html.replace('@@TABLES@@',()=>options(scenes))
+    .replace('@@BACKGROUNDS@@',()=>options(backgrounds)).replace('@@STYLE@@',()=>css)
     .replace('@@DATA@@',()=>JSON.stringify(assets).replaceAll('<','\\u003c'))
     .replace('@@APP@@',()=>renderer+'\n'+editor);
   assert(!/@@[A-Z]+@@/.test(page));
