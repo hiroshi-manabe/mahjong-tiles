@@ -61,7 +61,9 @@ function checkView(path, view, dotted) {
   const svg = read(path);
   const laid = view === 'laid/';
   assert.equal(svg.includes('data-layer="side"'),laid,path);
+  assert.equal(svg.includes('data-part="seam"'),laid,path);
   assert.equal(svg.includes('data-layer="polished-body"'),view!=='',path);
+  assert.equal(svg.includes('data-part="reflections"'),view!=='',path);
   assert.equal((svg.match(/data-part="red-dot"/g)||[]).length, dotted ? 1 : 0,path);
   assert.doesNotMatch(svg,/NaN|undefined|Infinity|\{(code|label|art)\}|<(?:image|text|script)\b|href="(?!#)/i);
   for (const [,id] of svg.matchAll(/(?:url\(#|href="#)([\w-]+)/g))
@@ -71,6 +73,20 @@ function checkView(path, view, dotted) {
     assert.equal(width,120*zoom,path);
     assert.equal(height,(laid?180:160)*zoom,path);
     if (!path.includes('faces/')) assert.ok(coverage(pixels)>90,path);
+    // The blank white dragon and the back expose the resin without ink.
+    // On the laid tile, turning it over also reverses the two side bands.
+    const back = path.endsWith('/back.svg');
+    if (view && zoom===1 && (back || path.endsWith('/5z.svg'))) {
+      const sample = (y, rgb) => {
+        const start = 4*(y*width+60);
+        assert.ok(rgb.every((v,i)=>Math.abs(pixels[start+i]-v)<=3),path+' resin at y='+y);
+      };
+      sample(80,back ? [237,174,71] : [237,234,229]);
+      if (laid) {
+        sample(149,back ? [177,128,43] : [177,176,174]);
+        sample(172,back ? [174,172,170] : [175,126,42]);
+      }
+    }
   }
 }
 for (const name of redFives) {
