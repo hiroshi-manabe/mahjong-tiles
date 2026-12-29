@@ -166,8 +166,7 @@ html[lang=en] #selection{font-size:13px}
  .options button{font-size:11px}
 }
 
-/* Rotate the hit regions around the same center as the exported image. */
-.turned{transform-origin:center;transform:rotate(180deg)}
+#strip img.turned{transform:rotate(180deg)}
 .left{container-type:inline-size}
 .turns{display:flex;align-items:stretch;gap:6px}
 .turns button{min-height:36px;padding:0 10px;gap:6px;color:var(--dark);font-size:13px;white-space:nowrap;background:var(--white);border:1px solid #bdcdc0}
@@ -180,16 +179,10 @@ html[lang=en] #selection{font-size:13px}
   #reset{margin-left:0;padding:0}
   #sceneTitle{min-width:0}
 }
-@container (max-width:740px){
+@container (max-width:620px){
   .tools{flex-wrap:wrap;row-gap:7px}
   .turns{order:3;width:100%}
   .turns button{flex:1;min-height:32px;font-size:12px}
-}
-@container (max-width:375px){
-  .turns{gap:4px}
-  .turns button{font-size:11px;padding:0 4px;gap:3px}
-  .turns svg{width:14px;height:14px}
-  .turns img{width:12px}
 }
 .back-row{display:flex;align-items:center;gap:16px;margin:12px 0 0;font-size:13px}
 #backLabel{color:var(--muted);font-weight:600;white-space:nowrap}

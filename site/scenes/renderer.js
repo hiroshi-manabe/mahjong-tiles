@@ -1,6 +1,5 @@
 'use strict';
-// Keep the original and reversed poses upright. Paint each face on the pose
-// that shows it, then composite the turned-over tiles before scene rotation.
+// Paint each face on the pose that shows it, then composite the flipped tiles.
 function makeRenderer(assets, canvas) {
   const view=canvas.getContext('2d',{alpha:false});
   const scratch=document.createElement('canvas');
@@ -132,7 +131,7 @@ function makeRenderer(assets, canvas) {
     paintOriginal=coating(frame.data,fetchPixels(resin));
     paintReverse=coating(reverse,fetchPixels(resin,m.height));
     tmp.width=tmp.height=1;
-    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:m.initialDown,upsideDown:false,color:'yellow'};
+    previous={hand:m.items.map(item=>item.code),turned:new Set(),down:m.initialDown,color:'yellow'};
     view.putImageData(frame,0,0);
     return true;
   }
@@ -204,8 +203,8 @@ function makeRenderer(assets, canvas) {
     return composite;
   }
   function render(snapshot){
-    const {hand,turned,down,upsideDown,color}=snapshot;
-    let changed=previous.upsideDown!==upsideDown || previous.down!==down;
+    const {hand,turned,down,color}=snapshot;
+    let changed=previous.down!==down;
     if(previous.color!==color){
       paintOriginal(color);paintReverse(color);changed=true;
     }
@@ -223,15 +222,8 @@ function makeRenderer(assets, canvas) {
     }
     previous=snapshot;
     if(!changed)return;
-    // Keep the working pixels unrotated. The output canvas is shared by the
-    // preview, PNG download and clipboard, including when the scene is turned.
+    // The preview, PNG download and clipboard share the same canvas.
     view.putImageData(withFlips(down),0,0);
-    if(upsideDown){
-      view.save();
-      view.setTransform(-1,0,0,-1,canvas.width,canvas.height);
-      view.drawImage(canvas,0,0);
-      view.restore();
-    }
   }
   return {setup,render};
 }
