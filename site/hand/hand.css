@@ -47,8 +47,9 @@ main.wrap{padding-top:18px;padding-bottom:32px}
 #hits [aria-pressed=true],.piece:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 @media(hover:hover){#hits button:hover,.piece:enabled:hover{background:#e8fffc15;outline:2px solid #f3bc51;outline-offset:1px}}
 #below{margin:8px 0 17px;min-height:34px}
-#spacing{display:flex;align-items:center;gap:6px;margin-right:8px;min-height:33px;font-size:13px;font-weight:550;cursor:pointer;white-space:nowrap}
-#spacing input{accent-color:var(--tea);margin:0;width:16px;height:16px;cursor:pointer}
+#spacing,#wallOption{display:flex;align-items:center;gap:6px;min-height:33px;font-size:13px;font-weight:550;cursor:pointer;white-space:nowrap}
+#spacing{margin-right:8px}
+#spacing input,#wallOption input{accent-color:var(--tea);margin:0;width:16px;height:16px;cursor:pointer}
 #count{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #panels{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(420px,1fr);gap:20px;align-items:start}
 .panel{padding:clamp(16px,1.6vw,24px);border-radius:15px;border:1px solid var(--line);background:var(--white);box-shadow:0 2px 5px #183c3110}
@@ -231,6 +232,8 @@ h1{font-size:16px}
 #hits.picking button:not([data-hit^=m]){cursor:copy}
 #callStatus,#prompt,#indicatorTools{background:#eaf3eb;color:#184d40;border-radius:8px;font-size:13px;padding:9px 11px;margin-top:12px;font-weight:530}
 #tilePanel #indicatorTools{flex-wrap:nowrap;padding:6px 9px;min-height:40px}
+#indicatorHelp{flex:1;color:var(--muted);font-size:12px}
+#wallOption{min-height:28px;padding-right:10px;border-right:1px solid #c5d9ce}
 #indicatorClear{color:#a33228;min-height:28px;min-width:28px}
 #prompt button{min-height:27px;font-size:12px;padding-inline:8px}
 #callStatus:empty{display:none}
@@ -307,8 +310,9 @@ h1{font-size:16px}
  #riverTools button{font-size:11px}
 }
 @media(max-width:680px){
- #spacing{font-size:12px;gap:4px;margin-right:4px}
- #spacing input{width:14px;height:14px}
+ #spacing,#wallOption{font-size:12px;gap:4px}
+ #spacing{margin-right:4px}
+ #spacing input,#wallOption input{width:14px;height:14px}
  #indicatorTools{font-size:12px}
 }
 @media(max-width:530px){

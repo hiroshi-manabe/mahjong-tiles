@@ -16,7 +16,9 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 Build a hand in **Flat** or **3D**. Turn off **Separate draw** to close the gap without rearranging the tiles. **Sort** then includes the draw. Turn the option back on to return that tile to the right.
 
-Choose **Dora indicators** above the tile palette and select up to five exposed tiles, including any kan indicators. For example, if the four of circles is showing, choose the four. The [3D example](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN) shows the five of circles sorted into the hand and the four displayed separately.
+Choose **Dora indicators** above the tile palette and select up to five tiles in reveal order. The [default view](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN) shows the four of circles as the indicator beside the hand, with the five of circles sorted into the hand.
+
+Turn on **Show wall** to place the indicators above the hand. The first indicator starts in the third stack from the left. Each additional indicator reveals the next tile to the right and removes one rinshan tile from the left. Compare the wall [before a kan](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN) and [after one kan](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY). **Tile backs** sets the color for the wall and closed kans.
 
 Choose **Add river** and enter up to 24 discards in order, six per row. Select a discard and choose **Sideways** to mark a riichi declaration. **Rotate river 180°** turns the entire arrangement, including the sideways tile. Hiding the river keeps your discards in the browser and omits them from PNGs and links created with **Share**.
 

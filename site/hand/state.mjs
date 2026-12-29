@@ -15,14 +15,14 @@ const hsTiles=(a,max)=>Array.isArray(a)&&a.length<=max
   &&Array.from(a).every(k=>k!==null&&hsCodes.includes(k));
 const hsLegacy=['hand','draw','melds','riichi','back','bg'];
 const hsRiver=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
-const hsCurrent=[...hsRiver,'separateDraw','drawIndex','indicators'];
+const hsCurrent=[...hsRiver,'separateDraw','drawIndex','indicators','indicatorWall'];
 export const riverLimit=24;
 export const indicatorLimit=5;
 
 // Upgrade validated hand1 and hand2 snapshots when opening them in the editor.
 export function withHandDefaults(v){
   return v==null?null:{view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null,
-    separateDraw:true,drawIndex:null,indicators:[],...v};
+    separateDraw:true,drawIndex:null,indicators:[],indicatorWall:false,...v};
 }
 
 function hsValidRiver(v){
@@ -33,7 +33,8 @@ function hsValidRiver(v){
 
 // Keep the draw's insertion point when switching back to a separate draw.
 function hsValidDisplay(v){
-  return typeof v.separateDraw==='boolean'&&hsTiles(v.indicators,indicatorLimit)
+  return typeof v.separateDraw==='boolean'&&typeof v.indicatorWall==='boolean'
+    &&hsTiles(v.indicators,indicatorLimit)
     &&(v.drawIndex===null||(v.draw!==null&&Number.isInteger(v.drawIndex)
       &&v.drawIndex>=0&&v.drawIndex<=v.hand.length));
 }
@@ -79,11 +80,12 @@ export function handFragment(v){
   if(!Object.hasOwn(v,'river'))return '#hand1='+out;
   // hand2 appends flags, discard count, one-based riichi position (0 for
   // none), and the discards in chronological order even when rotated.
-  const flags=(v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0)|(v.separateDraw===false?8:0);
+  const flags=(v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0)
+    |(v.separateDraw===false?8:0)|(v.indicatorWall?16:0);
   out+=hsAlphabet[flags]+hsAlphabet[v.river.length]
     +hsAlphabet[v.riverRiichi===null?0:v.riverRiichi+1]+v.river.map(tile).join('');
   if(!Object.hasOwn(v,'indicators'))return '#hand2='+out;
-  // hand3 adds the joined flag, one-based draw position (0 for default),
+  // hand3 adds joined draw and wall flags, one-based draw position (0 for default),
   // then an explicit count so truncated indicator lists fail validation.
   return '#hand3='+out+hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
     +hsAlphabet[v.indicators.length]+v.indicators.map(tile).join('');
@@ -114,7 +116,7 @@ export function parseHandFragment(hash){
   }else{
     if(pos+3>data.length)return null;
     const flags=data[pos++],length=data[pos++],riichi=data[pos++];
-    if(flags>(version===3?15:7)||length>riverLimit||riichi>length)return null;
+    if(flags>(version===3?31:7)||length>riverLimit||riichi>length)return null;
     v.view=flags&1?'3d':'flat';
     v.riverVisible=!!(flags&2);
     v.riverRotated=!!(flags&4);
@@ -125,6 +127,7 @@ export function parseHandFragment(hash){
       const index=data[pos++],count=data[pos++];
       if(count>indicatorLimit)return null;
       v.separateDraw=!(flags&8);
+      v.indicatorWall=!!(flags&16);
       v.drawIndex=index===0?null:index-1;
       v.indicators=take(count);
     }

@@ -1,4 +1,4 @@
-import {handLimit} from './state.mjs';
+import {handLimit,indicatorLimit} from './state.mjs';
 import {face,rowKeys} from './row.mjs';
 
 // Coordinates in the same 120 × 160 units as an upright tile SVG.
@@ -69,6 +69,29 @@ function riverLayout(model,slots,{depth,turned,edge}){
   return {w,h,pieces,hits};
 }
 
+// The two replacement stacks are drawn from the left, top tile first.
+// Count all revealed kan indicators, including other players' kans.
+function wallLayout({back,indicators},{depth,edge},slots){
+  const kans=indicators.length-1;
+  const scale=.75,w=tileW*scale,h=(depth+edge)*scale;
+  // In flat view a small offset keeps both layers visible.
+  const lift=(edge||24)*scale;
+  const pieces=[],hits=[];
+  const columns=2+indicatorLimit,first=Math.floor(kans/2);
+  for(let col=first;col<columns;col++){
+    const i=col-2;
+    const stacked=col*2>=kans;
+    const box={x:(col-first)*w,y:lift,w,h,angle:0};
+    pieces.push({...box,code:back,under:stacked});
+    if(!stacked)continue;
+    box.y=0;
+    pieces.push({...box,code:indicators[i]||back});
+    if(i>=0&&i<indicators.length)hits.push({...box,key:'i'+i});
+    if(slots&&i===indicators.length)hits.push({...box,key:'indicators'});
+  }
+  return {w:(columns-first)*w,fullWidth:columns*w,h:h+lift,pieces,hits};
+}
+
 // Only the editor reserves empty positions. Preview and PNGs use the compact row.
 export function diagram(model,{slots=false}={}){
   const solid=model.view==='3d',bounds=solid?solidBounds:flatBounds;
@@ -114,11 +137,11 @@ export function diagram(model,{slots=false}={}){
     hits.push({key:'m'+index,x:cursor,y:-h,w,h});
     cursor+=w;
   }
-  // Indicators lie face-up to the right. Keep the river and stick centered
-  // on the hand even when a kan adds another indicator.
+  // Single indicators sit to the right. The wall has its own row above.
   const handWidth=cursor;
+  const wall=model.indicatorWall&&model.indicators?.length?wallLayout(model,bounds,slots):null;
   let indicatorLabel;
-  if(model.indicators?.length){
+  if(!wall&&model.indicators?.length){
     const width=model.indicators.length*tileW;
     const labelWidth=208;
     if(cursor)cursor+=70;
@@ -136,10 +159,20 @@ export function diagram(model,{slots=false}={}){
   const river=model.riverVisible&&riverLayout(model,slots,bounds);
   const stickAbove=river&&model.river.length&&model.riverRotated;
   let top=Math.max(0,...hits.map(box=>-box.y));
-  const mid=(handWidth||cursor)/2;
+  let mid=(handWidth||cursor)/2;
   const stickWidth=396;
   const side=Math.max(model.riichi?stickWidth/2:0,river?river.w/2:0);
-  const left=Math.max(0,side-mid),width=left+Math.max(cursor,mid+side);
+  let left=Math.max(0,side-mid),width=left+Math.max(cursor,mid+side);
+  if(wall){
+    // Reserve the initial seven columns so the river and stick don't drift
+    // each time the outermost replacement stack disappears.
+    const reserve=handWidth?wall.fullWidth:wall.w;
+    const gap=side?56:0;
+    width=Math.max(handWidth,2*side+gap+reserve);
+    left=(width-handWidth)/2;
+    if(side)mid=Math.min(width/2,width-reserve-gap-side)-left;
+  }
+  const rowHeight=top;
   function addStick(){
     top+=stick+(top?26:0);
     pieces.push({code:'stick',angle:0,x:mid-stickWidth/2,y:-top,w:stickWidth,h:stick});
@@ -155,6 +188,15 @@ export function diagram(model,{slots=false}={}){
     hits.push(...river.hits);
   }
   if(model.riichi&&stickAbove)addStick();
+  if(wall){
+    top=Math.max(top,wall.h+(rowHeight?rowHeight+32:0));
+    for(const box of [...wall.pieces,...wall.hits]){
+      box.x+=width-left-wall.w;
+      box.y-=top;
+    }
+    pieces.push(...wall.pieces);
+    hits.push(...wall.hits);
+  }
   const pad=model.bg==='transparent'?6:32;
   const bottom=indicatorLabel?indicatorLabel.y+indicatorLabel.h:0;
   const boxes=[...pieces,...hits];

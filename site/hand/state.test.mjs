@@ -122,7 +122,7 @@ test('legacy snapshots upgrade to a flat hand with a separate draw and no river 
   const legacy=parseHandFragment('#hand1=AboHCBCDTPQbAWVXEkkk');
   const updated=withHandDefaults(legacy);
   assert.deepEqual(updated,{...sample,view:'flat',river:[],riverVisible:false,riverRotated:false,riverRiichi:null,
-    separateDraw:true,drawIndex:null,indicators:[]});
+    separateDraw:true,drawIndex:null,indicators:[],indicatorWall:false});
   assert.deepEqual(legacy,sample);
   assert.equal(withHandDefaults(null),null);
   assert.equal(handFragment(updated),'#hand3=AboHCBCDTPQbAWVXEkkkAAAAA');
@@ -170,7 +170,7 @@ test('the 3D example stores a rotated river and the position of the sideways dis
     river:parseRiverNotation('1z9m3z1p2s8p 9s7m6s3p4m9p')};
   assert.equal(handFragment(v),hash);
   assert.deepEqual(parseHandFragment(hash),v);
-  assert.deepEqual(withHandDefaults(v),{...v,separateDraw:true,drawIndex:null,indicators:[]});
+  assert.deepEqual(withHandDefaults(v),{...v,separateDraw:true,drawIndex:null,indicators:[],indicatorWall:false});
   assert.equal(v.river[v.riverRiichi],'4m');
   const upright={...v,riverRotated:false};
   assert.equal(handFragment(upright),'#hand2=AboHCBCDTPQbAWVXEkkkDMLeIgKVRcGZMDS');
@@ -224,7 +224,7 @@ test('hand3 preserves draw identity, joined position and all indicator codes',()
   for(const separateDraw of [true,false])for(const drawIndex of [null,0,4,old.hand.length]){
     for(const [i,k] of codes.entries()){
       const indicators=[k,...codes.slice(0,i%indicatorLimit)];
-      const v={...old,separateDraw,drawIndex,indicators};
+      const v={...old,separateDraw,drawIndex,indicators,indicatorWall:i%2===0};
       const hash=handFragment(v);
       assert.match(hash,/^#hand3=[A-Za-z0-9_-]+$/);
       assert.deepEqual(parseHandFragment(hash),v);
@@ -237,17 +237,31 @@ test('hand3 preserves draw identity, joined position and all indicator codes',()
   assert.deepEqual(parseHandFragment(handFragment(full)),full);
 });
 
+test('hand3 history preserves the wall setting and keeps existing indicator links unchanged',()=>{
+  const original='#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN';
+  const wall='#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN';
+  const first=parseHandFragment(original);
+  assert.equal(first.indicatorWall,false);
+  const shown={...first,indicatorWall:true};
+  const history=[first,shown,{...shown,indicators:['4p','5s']},{...shown,indicators:[]}];
+  const saved=history.map(handFragment);
+  assert.deepEqual(saved.slice(0,3),[original,wall,wall.slice(0,-2)+'CNY']);
+  assert.deepEqual(saved.map(hash=>withHandDefaults(parseHandFragment(hash))),history);
+  assert.equal(handFragment({...shown,indicatorWall:false}),original);
+  assert.equal(parseHandFragment('#hand2=AboHCBCDTPQbAWVXEkkkQAA'),null);
+});
+
 test('hand3 stores the maximum hand and rejects partial or malformed links',()=>{
   const v={...withHandDefaults(sample),hand:['1z'],draw:'0s-dotted',riichi:true,
     melds:Array.from({length:4},()=>({type:'ankan',from:'left',tiles:Array(4).fill('1m')})),
     view:'3d',riverVisible:true,riverRotated:true,river:codes.slice(0,riverLimit),riverRiichi:23,
-    separateDraw:false,drawIndex:1,indicators:['1m','0p','0s-dotted','4z','7z']};
+    separateDraw:false,drawIndex:1,indicators:['1m','0p','0s-dotted','4z','7z'],indicatorWall:true};
   const hash=handFragment(v);
   assert.equal(hash.length,7+60);
   assert.deepEqual(parseHandFragment(hash),v);
   for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
   const prefix='#hand3=AboHCBCDTPQbAWVXEkkk';
-  for(const tail of ['QAAAA','IAAJB0','IAAAA0','IAAABo','IAAAB_','IAAAGABCDEF']){
+  for(const tail of ['gAAAA','IAAJB0','IAAAA0','IAAABo','IAAAB_','IAAAGABCDEF']){
     assert.equal(parseHandFragment(prefix+tail),null);
   }
   assert.equal(parseHandFragment('#hand3=AooAAIAABA'),null);
@@ -258,11 +272,11 @@ test('hand3 rejects invalid presentation fields or draw positions',()=>{
   for(const fields of [{separateDraw:0},{drawIndex:'1'},{drawIndex:-1},{drawIndex:1.5},
     {drawIndex:8},{draw:null,drawIndex:0},{hand:null,drawIndex:0},{indicators:null},
     {indicators:[null]},{indicators:['8z']},{indicators:new Array(1)},{indicators:Array(6).fill('2m')},
-    {view:'bad'},{riverRiichi:0},{extra:0}]){
+    {indicatorWall:1},{indicatorWall:'false'},{indicatorWall:null},{view:'bad'},{riverRiichi:0},{extra:0}]){
     assert.equal(validHand({...v,...fields}),false);
     assert.equal(handFragment({...v,...fields}),null);
   }
-  for(const key of ['separateDraw','drawIndex','indicators']){
+  for(const key of ['separateDraw','drawIndex','indicators','indicatorWall']){
     const partial={...v};delete partial[key];
     assert.equal(validHand(partial),false);
   }

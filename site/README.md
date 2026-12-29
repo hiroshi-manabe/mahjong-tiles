@@ -63,7 +63,9 @@ Choose tiles to fill the highlighted position. After the concealed row fills, th
 
 **Separate draw** is on by default. Turn it off to close the gap. You can then move the draw through the row or use **Sort** to include it with the other tiles. Turn the option back on to put the same draw at the right. The editor remembers its position in the joined row.
 
-Choose **Dora indicators** and pick up to five tiles in reveal order. Enter each tile as shown on the wall. Select an indicator to change, move or remove it. Indicators are labeled separately in the PNG and do not count toward the hand limit.
+Choose **Dora indicators** and pick up to five tiles in reveal order. Enter each tile as shown on the wall. Select an indicator to change, move or remove it. By default, the indicators have a label beside the hand. They do not count toward the hand limit.
+
+**Show wall** places the indicators in a seven-stack diagram above the hand. The two stacks on the left hold the four rinshan tiles. Every indicator after the first removes one replacement tile, starting with the top of the leftmost stack. The number of revealed indicators accounts for kans by any player. The diagram omits tiles moved from the live wall to replenish the dead wall. You can select the next face-down tile to add an indicator. **Tile backs** controls the color of face-down tiles in the wall and closed kans.
 
 **Enter tiles** accepts strings such as `234m067p8s + 8s`. Use `m`, `p`, `s` and `z` for characters, circles, bamboo and honors. The honors run from east through north, then white, green and red. Use `0` for a red five and `0*` for a dotted red five. A plus separates the draw. One extra tile entered inline also becomes the draw. The entry leaves melds, the river and the riichi stick unchanged.
 
@@ -75,7 +77,7 @@ Select an existing meld to edit its tiles or change the direction of the call. C
 
 **Add river** opens an upright river above the hand. Pick tiles in discard order, use **Enter discards** for text input or try **Use example**. The river holds up to four rows of six tiles. Select a discard and choose **Sideways** to mark it. The marker moves with that tile when you reorder it. **Rotate river 180°** reverses the placement and orientation of all discards while keeping the input in chronological order. To append after a replacement, select **River** above the palette. **Hide river** preserves the river in local history. The PNG and links created with **Share** omit hidden discards.
 
-The PNG and the image-only preview omit empty positions and selection outlines. Both links use a `#hand3=` fragment that saves the draw position, spacing and indicators. Older `#hand1=` and `#hand2=` links open with a separate draw and no indicators. Add `view=image` to the query to show only the diagram. Anyone with the link can identify the draw and the concealed tiles in a closed kan. A shared hand opens separately from the saved hand until you choose **Import**.
+The PNG and the image-only preview omit empty positions and selection outlines. Both links use a `#hand3=` fragment that saves the draw position, spacing, indicators and wall setting. Older `#hand1=` and `#hand2=` links open with a separate draw and no indicators. Add `view=image` to the query to show only the diagram. Anyone with the link can identify the draw and the concealed tiles in a closed kan. A shared hand opens separately from the saved hand until you choose **Import**.
 
 Run `node --test site/hand/*.test.mjs` to check the layouts, notation and links. Run `node site/hand/build.mjs` for just the editor, or pass an output directory to create a standalone `index.html` with embedded artwork.
 

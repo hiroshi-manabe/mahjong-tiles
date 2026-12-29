@@ -22,11 +22,13 @@ const labels={
   separateDraw:['ツモ牌を離す','Separate draw'],
   separateHint:['オフにすると、ツモ牌も含めて理牌できます。','Turn off to include the draw when sorting.'],
   indicators:['ドラ表示牌','Dora indicators'],indicator:['ドラ表示牌','Dora indicator'],
+  indicatorWall:['牌山を表示','Show wall'],nextIndicator:['槓ドラ表示牌を追加','Add kan indicator'],
+  indicatorsOnly:['表示牌は手牌の右に並びます。','Indicators beside the hand'],
   indicatorHelp:['めくった牌を選びます。槓ドラを含めて5枚まで。','Choose the tiles turned face up. Add up to five, including kan indicators.'],
   indicatorFull:['5枚あります。表示牌を選ぶと差し替えられます。','All five indicators are in use. Select one to replace it.'],
   indicatorClear:['ドラ表示牌をすべて消去','Clear all dora indicators'],
   cancel:['キャンセル','Cancel'],blankDraw:['ツモ','Draw'],next:['次の牌を追加','Add the next tile'],
-  tiles:['牌の選択','Tiles'],calls:['副露・暗槓','Melds'],backs:['暗槓の背色','Kan backs'],bg:['PNGの背景','Background'],
+  tiles:['牌の選択','Tiles'],calls:['副露・暗槓','Melds'],backs:['牌の背色','Tile backs'],bg:['PNGの背景','Background'],
   countHint:['槓子は3枚として数えます。','Each kan counts as three tiles.'],
   transparent:['透明','Transparent'],felt:['緑の卓','Felt'],white:['白','White'],yellow:['黄','Yellow'],blue:['青','Blue'],green:['緑','Green'],sky:['水色','Sky blue'],black:['黒','Black'],
   earlier:['左へ移動','Move left'],later:['右へ移動','Move right'],remove:['削除','Remove'],toDraw:['ツモ牌にする','Set as draw'],toHand:['手牌に戻す','Return to hand'],
@@ -184,6 +186,10 @@ function draw(canvas,layout,bg='transparent'){
     c.save();c.translate(x+w/2,y+h/2);c.rotate(angle*Math.PI/2);
     const a=angle%2?h:w,b=angle%2?w:h;
     c.drawImage(img,-a/2,-b/2,a,b);
+    if(box.under){
+      // Shade the exposed lip of a lower tile in the flat diagram.
+      c.fillStyle='#12291f44';c.beginPath();c.roundRect(-a/2,-b/2,a,b,9);c.fill();
+    }
     c.restore();
   }
   if(layout.indicatorLabel){
@@ -207,6 +213,10 @@ function meldCanvas(container,group,back){
   return info;
 }
 let paintRevision=0;
+function rinshanStatus(v){
+  const remaining=indicatorLimit-v.indicators.length;
+  return lang==='ja'?'嶺上牌 残り'+remaining+'枚':'Rinshan tiles left · '+remaining;
+}
 function paint(){
   const revision=++paintRevision;
   const v=current(),output=diagram(v),layout=diagram(v,{slots:true});
@@ -232,6 +242,7 @@ function paint(){
   const row=v.separateDraw?v:{hand:rowKeys(v).map(k=>tileAt(k))};
   $('art').setAttribute('aria-label',[handNotation(row),...v.melds.map(g=>t(g.type)+' '+g.tiles.join(' ')),
     v.indicators.length?t('indicators')+' '+handNotation({hand:v.indicators}):'',
+    v.indicators.length&&v.indicatorWall?rinshanStatus(v):'',
     v.riichi?t('riichiStick'):'',
     v.riverVisible&&v.river.length?t('river')+' '+handNotation({hand:v.river}):''].filter(Boolean).join(' · '));
   if(viewOnly)return;
@@ -249,7 +260,7 @@ function paint(){
       if(key==='draw')element('span',btn).textContent=t('blankDraw');
       else if(key==='river'||+key.slice(5)===v.hand.length)btn.innerHTML=symbol('add');
     }
-    tip(btn,group?t(v.melds[index].type)+' · '+t('editMeld'):slot?t('next'):caption(key));
+    tip(btn,group?t(v.melds[index].type)+' · '+t('editMeld'):slot?t('next'):key==='indicators'?t('nextIndicator'):caption(key));
     if(isMovableTile(key)||group||isDiscard(key)||isIndicator(key)){
       btn.draggable=true;
       btn.ondragstart=e=>e.dataTransfer.setData('text/plain',key);
@@ -298,9 +309,11 @@ function refreshSelection(){
   $('handTarget').textContent=t('append')+' '+v.hand.length+'/'+limit;
   $('drawTarget').textContent=t('draw')+' '+Number(!!v.draw)+'/1';
   $('indicatorTarget').textContent=t('indicators')+(v.indicators.length?' '+v.indicators.length:'');
-  $('indicatorTools').hidden=!addingIndicator;
-  $('indicatorHelp').textContent=t(v.indicators.length===indicatorLimit?'indicatorFull':'indicatorHelp');
-  $('indicatorClear').hidden=!v.indicators.length;
+  $('indicatorTools').hidden=!addingIndicator&&!v.indicators.length;
+  $('indicatorWall').checked=v.indicatorWall;
+  $('indicatorHelp').textContent=v.indicatorWall&&v.indicators.length?rinshanStatus(v):
+    t(!addingIndicator?'indicatorsOnly':v.indicators.length===indicatorLimit?'indicatorFull':'indicatorHelp');
+  $('indicatorClear').hidden=!v.indicators.length||!(addingIndicator||onIndicator);
   $('riverTarget').textContent=t('river')+' '+v.river.length;
   const target=onRiver?'river':onIndicator?'indicators':onHand||which==='add'&&next!=='draw'?'add':next;
   for(const b of $('targets').children){
@@ -547,6 +560,7 @@ function remove(){
 $('remove').onclick=remove;
 for(const b of $('targets').children)b.onclick=()=>select(b.dataset.target);
 $('indicatorClear').onclick=()=>change(v=>v.indicators=[],'indicators');
+$('indicatorWall').onchange=()=>change(v=>v.indicatorWall=$('indicatorWall').checked,which);
 $('riverToggle').onclick=()=>change(v=>v.riverVisible=!v.riverVisible,current().riverVisible?'add':'river');
 $('riverRotate').onclick=()=>change(v=>v.riverRotated=!v.riverRotated,which);
 $('riverClear').onclick=()=>change(v=>{v.river=[];v.riverRiichi=null},'river');
@@ -559,7 +573,7 @@ $('markRiichi').onclick=()=>change(v=>{
 $('riichi').onclick=()=>change(v=>v.riichi=!v.riichi,which);
 $('separateDraw').onchange=()=>change(v=>v.separateDraw=$('separateDraw').checked,which);
 $('sort').onclick=()=>change(sortRow);
-$('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view,separateDraw:v.separateDraw}));
+$('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view,separateDraw:v.separateDraw,indicatorWall:v.indicatorWall}));
 $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
 function openNotation(river){
   const v=current(),limit=handLimit(v.melds.length);
