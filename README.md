@@ -36,12 +36,12 @@ Save a PNG with a transparent, felt or white background. Editor and image-only l
 
 Open an image to preview the full-resolution PNG. For transparent images you can switch to a dark background. The preview backdrop stays out of the file.
 
-| [At the table](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#table) | [Backgrounds and frames](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#backgrounds) | [Cutouts](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#cutouts) | [Puzzles and examples](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#examples) |
+| [At the table](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#table) | [Backgrounds and frames](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#backgrounds) | [Cutouts](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#cutouts) | [Hands & table layouts](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=en#examples) |
 | --- | --- | --- | --- |
-| [![Dora close-up](scenes/dora.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=dora) | [![Tile mosaic](scenes/mosaic.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/mosaic.png) | [![Three dragons](scenes/dragons.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=dragons) | [![What would you discard?](scenes/puzzle.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=puzzle) |
-| Six views including riichi, dora and a portrait scene | Eight backgrounds including two transparent overlays and a seamless pattern | Six groups of tiles with dragons, winds, red fives and accessories | A discard puzzle, Seven Pairs and Thirteen Orphans |
+| [![Dora close-up](scenes/dora.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=dora) | [![Tile mosaic](scenes/mosaic.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/mosaic.png) | [![Three dragons](scenes/dragons.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=dragons) | [![Hand and Four Rivers](scenes/puzzle.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en&scene=puzzle) |
+| Six views including riichi, dora and a portrait scene | Eight backgrounds including two transparent overlays and a seamless pattern | Six groups of tiles with dragons, winds, red fives and accessories | Hand and Four Rivers, Seven Pairs and Thirteen Orphans |
 
-Download any of the 23 PNGs. **Edit** opens the 21 scenes with replaceable tiles. The tile mosaic and seamless pattern are download-only. In the discard puzzle, change the 14-tile hand, all four rivers and the dora indicator individually. **Enter tiles** replaces just the hand in one step.
+Download any of the 23 PNGs. **Edit** opens the 21 scenes with replaceable tiles. The tile mosaic and seamless pattern are download-only. **Hand and Four Rivers** has a 14-tile hand, nine discards per player and one dora indicator. You can replace any of these tiles individually or use **Enter tiles** to replace just the hand in one step.
 
 In the editor, select a tile in the image or tray. Toggle **Face down** to hide or reveal it, including loose tiles that start face down. You can replace the selected tile, rotate it by 180°, and save the result as a PNG.
 

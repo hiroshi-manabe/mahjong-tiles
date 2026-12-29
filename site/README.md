@@ -30,11 +30,11 @@ The homepage features four images. The gallery, homepage and [scene editor](http
 | At the table | `dora`, `riichi`, `scatter`, `river`, `win`, `portrait` |
 | Backgrounds and frames | `headline`, `frame`, `foreground`, `background`, `overlay`, `vertical` |
 | Cutouts | `dragons`, `winds`, `reds`, `dice`, `sticks`, `chips` |
-| Puzzles and examples | `puzzle`, `pairs`, `orphans` |
+| Hands & table layouts | `puzzle`, `pairs`, `orphans` |
 
 The tile mosaic and seamless pattern are direct downloads. Both overlays, all six cutouts and the two winning examples keep their transparent backgrounds on export.
 
-In scenes with discards, the buttons above the tray select a river, the foreground hand or the dora indicator when available. Shuffling mixes visible discards only. In the discard puzzle, **Enter tiles** replaces the first 14 tiles while keeping the four rivers and indicator. This is an illustration with fixed positions. The author chooses a plausible arrangement.
+In scenes with discards, the buttons above the tray select a river, the foreground hand or the dora indicator when available. Shuffling mixes visible discards only. In **Hand and Four Rivers** (`puzzle`), each river has nine fixed positions. **Enter tiles** replaces the 14-tile hand and leaves all four rivers and the indicator unchanged.
 
 Select a tile in the image or tray. Toggle **Face down** to hide or reveal its face without changing its rotation. Loose face-down tiles in `scatter`, `background`, `headline` and `frame` each have a preset face. You can also choose a replacement directly to reveal the new face. Shuffling leaves hidden tiles in place. Entering a complete hand or choosing a preset in `win` and `foreground` changes the faces but keeps the same positions hidden.
 

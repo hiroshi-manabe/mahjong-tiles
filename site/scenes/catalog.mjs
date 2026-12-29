@@ -27,8 +27,8 @@ export const sections=[
     {key:'sticks',en:'Tiles and sticks',ja:'牌と点棒',count:3,start:2,alpha:true},
     {key:'chips',en:'Tiles and chips',ja:'牌とチップ',count:2,start:2,alpha:true}
   ]},
-  {key:'examples',en:'Puzzles & examples',ja:'問題・解説',items:[
-    {key:'puzzle',en:'What would you discard?',ja:'何切るの卓',count:51,start:14},
+  {key:'examples',en:'Hands & table layouts',ja:'牌姿・局面',items:[
+    {key:'puzzle',en:'Hand and Four Rivers',ja:'手牌と四家の河',count:51,start:14},
     {key:'pairs',en:'Seven Pairs',ja:'七対子',count:14,start:14,alpha:true},
     {key:'orphans',en:'Thirteen Orphans',ja:'国士無双',count:14,start:14,alpha:true}
   ]}

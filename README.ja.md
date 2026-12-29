@@ -36,12 +36,12 @@
 
 ギャラリーで画像を選ぶと、原寸のPNGを読み込んで拡大表示します。透過素材は暗い背景でも確認できます。背景の市松模様は保存されません。
 
-| [卓上風景](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#table) | [背景・フレーム](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#backgrounds) | [透過カット](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#cutouts) | [問題・解説](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#examples) |
+| [卓上風景](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#table) | [背景・フレーム](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#backgrounds) | [透過カット](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#cutouts) | [牌姿・局面](https://hiroshi-manabe.github.io/mahjong-tiles/gallery/?lang=ja#examples) |
 | --- | --- | --- | --- |
-| [![ドラ表示牌のアップ](scenes/dora.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=dora) | [![牌の総柄](scenes/mosaic.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/mosaic.png) | [![三元牌](scenes/dragons.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=dragons) | [![何切るの卓](scenes/puzzle.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=puzzle) |
-| リーチの一打、ドラ表示牌、縦長の卓上など6点 | 縦横の透過フレーム、繰り返せる総柄など8点 | 三元牌、風牌、赤五三種、牌と小物など6点 | 何切るの卓、七対子、国士無双の3点 |
+| [![ドラ表示牌のアップ](scenes/dora.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=dora) | [![牌の総柄](scenes/mosaic.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/mosaic.png) | [![三元牌](scenes/dragons.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=dragons) | [![手牌と四家の河](scenes/puzzle.webp)](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=ja&scene=puzzle) |
+| リーチの一打、ドラ表示牌、縦長の卓上など6点 | 縦横の透過フレーム、繰り返せる総柄など8点 | 三元牌、風牌、赤五三種、牌と小物など6点 | 手牌と四家の河、七対子、国士無双の3点 |
 
-全23点のPNGをダウンロードできます。牌の総柄とシームレス背景を除く21点は「編集」から牌を差し替えられます。「何切るの卓」では手牌14枚、4人の河、ドラ表示牌を個別に編集できます。「手牌を入力」で手牌だけをまとめて変更できます。
+全23点のPNGをダウンロードできます。牌の総柄とシームレス背景を除く21点は「編集」から牌を差し替えられます。「手牌と四家の河」では、手牌14枚、四家の捨て牌（各9枚）、ドラ表示牌1枚をそれぞれ差し替えられます。「手牌を入力」で手牌だけをまとめて変更できます。
 
 エディターで画像かその下の一覧から牌を選ぶと、差し替えや180°回転ができます。**「裏向き」** で表と裏を切り替えられます。最初から裏向きで散らばっている牌も、選んで「裏向き」を解除すると表になります。編集した画像はPNGで保存できます。
 

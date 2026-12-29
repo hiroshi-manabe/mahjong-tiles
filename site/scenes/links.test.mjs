@@ -72,7 +72,7 @@ test('all gallery downloads and featured editor links have matching assets',()=>
   }
 });
 
-test('bulk hand entry in the discard puzzle ends before the rivers and dora',()=>{
+test('bulk entry in Hand and Four Rivers preserves the river and dora slots',()=>{
   const {items}=layouts.puzzle;
   assert.equal(items.filter(s=>s.group==='near').length,14);
   assert.ok(items.slice(0,14).every(s=>s.group==='near'));

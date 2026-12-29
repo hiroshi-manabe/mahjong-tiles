@@ -37,7 +37,7 @@ export async function build({out}){
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mahjong image gallery · Mahjong Tiles</title>
-<meta name="description" content="Download Japanese mahjong table scenes, transparent cutouts, puzzles, patterns and overlays as PNGs or edit the tiles online.">
+<meta name="description" content="Download Japanese mahjong table scenes, transparent cutouts, hand layouts, patterns and overlays as PNGs or edit the tiles online.">
 <style>${local('style.css')}</style>
 </head><body>
 <main>
