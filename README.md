@@ -16,7 +16,11 @@ Open a preview and select a tile in the image or tray. Toggle **Face down** to h
 
 Choose yellow, blue, green, sky blue or black under **Back color**. The color applies to all backs and side bands in the scene, including the fixed tile walls.
 
-The editor saves each scene automatically in this browser. Reload the page or reopen the [editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) to resume with your edits, selection and undo history intact. **Reset** restores the current scene. To share your image, save or copy the PNG. The link only selects a scene.
+The editor saves each scene automatically in this browser. Reload the page or reopen the [editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) to resume with your edits, selection and undo history intact. **Reset** restores the current scene.
+
+Use the expand icon beside the eye to preview the image. Click, tap or press Esc to return. **Share** gives you two links to the current arrangement. Try this Big Three Dragons hand with blue backs in the [editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?scene=win#v1=EQECAw4iIiIjIyMkJCQO) or [as an image](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?scene=win&view=image#v1=EQECAw4iIiIjIyMkJCQO).
+
+Shared edits stay separate until you choose **Import into my editor**. Both links include the identities of face-down tiles. To keep those secret, share a PNG.
 
 ### With a tile wall
 

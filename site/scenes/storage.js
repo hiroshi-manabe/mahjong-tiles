@@ -10,10 +10,11 @@ function makeSceneStorage({scenes,picker,colors},onFailure){
     catch{return null}
   }
   function write(key,value){
-    try{localStorage.setItem(prefix+key,JSON.stringify(value))}
+    try{localStorage.setItem(prefix+key,JSON.stringify(value));return true}
     catch{
       // Editing and exporting still work if storage is blocked or full.
       if(!warned){warned=true;onFailure()}
+      return false;
     }
   }
   function startingScene(requested){
@@ -50,7 +51,7 @@ function makeSceneStorage({scenes,picker,colors},onFailure){
   function saveEdits(id,{step,history}){
     const entries=history.map(({hand,focus,turned,down,color})=>
       ({hand,focus,turned:[...turned],down:[...down],color}));
-    write(id,{layout:layout(id),step,history:entries});
+    return write(id,{layout:layout(id),step,history:entries});
   }
   return {historyLimit,startingScene,restore,saveView,saveEdits,remember:id=>write('last',id)};
 }

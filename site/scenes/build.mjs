@@ -77,14 +77,14 @@ export async function build({root,out}){
       backs:await data(key+'-backs.webp'),bodies:await data(key+'-bodies.png'),
       resin:await data(key+'-resin.webp')};
   }
-  const [html,css,renderer,storage,editor]=await Promise.all(
-    ['editor.html','editor.css','renderer.js','storage.js','editor.js'].map(text));
+  const [html,css,renderer,storage,links,editor]=await Promise.all(
+    ['editor.html','editor.css','renderer.js','storage.js','links.js','editor.js'].map(text));
   const options=items=>items.map(({key})=>
     `<button data-scene="${key}"><img alt="" src="${key}.webp"><span data-t="${key}"></span></button>`).join('');
   const page=html.replace('@@TABLES@@',()=>options(scenes))
     .replace('@@BACKGROUNDS@@',()=>options(backgrounds)).replace('@@STYLE@@',()=>css)
     .replace('@@DATA@@',()=>JSON.stringify(assets).replaceAll('<','\\u003c'))
-    .replace('@@APP@@',()=>[renderer,storage,editor].join('\n'));
+    .replace('@@APP@@',()=>[renderer,storage,links,editor].join('\n'));
   assert(!/@@[A-Z]+@@/.test(page));
   await writeFile(join(target,'index.html'),page);
 }

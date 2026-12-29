@@ -179,7 +179,7 @@ html[lang=en] #selection{font-size:13px}
   #reset{margin-left:0;padding:0}
   #sceneTitle{min-width:0}
 }
-@container (max-width:620px){
+@container (max-width:655px){
   .tools{flex-wrap:wrap;row-gap:7px}
   .turns{order:3;width:100%}
   .turns button{flex:1;min-height:32px;font-size:12px}
@@ -204,3 +204,56 @@ html[lang=en] #selection{font-size:13px}
   #backColors img{width:13px}
   html[lang=en] #backLabel{white-space:normal;max-width:3.6em}
 }
+
+/* Sharing */
+#shareDialog{width:min(495px,94vw);padding:19px 23px 22px}
+.share-heading,.link-heading,.link-field,#sharedBar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#shareHeading{font-size:20px}
+#shareDialog section{margin-top:15px;padding-top:16px;border-top:1px solid var(--line)}
+.link-heading label{font-weight:650;font-size:16px}
+.link-heading a,#sharedBar a,#linkError a{color:var(--dark);font-size:13px;font-weight:550;text-underline-offset:3px}
+.link-heading a{display:flex;gap:5px;align-items:center;text-decoration:none}
+.link-heading a:hover{text-decoration:underline}
+.link-heading svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.link-field input{min-width:0;height:40px;padding:0 10px;font:13px/1.4 ui-monospace,monospace;color:#31574d;background:#f5f7f3;text-overflow:ellipsis}
+.link-field button{flex:none}
+.link-field button svg{width:16px}
+#shareDialog section p{margin:4px 0 11px;font-size:13px}
+#shareNote{margin:16px 0 0;padding:10px 12px;background:#fbf1d6;border-radius:7px;color:#72511a;font-size:13px}
+#linkStatus{margin:13px 0 0;text-align:center;font-weight:600;color:var(--dark)}
+#linkStatus:empty{display:none}
+#sharedBar{padding:11px clamp(16px,3vw,48px);max-width:1570px;margin:auto;background:#e0eee6;flex-wrap:wrap;font-size:14px}
+#sharedBar strong{margin-right:14px}
+#sharedBar span{font-size:13px}
+#sharedBar .actions{gap:15px;flex-wrap:wrap}
+#sharedBar button{min-height:34px;font-size:13px}
+#sceneMenu[inert] summary{cursor:default;background:none;border-color:transparent;padding-left:0}
+#sceneMenu[inert] summary svg{display:none}
+#linkError{margin:12vh auto;padding:20px;text-align:center}
+@media(max-width:580px){
+  #share{padding:0;width:33px}
+  #share span{display:none}
+  #sharedBar{padding:9px 12px;gap:7px}
+  #sharedBar strong,#sharedBar span{display:block}
+  #sharedBar .actions{justify-content:space-between;width:100%}
+  #shareDialog{padding:14px 16px 20px}
+  .link-heading label{font-size:14px}
+  .link-heading a{font-size:12px}
+  .link-field{gap:6px}
+  .link-field input{font-size:16px}
+  .link-field button{min-height:40px}
+}
+@media(max-width:380px){#thumbnail{display:none}}
+@media(max-width:355px){#share{width:30px}}
+/* The same fitted canvas serves the temporary preview and image-only links. */
+#exitPreview{display:none}
+html[data-display] :is(.mt-nav,header,#sharedBar,#toast),
+html[data-display=invalid] main,
+html[data-display] :is(.picker,.left>:not(.stage),#targets){display:none}
+html[data-display]:not([data-display=invalid]),
+html[data-display]:not([data-display=invalid]) body{overflow:hidden;background:#0a1715}
+html[data-display] main{padding:0;margin:0}
+html[data-display] .left{container-type:normal;margin:0}
+html[data-display] .stage{position:fixed;inset:0;width:100%;height:100%;background:#0a1715;border-radius:0}
+html[data-display] #scene{object-fit:contain}
+html[data-display=preview] #exitPreview{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:zoom-out;outline:none}

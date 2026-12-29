@@ -29,6 +29,7 @@ SOFTWARE.
 <meta name="color-scheme" content="light">
 <title>Mahjong Tiles · Scene editor</title>
 <meta name="description" content="Download seven mahjong scenes or replace tiles in your browser and save a full-resolution PNG.">
+<script>if(new URLSearchParams(location.search).get('view')==='image')document.documentElement.dataset.display='image';</script>
 <style>@@STYLE@@</style>
 </head>
 <body>
@@ -41,15 +42,24 @@ SOFTWARE.
 <symbol id="turnIcon" viewBox="0 0 24 24"><path d="M3 14a9 9 0 1 1 18 0m-4-4 4 4 2-5"/><path d="M7 19h10"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="editIcon" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7l-4-4L5 15z"/></symbol>
+<symbol id="shareIcon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="12" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></symbol>
+<symbol id="expandIcon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="externalIcon" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 9 15M10 5H4v15h15v-6"/></symbol>
 </svg>
 <header><div class="bar">
 <h1 data-t="title"></h1>
 <div class="actions">
 <a id="source" href="scatter.png" download data-t="source"></a>
+<button id="share" class="btn" aria-haspopup="dialog" disabled><svg aria-hidden="true"><use href="#shareIcon"/></svg><span data-t="share"></span></button>
 <button id="copy" class="btn" hidden><svg><use href="#copyIcon"/></svg><span class="extra" data-t="copy"></span></button>
 <button id="export" class="btn primary" disabled><svg><use href="#download"/></svg><span data-t="download"></span></button>
 </div>
 </div></header>
+<aside id="sharedBar" hidden>
+<div><strong data-t="sharedTitle"></strong><span data-t="sharedHint"></span></div>
+<div class="actions"><a href="./" data-t="myEditor"></a><button id="importScene" class="btn primary" data-t="importScene" disabled></button></div>
+</aside>
+<div id="linkError" role="alert" hidden><p data-t="badLink"></p><a href="./" data-t="myEditor"></a></div>
 <main>
 <section class="left">
 <div class="tools">
@@ -66,6 +76,7 @@ SOFTWARE.
 </div>
 <div class="row">
 <button id="visibility" class="icon eye"><svg><use href="#eyeIcon"/><path class="strike" d="m3 3 18 18"/></svg></button>
+<button id="preview" class="icon" disabled><svg aria-hidden="true"><use href="#expandIcon"/></svg></button>
 <button class="icon" id="undo" disabled><svg><use href="#undoIcon"/></svg></button>
 <button class="icon" id="redo" disabled><svg><use href="#undoIcon"/></svg></button>
 <button class="icon" id="reset" disabled><svg><use href="#resetIcon"/></svg><span class="extra" data-t="reset"></span></button>
@@ -75,6 +86,7 @@ SOFTWARE.
 <canvas id="scene" width="1920" height="1280" aria-label="Mahjong"></canvas>
 <svg id="targets" preserveAspectRatio="none" viewBox="0 0 1920 1280" aria-hidden="true"></svg>
 <div id="loading" data-t="load"></div>
+<button id="exitPreview"></button>
 </div>
 <div class="back-row">
 <span id="backLabel" data-t="backColor"></span>
@@ -92,6 +104,24 @@ SOFTWARE.
 </section>
 </main>
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="shareDialog" aria-labelledby="shareHeading">
+<div class="share-heading">
+<h2 id="shareHeading" data-t="shareHeading"></h2>
+<button id="closeShare" class="icon" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+</div>
+<section>
+<div class="link-heading"><label for="editLink" data-t="editLink"></label><a id="openEditLink" target="_blank" rel="noopener"><span data-t="openLink"></span><svg aria-hidden="true"><use href="#externalIcon"/></svg></a></div>
+<p data-t="editLinkHint"></p>
+<div class="link-field"><input id="editLink" readonly dir="ltr"><button id="copyEditLink" class="btn primary"><svg aria-hidden="true"><use href="#copyIcon"/></svg><span data-t="copyLink"></span></button></div>
+</section>
+<section>
+<div class="link-heading"><label for="imageLink" data-t="imageLink"></label><a id="openImageLink" target="_blank" rel="noopener"><span data-t="openLink"></span><svg aria-hidden="true"><use href="#externalIcon"/></svg></a></div>
+<p data-t="imageLinkHint"></p>
+<div class="link-field"><input id="imageLink" readonly dir="ltr"><button id="copyImageLink" class="btn primary"><svg aria-hidden="true"><use href="#copyIcon"/></svg><span data-t="copyLink"></span></button></div>
+</section>
+<p id="shareNote" data-t="shareNote"></p>
+<p id="linkStatus" role="status"></p>
+</dialog>
 <dialog id="notation">
 <form id="editForm">
 <h2 data-t="notation"></h2><p data-t="notationHelp"></p>

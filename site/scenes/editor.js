@@ -5,9 +5,28 @@ const assets = JSON.parse($('data').textContent);
 $('data').remove();
 const {scenes,names,picker,colors}=assets;
 const renderer=makeRenderer(assets,$('scene'));
-let language=document.documentElement.lang;
+const links=makeSceneLinks(scenes);
+const requested=new URLSearchParams(location.search).get('scene');
+const root=document.documentElement;
+const imageOnly=root.dataset.display==='image';
+const incoming=links.decode(requested,location.hash);
+let shared=!!incoming;
+let language=root.lang;
 const messages = {
   brand:['麻雀牌','Mahjong Tiles'], title:['麻雀素材エディター','Scene editor'], source:['元のPNG','Original PNG'], copy:['コピー','Copy image'],download:['PNGを保存','Save PNG'],
+  share:['共有','Share'],shareHeading:['この場面を共有','Share this scene'],closeShare:['閉じる','Close'],
+  editLink:['編集用リンク','Editor link'],editLinkHint:['同じ牌の配置を開いて、編集できます。','Open this arrangement in the editor and make changes.'],
+  imageLink:['画像表示用リンク','Image-only link'],imageLinkHint:['操作ボタンや選択枠を隠して画像だけを表示します。','Show just the image, without controls or selection outlines.'],
+  openLink:['別タブで開く','Open in new tab'],copyLink:['コピー','Copy'],
+  editCopied:['編集用リンクをコピーしました','Editor link copied'],imageCopied:['画像表示用リンクをコピーしました','Image-only link copied'],
+  shareNote:['どちらのリンクにも裏向きの牌の絵柄が含まれます。','Both links include the identities of face-down tiles.'],
+  manualCopy:['選択されたリンクをコピーしてください。','Copy the selected link manually.'],
+  preview:['画像表示','Preview image'],exitPreview:['編集に戻る（クリック・タップ・Esc）','Return to editing with a click, tap or Esc'],
+  sharedTitle:['共有された場面','Shared scene'],sharedHint:['取り込むまでは自分の保存内容に影響しません。','Your saved scene is unchanged until you import.'],
+  myEditor:['自分の編集に戻る','My editor'],importScene:['自分の編集に取り込む','Import into my editor'],
+  imported:['取り込みました。「元に戻す」で以前の状態に戻せます。','Scene imported. Use Undo to restore your previous arrangement.'],
+  sharedFail:['画像を読み込めませんでした。ページを再読み込みしてください。','Could not load this scene. Reload the page to try again.'],
+  badLink:['共有リンクが無効です。リンクをもう一度確認してください。','This scene link is invalid or incomplete.'],
   undo:['元に戻す','Undo'],redo:['やり直す','Redo'],reset:['初期状態に戻す','Reset'],preset:['手牌の例','Example hands'],
   turnTile:['選択牌を180°','Tile 180°'],
   faceDown:['裏向き','Face down'],conceal:['選択した牌を裏向きにする','Turn the selected tile face down'],reveal:['選択した牌を表向きにする','Turn the selected tile face up'],
@@ -40,10 +59,11 @@ for(const [id,scene] of Object.entries(scenes)){
   const start=scene.initial;
   scene.initialDown=new Set(scene.items.flatMap((s,i)=>s.down?[i]:[]));
   states[id]={initial,start,current:start,outlined:true,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,color:'yellow'}]};
-  storage.restore(id,states[id]);
+  if(!shared&&!imageOnly&&!location.hash)storage.restore(id,states[id]);
 }
 let mode,state,slots,current,active,hover,timeout,ready=false,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
+const readyControls=['share','preview','importScene','export','copy'].map($);
 const snapshot=()=>state.history[state.step];
 const currentHand=()=>snapshot().hand;
 const hands={
@@ -89,7 +109,7 @@ function hint(i){
 }
 function select(i,outlined=true){
   state.current=current=i;state.outlined=outlined;
-  storage.saveView(mode,state);
+  if(!shared)storage.saveView(mode,state);
   sync();
 }
 function bind(el,i){
@@ -211,9 +231,14 @@ function locale(lang){
   language=lang;
   document.documentElement.lang=lang;document.title=t('title')+' · '+t('brand');
   for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);
-  for(const id of ['undo','redo','reset','copy','preset','strip','tabs','seats','rotateTile'])label($(id),t(id));
+  for(const id of ['undo','redo','reset','copy','preset','strip','tabs','seats','rotateTile','preview','exitPreview','share','closeShare'])label($(id),t(id));
   if(mode)updateLabels();
   label($('codes'),t('notation'));
+  for(const kind of ['Edit','Image']){
+    const name=t(kind.toLowerCase()+'Link');
+    label($('copy'+kind+'Link'),t('copyLink')+' · '+name);
+    label($('open'+kind+'Link'),t('openLink')+' · '+name);
+  }
   for(const [k,b] of choices)label(b,tileName(k));
   $('preset').replaceChildren();
   for(const k of [...Object.keys(hands),'custom']){
@@ -226,8 +251,12 @@ function paint(){
 }
 async function openScene(key){
   const rev=++generation;
-  ready=false;mode=key;state=states[mode];current=state.current;
-  storage.remember(mode);
+  ready=false;mode=key;
+  if(!shared){
+    state=states[mode];
+    storage.remember(mode);
+  }
+  current=state.current;
   const m=scenes[mode];slots=m.items;
   window.mahjongPage.select({scene:mode});
   document.querySelector('main').className=mode+(m.hand?' hand':'');
@@ -239,7 +268,7 @@ async function openScene(key){
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.scene===mode));
   stage.style.aspectRatio=m.width+' / '+m.height;
   stage.setAttribute('aria-busy','true');
-  $('export').disabled=$('copy').disabled=true;
+  for(const button of readyControls)button.disabled=true;
   $('targets').setAttribute('viewBox','0 0 '+m.width+' '+m.height);
   $('loading').hidden=false;$('loading').dataset.t='load';$('loading').textContent=t('load');
   targets();updateLabels();sync();
@@ -247,31 +276,45 @@ async function openScene(key){
     if(!await renderer.setup(m)||rev!==generation)return;
     ready=true;paint();
     $('loading').hidden=true;stage.setAttribute('aria-busy','false');
-    $('export').disabled=$('copy').disabled=false;
+    for(const button of readyControls)button.disabled=false;
   }catch(err){
     if(rev!==generation)return;
-    ready=false;console.error(err);$('loading').dataset.t='fail';$('loading').textContent=t('fail');
+    ready=false;console.error(err);
+    const message=shared?'sharedFail':'fail';
+    $('loading').dataset.t=message;$('loading').textContent=t(message);
   }
 }
-// Orientation and visibility belong to positions, including when loading a
-// whole hand. Never mutate the sets shared by earlier undo entries.
+function saveChanges(){
+  if(!shared)return storage.saveEdits(mode,state);
+  // Keep edits to the shared copy in this tab's URL, away from autosaves.
+  try{
+    history.replaceState(null,'',links.encode(mode,snapshot()));
+    window.mahjongPage.refreshNav();
+  }catch{ /* The Share dialog still generates a fresh link. */ }
+}
+// History entries may share immutable hands and sets. Only copy the
+// previous entry to record where Undo should restore the selection.
+function appendEdit(target,entry){
+  const {history,step}=target;
+  history[step]={...history[step],focus:target.current};
+  history.length=step+1;
+  history.push(entry);
+  if(history.length>storage.historyLimit)history.shift();
+  target.step=history.length-1;
+}
 function commit(hand,i,changes={}){
   const prev=snapshot();
   const {turned,down,color}={...prev,...changes};
   if(color===prev.color&&turned===prev.turned&&down===prev.down&&hand.join()===prev.hand.join()){select(i);return}
-  const {history,step}=state;
-  history[step].focus=current;
-  history.length=step+1;history.push({hand,focus:i,turned,down,color});
-  if(history.length>storage.historyLimit)history.shift();
-  state.step=history.length-1;
-  storage.saveEdits(mode,state);
+  appendEdit(state,{hand,focus:i,turned,down,color});
+  saveChanges();
   select(i,prev.color!==color&&i===current?state.outlined:true);
   paint();
 }
 function move(d){
   if(!state.history[state.step+d])return;
   state.step+=d;
-  storage.saveEdits(mode,state);
+  saveChanges();
   select(snapshot().focus);paint();
 }
 $('shuffle').onclick=()=>{
@@ -298,7 +341,7 @@ document.addEventListener('focusin',e=>{
 for(const b of tabs)b.onclick=()=>{
   closeMenu(true);
   const key=b.dataset.scene;
-  if(mode!==key||!ready)openScene(key);
+  if(!shared&&(mode!==key||!ready))openScene(key);
 };
 $('preset').onchange=e=>{const next=hands[e.target.value];if(next)commit(next.slice(),13)};
 $('undo').onclick=()=>move(-1);$('redo').onclick=()=>move(1);
@@ -327,7 +370,11 @@ for(const link of document.querySelectorAll('.mt-nav [hreflang]')){
   });
 }
 window.addEventListener('keydown',e=>{
-  if($('notation').open)return;
+  if(!state||imageOnly||$('notation').open||$('shareDialog').open)return;
+  if(root.dataset.display==='preview'){
+    if(e.key==='Escape')endPreview();
+    return;
+  }
   if(menu.open&&e.key==='Escape'){closeMenu(true);return}
   if((e.ctrlKey||e.metaKey)&&!e.altKey){
     if(e.key.toLowerCase()==='z'){e.preventDefault();move(e.shiftKey?1:-1)}
@@ -395,7 +442,81 @@ if(navigator.clipboard?.write&&window.ClipboardItem){
     catch{notify(t('copyFail'))}
   };
 }
-const requested=new URLSearchParams(location.search).get('scene');
+// Preview uses the live canvas. Returning never re-renders or commits an edit.
+let scrollBeforePreview;
+$('preview').onclick=()=>{
+  scrollBeforePreview=window.scrollY;
+  root.dataset.display='preview';
+  $('exitPreview').focus({preventScroll:true});
+};
+function endPreview(){
+  if(root.dataset.display!=='preview')return;
+  delete root.dataset.display;
+  $('preview').focus({preventScroll:true});
+  window.scrollTo(0,scrollBeforePreview);
+}
+$('exitPreview').onclick=endPreview;
+
+const shareDialog=$('shareDialog');
+$('share').onclick=()=>{
+  for(const kind of ['Edit','Image']){
+    const url=links.url(mode,snapshot(),kind==='Image');
+    $(kind.toLowerCase()+'Link').value=url;
+    $('open'+kind+'Link').href=url;
+  }
+  $('shareNote').hidden=!snapshot().down.size;
+  $('linkStatus').textContent='';
+  shareDialog.showModal();
+};
+$('closeShare').onclick=()=>shareDialog.close();
+for(const kind of ['Edit','Image']){
+  const input=$(kind.toLowerCase()+'Link'),button=$('copy'+kind+'Link');
+  input.onclick=()=>input.select();
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(input.value);
+      $('linkStatus').textContent=t(kind.toLowerCase()+'Copied');
+    }catch{
+      input.focus();input.select();
+      $('linkStatus').textContent=t('manualCopy');
+    }
+  };
+}
+$('importScene').onclick=()=>{
+  if(!shared||imageOnly)return;
+  // Read the latest personal version at import time, even if another tab
+  // has changed it since the link opened. A single Undo restores that version.
+  for(const id of Object.keys(states))storage.restore(id,states[id]);
+  const personal=states[mode];
+  const next={...personal,history:personal.history.slice(),outlined:state.outlined};
+  appendEdit(next,{...snapshot(),focus:current});
+  next.current=current;
+  if(!storage.saveEdits(mode,next))return;
+  state=states[mode]=next;
+  shared=false;
+  storage.saveView(mode,state);storage.remember(mode);
+  $('sharedBar').hidden=true;
+  menu.inert=false;
+  const url=new URL(location.href);url.hash='';
+  window.history.replaceState(null,'',url);
+  window.mahjongPage.refreshNav();
+  sync();menu.querySelector('summary').focus({preventScroll:true});
+  notify(t('imported'));
+};
+
+// Following another link to the same scene may change only the fragment.
+window.addEventListener('hashchange',()=>location.reload());
 locale(language);
-openScene(storage.startingScene(requested));
+if(!incoming&&(location.hash||imageOnly)){
+  root.dataset.display='invalid';
+  $('linkError').hidden=false;
+  return;
+}
+if(shared){
+  const original=states[requested];
+  state={...original,history:[{...incoming,focus:original.start}]};
+  $('sharedBar').hidden=imageOnly;
+  menu.inert=true;
+}
+openScene(shared?requested:storage.startingScene(requested));
 })();

@@ -36,7 +36,20 @@ Use **Tile 180°** to rotate the selected tile. Each position keeps its orientat
 
 The editor saves tile choices, rotations, face-down positions, back color, selection, outline visibility and up to 150 history entries per scene in this browser’s local storage. Reloading restores both undo and redo. Reopening the editor resumes the last scene unless the URL names a specific one. Reset applies to the current scene and can be undone.
 
-Clearing site data removes saved edits. If the browser blocks storage or runs out of space, the editor warns you and you can keep editing and exporting. The URL only identifies the scene. Save or copy a PNG to share the result.
+Clearing site data removes saved edits. If the browser blocks storage or runs out of space, the editor warns you and you can keep editing and exporting.
+
+### Share or preview an arrangement
+
+The expand button next to the eye temporarily fits the image to the browser window. Click, tap or press Esc to resume editing. Preview leaves the address, selection and history untouched.
+
+Use **Share** to copy a snapshot of the current scene or open it in a new tab. Each link includes tile choices, rotations, face-down positions and back color. It omits selection, outline and history. Both links encode concealed faces, so use a PNG for quizzes where those faces must stay secret.
+
+- An [editor link](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?scene=win#v1=EQECAw4iIiIjIyMkJCQO) opens an independent copy. Edits update the fragment in that tab and survive reload. The original link still opens the original snapshot. **Import into my editor** saves the displayed arrangement to the corresponding personal scene. Undo restores the prior arrangement.
+- An [image-only link](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?scene=win&view=image#v1=EQECAw4iIiIjIyMkJCQO) shows the fitted canvas without controls or outlines. It can be embedded in an iframe. Use the PNG download for a standalone image file.
+
+The editor decodes the `#v1=` fragment locally without uploading the arrangement. Version 1 uses URL-safe base64, with one byte for the layout and back color followed by a byte per tile in ascending physical slot ID order. The low six bits select the tile, bit 6 stores rotation and bit 7 stores face-down status. Keep the tables in [links.js](scenes/links.js) stable for existing links. Run `node --test site/scenes/links.test.mjs` to check the example URLs and round trips across the seven layouts.
+
+### Rendering
 
 The [original PNGs](../scenes/) and WebP gallery previews are also available under `scenes/` on Pages. The [editor](scenes/) loads the selected PNG, its blank surfaces, tile backs and visibility masks, plus one shared texture atlas. The data in `scenes/data/` comes from the original cameras and 3D tile placements. A mask assigns each visible surface to one tile, and the renderer projects new artwork onto it with depth-dependent blur. A second mask blends in a Blender render of the reversed tiles, including the colored band along each side. Its red and green channels hold tile IDs and its blue channel gives the second tile’s weight where edges overlap.
 
