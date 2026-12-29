@@ -20,6 +20,7 @@ const messages = {
   drawn:['ツモ牌','Winning tile'],slot:['枚目','Tile'],strip:['選択できる牌','Editable tiles'],show:['選択枠を表示','Show selection'],hide:['選択枠を隠す','Hide selection'],
   load:['読み込み中…','Loading…'],fail:['画像を読み込めませんでした。場面を選び直してください。','Could not load the image. Select the scene again.'],
   copied:['画像をコピーしました','Image copied'],copyFail:['コピーできませんでした。PNGを保存してください。','Clipboard unavailable. Use Save PNG instead.'],
+  storageFail:['このブラウザーでは自動保存できません。必要な画像はPNGで保存してください。','Autosave is unavailable in this browser. Save a PNG to keep your image.'],
   exportFail:['保存できませんでした','Could not save the image'],custom:['編集中の手牌','Custom hand'],
   original:['国士無双','Thirteen Orphans'],dragons:['大三元','Big Three Dragons'],gates:['純正九蓮宝燈','Pure Nine Gates'],green:['緑一色','All Green'],
   notation:['手牌を入力','Enter tiles'],notationHelp:['例　19m19p19s1234567z + 7z　最後の1枚がツモ牌です。赤五は 0、ポッチ付きは 0* で入力できます。','Example  19m19p19s1234567z + 7z. The last tile is the winning tile. Use 0 for a red five or 0* for a dotted red five.'],
@@ -30,6 +31,7 @@ const messages = {
   cancel:['キャンセル','Cancel'],apply:['反映する','Apply']
 };
 const t = key => messages[key][language==='ja'?0:1];
+const storage=makeSceneStorage(assets,()=>notify(t('storageFail')));
 // Each view has its own history, including the most recent selection.
 const states={};
 for(const [id,scene] of Object.entries(scenes)){
@@ -37,9 +39,10 @@ for(const [id,scene] of Object.entries(scenes)){
   messages[id]=scene.label;
   const start=scene.initial;
   scene.initialDown=new Set(scene.items.flatMap((s,i)=>s.down?[i]:[]));
-  states[id]={initial,start,current:start,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,color:'yellow'}]};
+  states[id]={initial,start,current:start,outlined:true,step:0,history:[{hand:initial,focus:start,turned:new Set(),down:scene.initialDown,color:'yellow'}]};
+  storage.restore(id,states[id]);
 }
-let mode,state,slots,current,active,hover,timeout,ready=false,outlined=true,generation=0;
+let mode,state,slots,current,active,hover,timeout,ready=false,generation=0;
 const stage=document.querySelector('.stage'), tabs=[...document.querySelectorAll('[data-scene]')];
 const snapshot=()=>state.history[state.step];
 const currentHand=()=>snapshot().hand;
@@ -82,10 +85,12 @@ function svgNode(tag,cls){
   const e=document.createElementNS(svgNS,tag);e.setAttribute('class',cls);$('targets').append(e);return e;
 }
 function hint(i){
-  hover.setAttribute('d',i!=null&&i!==current&&outlined?slots[i].path:'');
+  hover.setAttribute('d',i!=null&&i!==current&&state.outlined?slots[i].path:'');
 }
-function select(i){
-  state.current=current=i;outlined=true;sync();
+function select(i,outlined=true){
+  state.current=current=i;state.outlined=outlined;
+  storage.saveView(mode,state);
+  sync();
 }
 function bind(el,i){
   el.dataset.slot=i;
@@ -152,6 +157,7 @@ function notify(text){
 }
 function sync(){
   const {hand,turned,down,color}=snapshot();
+  const {outlined}=state;
   const back=colors[color].thumb;
   for(const [id,b] of swatches)b.setAttribute('aria-pressed',String(color===id));
   const icon=$('faceDown').firstElementChild;
@@ -220,7 +226,8 @@ function paint(){
 }
 async function openScene(key){
   const rev=++generation;
-  ready=false;mode=key;state=states[mode];current=state.current;outlined=true;
+  ready=false;mode=key;state=states[mode];current=state.current;
+  storage.remember(mode);
   const m=scenes[mode];slots=m.items;
   window.mahjongPage.select({scene:mode});
   document.querySelector('main').className=mode+(m.hand?' hand':'');
@@ -255,14 +262,17 @@ function commit(hand,i,changes={}){
   const {history,step}=state;
   history[step].focus=current;
   history.length=step+1;history.push({hand,focus:i,turned,down,color});
-  if(history.length>150)history.shift();
+  if(history.length>storage.historyLimit)history.shift();
   state.step=history.length-1;
-  if(prev.color!==color&&i===current)sync();else select(i);
+  storage.saveEdits(mode,state);
+  select(i,prev.color!==color&&i===current?state.outlined:true);
   paint();
 }
 function move(d){
   if(!state.history[state.step+d])return;
-  state.step+=d;select(state.history[state.step].focus);paint();
+  state.step+=d;
+  storage.saveEdits(mode,state);
+  select(snapshot().focus);paint();
 }
 $('shuffle').onclick=()=>{
   const {down}=snapshot();
@@ -303,7 +313,7 @@ $('rotateTile').onclick=()=>{
   if(turned.has(current))turned.delete(current);else turned.add(current);
   commit(currentHand(),current,{turned});
 };
-$('visibility').onclick=()=>{outlined=!outlined;sync()};
+$('visibility').onclick=()=>select(current,!state.outlined);
 // Change languages in place so the active edits and undo stacks survive.
 for(const link of document.querySelectorAll('.mt-nav [hreflang]')){
   link.addEventListener('click',e=>{
@@ -322,7 +332,7 @@ window.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey){
     if(e.key.toLowerCase()==='z'){e.preventDefault();move(e.shiftKey?1:-1)}
     if(e.key.toLowerCase()==='y'){e.preventDefault();move(1)}
-  }else if(e.key==='Escape'){outlined=false;sync()}
+  }else if(e.key==='Escape')select(current,false);
 });
 function notation(hand){
   const first=hand.slice(0,-1);
@@ -387,5 +397,5 @@ if(navigator.clipboard?.write&&window.ClipboardItem){
 }
 const requested=new URLSearchParams(location.search).get('scene');
 locale(language);
-openScene(Object.hasOwn(scenes,requested)?requested:'scatter');
+openScene(storage.startingScene(requested));
 })();

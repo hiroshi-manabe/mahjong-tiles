@@ -14,7 +14,9 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 Open a preview and select a tile in the image or tray. Toggle **Face down** to hide or reveal it, including loose tiles that start face down. You can replace the selected tile, rotate it by 180°, and save the result as a PNG. The original PNGs are available below.
 
-Choose yellow, blue, green, sky blue or black under **Back color**. The color applies to all backs and side bands in the scene, including the fixed tile walls. Each scene remembers its own color until you reload the page.
+Choose yellow, blue, green, sky blue or black under **Back color**. The color applies to all backs and side bands in the scene, including the fixed tile walls.
+
+The editor saves each scene automatically in this browser. Reload the page or reopen the [editor](https://hiroshi-manabe.github.io/mahjong-tiles/scenes/?lang=en) to resume with your edits, selection and undo history intact. **Reset** restores the current scene. To share your image, save or copy the PNG. The link only selects a scene.
 
 ### With a tile wall
 
