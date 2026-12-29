@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D tiles · Japanese Mahjong Tiles</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<main id="sheet" data-view="upright">
+  <div class="mast">
+    <div>
+      <div class="kicker" data-ja="リーチ麻雀 · SVG">Riichi mahjong · SVG</div>
+      <h1 data-ja="麻雀牌の2Dビューアー">2D Tiles</h1>
+    </div>
+    <div class="switch" id="view" role="group" aria-label="Tile view" data-label="牌の向き">
+      <button data-view="classic" data-ja="標準">Classic</button>
+      <button data-view="upright" data-ja="立てた牌">Upright</button>
+      <button data-view="laid" data-ja="倒した牌">Laid down</button>
+    </div>
+  </div>
+  <div class="layout">
+    <section aria-label="Full set" data-label="全牌一覧">
+      <div class="bar">
+        <div class="switch" id="finish" role="group" aria-label="Rack finish" data-label="一覧の仕上げ">
+          <button data-finish="flat" data-ja="彫りなし">Flat</button>
+          <button data-finish="engraved" data-ja="彫りあり">Engraved</button>
+        </div>
+        <label><input type="checkbox" id="dots"><span data-ja="赤五にポッチ">Dot on red fives</span></label>
+      </div>
+      <div id="rack" class="felt"></div>
+      <div class="foot">
+        <span id="size"></span>
+        <span class="hint" data-ja="矢印キーで牌を選択">Use arrow keys to browse</span>
+      </div>
+    </section>
+    <section aria-label="Compare finishes" data-label="仕上げを比較">
+      <div class="bar">
+        <div class="arrows">
+          <button id="prev" aria-label="Previous tile" data-label="前の牌"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button id="next" aria-label="Next tile" data-label="次の牌"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <h2 aria-live="polite"><span id="kanji" lang="ja"></span><span id="name"></span></h2>
+        <code id="code"></code>
+      </div>
+      <div id="pair" class="felt">
+        <figure id="flat">
+          <figcaption data-ja="彫りなし">Flat</figcaption>
+          <img alt="">
+          <a download><span data-ja="SVG保存">Save SVG</span></a>
+        </figure>
+        <figure id="engraved">
+          <figcaption data-ja="彫りあり">Engraved</figcaption>
+          <img alt="">
+          <a download><span data-ja="SVG保存">Save SVG</span></a>
+        </figure>
+      </div>
+      <div class="foot">
+        <a id="face" download><span data-ja="図柄のみのSVGを保存">Transparent SVG</span></a>
+        <label id="alternate" hidden><input type="checkbox" id="linked"><span data-ja="七筒をすべて繋げる">Join all circles</span></label>
+        <span id="backnote" hidden data-ja="裏面は両方の仕上げで共通です。">Both finishes use this back.</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "scripts": { "build": "node src/build.mjs" },
+  "scripts": { "build": "node src/build.mjs", "build:site": "node site/build.mjs" },
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
     "d3-contour": "4.0.3",

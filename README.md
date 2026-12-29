@@ -2,6 +2,8 @@
 
 [日本語](README.ja.md) · [SVG download](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3D models](3d/) · [All downloads](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
+**[View online](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=en)** · [2D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=en) · [3D tiles](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [Accessories](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [Mahjong Solitaire](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en)
+
 Editable SVGs and 3D models for Japanese riichi mahjong. The set includes all 34 standard faces and one red five for each suit. [Table accessories](accessories/) and [Mahjong Solitaire tiles](solitaire/) use the same scale.
 
 See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukikage-mahjong), a single-player riichi game you can [play in your browser](https://hiroshi-manabe.github.io/tsukikage-mahjong/).
@@ -83,6 +85,8 @@ node src/check.mjs
 ```
 
 The build regenerates the SVGs, offline viewer, and PNG previews from [src](src/). See the [3D build instructions](3d/README.md#rebuild) for the models, Blender scenes and WebGL viewer.
+
+[Build and publish the online viewers](site/README.md)
 
 ## License
 

@@ -2,8 +2,12 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
+// The hosted build injects these helpers. The offline viewer keeps its embedded assets.
+const web=typeof mahjongWeb==='undefined' ? null : mahjongWeb;
+const text=web?.text || (s=>s);
 const $=id=>document.getElementById(id);
-const items=JSON.parse($('art').textContent),canvas=document.querySelector('canvas');
+const items=JSON.parse($('art').textContent),canvas=document.querySelector('main canvas');
+web?.prepare(items);
 const state={tile:0,view:'upright',ink:'engraved',finish:'engraved',light:-15,spin:false,x:0,y:0,zoom:1};
 const presets={front:[0,0],angle:[-.30,-.27],tilt:[-.48919,.93240],back:[Math.PI,0]};
 const loader=new GLTFLoader();
@@ -16,10 +20,14 @@ function download(id,source,filename){
   const link=$(id);
   link.href=source;
   link.download=filename;
-  link.title='Download '+filename;
+  link.title=text('Download ')+filename;
   link.setAttribute('aria-label',link.title);
 }
+function share(){
+  web?.select({tile:items[state.tile].id,view:state.view||'classic',ink:state.ink,finish:state.finish});
+}
 function artwork(){
+  share();
   mark('view','view',state.view);
   mark('ink','ink',state.ink);
   const format=state.view?state.view+'/'+state.ink:state.ink;
@@ -35,7 +43,7 @@ function artwork(){
   $('artwork').alt=item.name+' · '+format;
   $('name').textContent=item.name;
   $('jp').textContent=item.jp;
-  $('artType').textContent=$('view').querySelector('[aria-pressed=true]').textContent+' · '+state.ink;
+  $('artType').textContent=$('view').querySelector('[aria-pressed=true]').textContent+' · '+(web?.ja ? $('ink').querySelector('[aria-pressed=true]').textContent : state.ink);
   download('svg',file,item.id+'-'+format.replace('/','-')+'.svg');
   download('mark',item.files.faces,item.id+'-face.svg');
 }
@@ -59,7 +67,7 @@ function buttons(){
   for(const field of ['view','ink','finish'])for(const b of $(field).children)b.onclick=()=>{
     if(state[field]===b.dataset[field])return;
     state[field]=b.dataset[field];
-    if(field==='finish')load(); else artwork();
+    if(field==='finish'){share();load()}else artwork();
   };
   $('previous').onclick=()=>choose(state.tile-1);
   $('next').onclick=()=>choose(state.tile+1);
@@ -122,7 +130,7 @@ function release(object){
 }
 function fallback(message){
   renderer=null;state.spin=false;
-  canvas.hidden=document.querySelector('.controls').hidden=document.querySelector('footer').hidden=true;
+  canvas.hidden=document.querySelector('.controls').hidden=document.querySelector('main footer').hidden=true;
   $('status').hidden=false;
   $('status').textContent=message;
 }
@@ -133,17 +141,25 @@ async function load(){
   $('finishName').textContent=$('finish').querySelector('[aria-pressed=true]').textContent;
   $('glb').removeAttribute('href');
   if(linkURL)URL.revokeObjectURL(linkURL);
-  const timer=setTimeout(()=>{
+  const timer=web ? null : setTimeout(()=>{
     if(renderer&&token===version){$('status').textContent='Loading…';$('status').hidden=false}
   },240);
   try{
-    const source=$('glb-'+key).textContent;
-    const bytes=Uint8Array.fromBase64 ? Uint8Array.fromBase64(source) : Uint8Array.from(atob(source),c=>c.charCodeAt(0));
-    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const buffer=await new Response(stream).arrayBuffer();
+    let buffer;
+    if(web){
+      const url=items[state.tile].models[state.finish];
+      download('glb',url,key+'.glb');
+      if(renderer)buffer=await web.fetchModel(url);
+    }else{
+      const source=$('glb-'+key).textContent;
+      const bytes=Uint8Array.fromBase64 ? Uint8Array.fromBase64(source) : Uint8Array.from(atob(source),c=>c.charCodeAt(0));
+      const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      buffer=await new Response(stream).arrayBuffer();
+      if(token!==version)return;
+      linkURL=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
+      download('glb',linkURL,key+'.glb');
+    }
     if(token!==version)return;
-    linkURL=URL.createObjectURL(new Blob([buffer],{type:'model/gltf-binary'}));
-    download('glb',linkURL,key+'.glb');
     if(renderer){
       const {scene:model}=await loader.parseAsync(buffer,'');
       if(token!==version){release(model);return}
@@ -153,12 +169,14 @@ async function load(){
       release(current);
       current=model;
       root.add(model);
+      web?.ready();
       $('status').hidden=true;
       queue();
     }
     document.body.dataset.ready=key;
   }catch(error){
     if(token!==version)return;
+    if(web){web.failed(load);return}
     console.error(error);
     fallback('Open in a recent browser with WebGL 2 and gzip support to preview 3D tiles.');
   }finally{clearTimeout(timer)}
@@ -207,7 +225,7 @@ function spin(on){
   state.spin=on;
   $('sweep').setAttribute('aria-pressed',String(on));
   $('play').setAttribute('d',on?'M6 4h2v12H6ZM12 4h2v12h-2Z':'M6 4v12l10-6Z');
-  $('sweep').title=on?'Pause light':'Move light';
+  $('sweep').title=text(on?'Pause light':'Move light');
   $('sweep').setAttribute('aria-label',$('sweep').title);
   queue();
 }
@@ -266,5 +284,14 @@ function controls(){
 }
 
 buttons();
-try{setup();controls()}catch(e){fallback('Open in a browser with WebGL 2 to rotate the tile. The GLB download still works offline.')}
-choose(0);
+try{setup();controls()}catch(e){fallback(web ? text('Open in a browser with WebGL 2 for the interactive preview. Both files are available above.') : 'Open in a browser with WebGL 2 to rotate the tile. The GLB download still works offline.')}
+if(web){
+  for(const field of ['view','ink','finish']){
+    const value=web.query.get(field);
+    if(value===null)continue;
+    const key=field==='view'&&value==='classic'?'':value;
+    if(Array.from($(field).children).some(b=>b.dataset[field]===key))state[field]=key;
+  }
+  state.tile=Math.max(0,items.findIndex(item=>item.id===web.query.get('tile')));
+}
+choose(state.tile);

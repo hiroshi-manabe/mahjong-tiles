@@ -1,5 +1,7 @@
 # Accessory viewer
 
+[Open the Accessories viewer online](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en) · [日本語版](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja)
+
 Download the [accessory ZIP](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip), unzip it and open `index.html` in a current browser. The file contains the SVGs, the GLBs, the renderer and both MIT licenses. No network access is needed.
 
 - Choose an accessory in the rack. The top row of scoring sticks is ivory and the lower row is color coded. Black is an optional negative balance stick.

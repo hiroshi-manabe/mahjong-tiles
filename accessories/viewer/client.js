@@ -2,10 +2,14 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
+// The hosted build injects these helpers. The offline viewer keeps its embedded assets.
+const web=typeof mahjongWeb==='undefined' ? null : mahjongWeb;
+const text=web?.text || (s=>s);
 const $=id=>document.getElementById(id);
 const groups=JSON.parse($('art').textContent);
+web?.prepare(groups);
 const all=groups.flatMap(row=>row.items);
-const rack=$('rack'),canvas=document.querySelector('canvas'),stage=document.querySelector('.stage');
+const rack=$('rack'),canvas=document.querySelector('main canvas'),stage=document.querySelector('.stage');
 const preset={front:[0,0],angle:[-.33,-.41],back:[Math.PI,0]};
 const state={active:null,view:'angle',mode:'color',zoom:1,angle:32,spin:false,x:0,y:0};
 const loader=new GLTFLoader();
@@ -107,13 +111,13 @@ function unpack(id){
 function download(id,name,source){
   const link=$(id);
   link.href=source;link.download=name+'.'+id;
-  link.title='Download '+link.download;
+  link.title=text('Download ')+link.download;
   link.setAttribute('aria-label',link.title);
 }
 function fallback(){
   canRender=false;
   $('notice').hidden=false;
-  $('notice').textContent='Open in a browser with WebGL 2 for the interactive preview. Both files are available above.';
+  $('notice').textContent=text('Open in a browser with WebGL 2 for the interactive preview. Both files are available above.');
   document.querySelector('.toolbar').hidden=true;
   $('help').hidden=$('hint').hidden=canvas.hidden=true;
   state.spin=false;
@@ -141,15 +145,16 @@ function surface(mode){
     mesh.material=wire?wireBase:mode==='color'?original:clay;
     edges.visible=wire;
   }
-  $('hint').textContent=wire&&model?model.triangles.toLocaleString('en-US')+' triangles':'Drag to rotate';
+  $('hint').textContent=wire&&model?model.triangles.toLocaleString('en-US')+text(' triangles'):text('Drag to rotate');
   mark('material',mode,'material');
   queue();
 }
-async function select(item){
-  if(!item||item===state.active)return;
+async function select(item,retry=false){
+  if(!item||(!retry&&item===state.active))return;
   const token=++request;
   const prior=state.active;
   state.active=item;
+  web?.select({item:item.svg});
   for(const row of groups)for(const entry of row.items){
     entry.button.setAttribute('aria-pressed',entry===item);
     entry.button.tabIndex=entry===item?0:-1;
@@ -159,12 +164,15 @@ async function select(item){
   $('picture').src=item.src;
   $('picture').alt=item.title;
   download('svg',item.svg,item.src);
-  size=$('model-'+item.model).dataset.size.split(' ').map(Number);
+  size=item.size||$('model-'+item.model).dataset.size.split(' ').map(Number);
   $('dimensions').textContent=size.join(' × ')+' mm';
   $('format').textContent=' · '+item.model+'.glb';
   stage.classList.toggle('sticks',item.model.startsWith('stick-'));
   let bytes;
-  if(!prior||item.model!==prior.model){
+  if(web){
+    web.cancel();
+    download('glb',item.model,item.modelURL);
+  }else if(!prior||item.model!==prior.model){
     if(objectURL)URL.revokeObjectURL(objectURL);
     bytes=unpack(item.model);
     objectURL=URL.createObjectURL(new Blob([bytes],{type:'model/gltf-binary'}));
@@ -176,13 +184,20 @@ async function select(item){
   if(canRender&&modelId!==item.model){
     document.body.dataset.ready='';
     try{
-      const next=await loadModel((bytes||unpack(item.model)).buffer);
+      const buffer=web ? await web.fetchModel(item.modelURL) : (bytes||unpack(item.model)).buffer;
+      if(token!==request)return;
+      const next=await loadModel(buffer);
       if(token!==request){release([next]);return}
       if(model)release([model]);
       model=next;modelId=item.model;
       root.clear();root.add(model.group);
-    }catch(e){if(token!==request)return;console.error(e);fallback();}
+    }catch(e){
+      if(token!==request)return;
+      if(web){web.failed(()=>select(item,true));return}
+      console.error(e);fallback();
+    }
   }
+  if(canRender)web?.ready();
   orient();surface(state.mode);
   document.body.dataset.ready=item.svg;
 }
@@ -249,7 +264,7 @@ function setSpin(on){
   state.spin=on;
   $('sweep').setAttribute('aria-pressed',String(on));
   $('play').setAttribute('d',on?'M7 4v12M13 4v12':'M5 3v14l11-7Z');
-  $('sweep').title=on?'Pause light':'Move light';
+  $('sweep').title=text(on?'Pause light':'Move light');
   $('sweep').setAttribute('aria-label',$('sweep').title);
   queue();
 }
@@ -367,4 +382,4 @@ function picker(){
 picker();
 try{setup();controls();canRender=true;reset()}catch(e){fallback()}
 new ResizeObserver(layout).observe($('picture').parentElement);
-select(all.find(x=>x.svg==='dealer-east'));
+select((web&&all.find(x=>x.svg===web.query.get('item')))||all.find(x=>x.svg==='dealer-east'));

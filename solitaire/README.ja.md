@@ -1,6 +1,6 @@
 # 上海用の追加牌
 
-[English](README.md) · [追加牌一式をダウンロード（ビューアー・Blender版付き）](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-solitaire.zip) · [3Dの見本](3d/engraved.png) · [3Dファイル一覧](3d/manifest.json)
+[English](README.md) · **[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja)** · [追加牌一式をダウンロード（ビューアー・Blender版付き）](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-solitaire.zip) · [3Dの見本](3d/engraved.png) · [3Dファイル一覧](3d/manifest.json)
 
 [日本麻雀の基本セット](https://github.com/hiroshi-manabe/mahjong-tiles)と組み合わせて使える花牌8種と、青い二重枠の四隅に飾りを入れた白板です。下の画像では、大きさと色を比べられるように、基本セットの發と中を白板の両隣に置きました。
 

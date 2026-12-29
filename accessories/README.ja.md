@@ -1,6 +1,6 @@
 # 麻雀の小物
 
-[English](README.md) · [小物一式をダウンロード（ビューアー・Blender版付き）](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip) · [ファイル一覧](manifest.json)
+[English](README.md) · **[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja)** · [小物一式をダウンロード（ビューアー・Blender版付き）](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip) · [ファイル一覧](manifest.json)
 
 ![28 mm牌の東・五筒と並べた点棒、サイコロ、起家マーク、焼き鳥マーク、チップ](overview.png)
 

@@ -1,5 +1,7 @@
 # Offline 3D tile comparison
 
+[Open the 3D tiles viewer online](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=en) · [日本語版](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja)
+
 Open the standalone `index.html` from the release in a current browser with WebGL 2 and gzip decompression. The viewer starts on East (東) in Front view with the light at −15°. The file contains 40 thumbnails and all 160 GLBs. No server or internet connection is needed. The viewer unpacks the four models for the selected tile and releases the previous models as you switch.
 
 Choose a tile from the rack or use the two arrows beside its name. On a narrow screen, open **All tiles**. The white dragon (白) has an intentionally blank face.

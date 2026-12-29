@@ -1,5 +1,7 @@
 # Offline tile viewer
 
+[Open the Mahjong Solitaire viewer online](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en) · [日本語版](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja)
+
 Open `../index.html` in a recent browser. The page embeds all nine tiles, the SVG artwork, the GLBs, and the Three.js renderer. The 3D preview uses WebGL 2 and native gzip decompression. No server is needed.
 
 - Select a tile in the gallery or use the previous and next buttons. Arrow keys move the selection when the gallery has focus.

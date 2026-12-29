@@ -1,6 +1,6 @@
 # Mahjong Solitaire tiles
 
-[日本語](README.ja.md) · [Download tiles, viewer and Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-solitaire.zip) · [3D preview](3d/engraved.png) · [3D manifest](3d/manifest.json)
+[日本語](README.ja.md) · **[View online](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=en)** · [Download tiles, viewer and Blender file](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-solitaire.zip) · [3D preview](3d/engraved.png) · [3D manifest](3d/manifest.json)
 
 Nine optional designs for [Japanese Mahjong Tiles](https://github.com/hiroshi-manabe/mahjong-tiles). The preview includes the original Green and Red Dragons for scale and color comparison.
 

@@ -2,6 +2,8 @@
 
 [English](README.md) · [SVG一式](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-tiles-svg.zip) · [3Dモデル](3d/README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
+**[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/?lang=ja)** · [2D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/2d/?lang=ja) · [3D麻雀牌](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja) · [麻雀用品](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=ja) · [上海用の追加牌](https://hiroshi-manabe.github.io/mahjong-tiles/solitaire/?lang=ja)
+
 日本のリーチ麻雀向けの牌を、編集可能なSVGと3Dモデルで用意しました。基本の34種に加え、萬子・筒子・索子の赤五を収録しています。[麻雀用品](accessories/README.ja.md)と[上海用の追加牌](solitaire/README.ja.md)も同じ縮尺で使えます。
 
 この牌を使った四人打ちリーチ麻雀ゲーム「[月影麻雀](https://github.com/hiroshi-manabe/tsukikage-mahjong)」を[ブラウザで遊べます](https://hiroshi-manabe.github.io/tsukikage-mahjong/)。
@@ -83,6 +85,8 @@ node src/check.mjs
 ```
 
 [src](src/) のデータから、SVG、オフラインビューアー、プレビュー用PNGを再生成できます。3Dモデルとビューアーの作り方は [3D版の説明](3d/README.ja.md) にまとめています。
+
+[オンラインビューアーのビルドと公開](site/README.md)
 
 ## ライセンス
 

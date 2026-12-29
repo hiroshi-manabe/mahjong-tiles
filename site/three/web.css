@@ -1,0 +1,35 @@
+/* The navigation adds one row above the controls. Leave enough space for
+   the light and camera settings in a laptop viewport. */
+main{padding-top:clamp(17px,2vw,28px)}
+main header{margin-bottom:clamp(14px,1.5vw,22px)}
+main .stage-title{z-index:3}
+main .stage[aria-busy=true] a{pointer-events:auto;opacity:1}
+main .stage-title a:hover{background:#ffffff20}
+main #status{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:15px}
+main #status button{color:var(--green)}
+main .stage:not(.fallback) #status{inset:36% 0;background:#153e37eb}
+main .stage:not(.fallback) #status.loading{background:#103831b3}
+main .fallback #status{padding:24px}
+main #tiles button img{pointer-events:none}
+html:lang(ja) main{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif}
+html:lang(ja) main h1{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.02em}
+html:lang(ja) #name{font:12px/1.4 ui-monospace,monospace;color:var(--muted)}
+html:lang(ja) #jp{font-size:18px;white-space:normal}
+html:lang(ja) .family.red>span{font-size:11px}
+@media(min-width:900px){.viewport{height:clamp(218px,min(27vw,46vh),438px)}}
+@media(max-width:899px){main #tiles{max-height:min(67vh,calc(100dvh - 155px))}}
+@media(max-width:650px){
+  main{padding-top:14px}
+  main #selection{margin-top:12px}
+  main .viewport{height:clamp(141px,min(44vw,24vh),260px)}
+  main .controls{padding:11px 0}
+  html:lang(ja) main #jp{font-size:16px}
+  html:lang(ja) main .stage-title p{font-size:11px}
+}
+@media(max-width:420px){
+  html:lang(ja) main #name{font-size:10px}
+  html:lang(ja) main #current{padding:0}
+  html:lang(ja) main #jp{font-size:14px}
+  html:lang(ja) main #current{gap:4px}
+}
+@media(min-width:900px){html:lang(ja) .family.red>span{width:58px;white-space:nowrap}}

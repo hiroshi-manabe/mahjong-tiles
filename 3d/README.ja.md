@@ -1,6 +1,6 @@
 # 麻雀牌の3Dモデル
 
-[English](README.md) · [SVG版](../README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
+[English](README.md) · **[ブラウザーで見る](https://hiroshi-manabe.github.io/mahjong-tiles/3d/?lang=ja)** · [SVG版](../README.ja.md) · [ダウンロード一覧](https://github.com/hiroshi-manabe/mahjong-tiles/releases/tag/v1.4.0)
 
 日本のリーチ麻雀で使う基本の34種と赤五萬・赤五筒・赤五索を、4種類の仕上げで用意しました。牌の地はどれも光沢のある象牙色の樹脂で、黄色い背には少し強めの艶を持たせています。寸法は幅21 mm、高さ28 mm、厚さ16 mmです。[GLBファイル](models/) は1点につき牌1枚で、必要なマテリアルとテクスチャを内蔵しています。白は無地です。[青い飾り枠の白板](../solitaire/3d/models/5z-frame-engraved.glb)は[上海用の追加牌](../solitaire/README.ja.md)に収録しています。赤五はポッチあり・なしの両方を収録しています。
 

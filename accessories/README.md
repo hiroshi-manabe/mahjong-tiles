@@ -1,6 +1,6 @@
 # Japanese mahjong accessories
 
-[日本語](README.ja.md) · [Download the complete set with viewer and Blender scene](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip) · [File index](manifest.json)
+[日本語](README.ja.md) · **[View online](https://hiroshi-manabe.github.io/mahjong-tiles/accessories/?lang=en)** · [Download the complete set with viewer and Blender scene](https://github.com/hiroshi-manabe/mahjong-tiles/releases/download/v1.4.0/mahjong-accessories.zip) · [File index](manifest.json)
 
 ![Accessories beside 28 mm East and Five Circles tiles](overview.png)
 

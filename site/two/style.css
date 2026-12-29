@@ -1,0 +1,99 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ef;color:#153f37;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+#sheet{--edge:#cbd5ca;--jade:#153f37;--paper:#fffef8;--gold:#f8ce86;--tile:3/4;max-width:1480px;padding:clamp(18px,2.5vw,34px) clamp(12px,3.4vw,44px) 20px;margin:auto}
+#sheet [hidden]{display:none!important}
+#sheet[data-view="laid"]{--tile:2/3}
+#sheet :is(h1,h2,figure){margin:0}
+#sheet h1{font:400 clamp(31px,3.6vw,46px)/1.1 Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.042em}
+#sheet .kicker{font-size:11px;font-weight:700;color:#96492e;letter-spacing:.15em;text-transform:uppercase;margin-bottom:5px}
+#sheet :is(button,a,label){touch-action:manipulation;cursor:pointer;color:inherit;font:inherit;white-space:nowrap;user-select:none}
+#sheet :is(button,a,label,.switch,.bar,.arrows,.mast,.foot,h2){display:flex;align-items:center;gap:7px}
+#sheet :is(button,a){justify-content:center;border-radius:7px;text-decoration:none;font-size:14px;font-weight:500;padding:6px 11px}
+#sheet button{background:none;border:0}
+#sheet :is(button,a):hover{background:#dee7dc}
+#sheet :focus-visible{outline:3px solid #de7923;outline-offset:2px}
+#sheet svg{height:17px;width:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sheet .mast{align-items:flex-end;justify-content:space-between;margin-bottom:clamp(16px,2.4vw,32px);flex-wrap:wrap;gap:16px}
+#sheet .switch{gap:2px;padding:3px;background:var(--paper);border:1px solid var(--edge);border-radius:9px}
+#sheet .switch [aria-pressed=true]{background:var(--jade);color:var(--paper)}
+#sheet .layout{display:grid;grid-template-columns:56fr 44fr;gap:clamp(20px,2.4vw,36px)}
+#sheet section{display:grid;min-width:0;grid-template-rows:auto 1fr auto}
+#sheet .bar{min-height:41px;margin-bottom:12px}
+#sheet label{margin-left:auto;font-size:14px;font-weight:500;gap:8px}
+#sheet input{margin:0;cursor:pointer;width:17px;height:17px;accent-color:var(--jade)}
+#sheet .arrows button{padding:0;width:35px;height:35px;border:1px solid var(--edge);background:var(--paper)}
+#sheet .arrows button:hover{background:#dee7dc}
+#sheet h2{margin-left:6px;gap:10px;font-size:clamp(16px,1.5vw,21px);letter-spacing:-.023em;line-height:1.2;font-weight:550}
+#sheet #kanji{font:500 24px/1.2 "Hiragino Mincho ProN","Yu Mincho",serif;white-space:nowrap}
+#sheet code{margin-left:auto;color:#47645a;font-size:15px}
+#sheet .felt{color:var(--paper);background:radial-gradient(ellipse at 50% 0,#265f54,#174b42 54%,#103932);border-radius:16px}
+#sheet #rack{align-self:center;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,1.7vw,25px);padding:clamp(22px,2.5vw,38px) clamp(16px,1.85vw,28px);height:100%}
+#sheet .line{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1.17%}
+#sheet .line button{position:relative;padding:0;width:100%;aspect-ratio:var(--tile);border-radius:11% / 8%}
+#sheet .line button:hover{background:none}
+#sheet img{display:block;width:100%;aspect-ratio:var(--tile);filter:drop-shadow(0 4px 3px #042e2880);user-select:none;object-fit:contain}
+#sheet .line button:after{content:"";position:absolute;inset:-3px;border-radius:inherit}
+#sheet .line button:hover:after{box-shadow:0 0 0 1px #fffffc91}
+#sheet .line button[aria-pressed=true]:after{box-shadow:0 0 0 2px var(--gold)}
+#sheet .line button[data-tile=back]{grid-column:10}
+#sheet #pair{display:flex;justify-content:center;padding:clamp(14px,1.6vw,24px) 0}
+#sheet figure{flex:0 0 50%;text-align:center;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:12px;min-width:0}
+#sheet figure+figure{border-left:1px solid #ffffff38}
+#sheet figcaption{font-size:17px;font-weight:550}
+#sheet figure img{width:75%;filter:drop-shadow(0 10px 8px #04211f66)}
+#sheet figure a{border:1px solid #d7f4eb66;font-size:13px}
+#sheet figure a:hover{background:#fff2}
+#sheet .foot{margin-top:9px;min-height:34px;justify-content:space-between;color:#49675c;font-size:13px;flex-wrap:wrap}
+#sheet .foot a{font-size:13px;padding:6px 3px;color:var(--jade)}
+#sheet .foot a:hover{background:none;text-decoration:underline}
+#sheet .foot label{font-size:13px}
+@media(max-width:1040px){
+  #sheet .switch button{font-size:13px;padding:6px 9px}
+  #sheet #kanji{font-size:21px}
+  #sheet .line button:after{inset:-2px}
+  #sheet .arrows{gap:4px}
+  #sheet h2{gap:6px;margin-left:1px}
+  #sheet .foot label{font-size:12px}
+}
+@media(max-width:890px){
+  #sheet{max-width:720px}
+  #sheet .layout{grid-template-columns:1fr;gap:16px}
+  #sheet section{grid-template-rows:auto auto auto}
+  #sheet #rack{gap:14px;padding:20px 15px}
+  #sheet .foot:has(.hint){display:none}
+  #sheet figure img{width:66%;max-width:180px}
+  #sheet h2{font-size:20px;margin-left:4px}
+  #sheet .mast{margin-bottom:14px}
+  #sheet .bar{margin-bottom:9px}
+}
+@media(max-width:540px){
+  #sheet .kicker{font-size:10px}
+  #sheet .mast{gap:14px;margin-bottom:4px}
+  #sheet #view{width:100%}
+  #sheet #view button{flex:1}
+  #sheet .layout{gap:10px}
+  #sheet .switch button{padding:6px 9px}
+  #sheet #rack{gap:11px;padding:16px 10px}
+  #sheet .felt{border-radius:12px}
+  #sheet .line{gap:1.4%}
+  #sheet .line button:after{inset:-1px}
+  #sheet .line button[aria-pressed=true]:after{box-shadow:0 0 0 1.5px var(--gold)}
+  #sheet label{font-size:13px;gap:6px}
+  #sheet h2{font-size:16px;margin-left:0}
+  #sheet #kanji{font-size:20px}
+  #sheet .bar{gap:8px;margin-bottom:6px}
+  #sheet figure img{width:73%}
+  #sheet figure{gap:10px}
+  #sheet figcaption{font-size:15px}
+  #sheet .foot{margin-top:4px}
+}
+@media(max-width:380px){
+  #sheet .switch button{font-size:12px;padding:6px 7px}
+  #sheet label{font-size:12px}
+  #sheet .arrows button{width:30px;height:33px}
+  #sheet h2{font-size:15px}
+  #sheet #kanji{font-size:17px}
+  #sheet .foot{gap:3px}
+  #sheet .foot :is(label,a){font-size:11px}
+  #sheet code{font-size:12px}
+}
