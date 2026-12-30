@@ -268,8 +268,19 @@ h1{font-size:16px}
 #riverTools svg{width:16px;height:16px}
 #riverTools{padding:9px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px;background:var(--white);flex-wrap:wrap}
 #riverCount{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
-#riverRotate[aria-pressed=true],#markRiichi[aria-pressed=true],#markTsumogiri[aria-pressed=true]{color:var(--tea);border-color:var(--tea);background:#e2f0e7}
-#selection :is(#earlier,#later) svg{transform:rotate(var(--turn))}
+#riverRotate[aria-pressed=true],#selection [aria-pressed=true]{color:var(--tea);border-color:var(--tea);background:#e2f0e7}
+#opponentOption{display:flex;align-items:center;white-space:nowrap;gap:5px;font-size:12px;font-weight:550;cursor:pointer;min-height:32px;margin-left:6px}
+#showOpponents{accent-color:var(--tea);margin:0;width:15px;height:15px;cursor:pointer}
+#meldSeats button{font-size:12px;min-height:31px;padding:0 9px}
+#calls>.horizontal,#selection{flex-wrap:wrap}
+#selection .bar{margin-left:auto}
+#hits [data-hit=concealed]{border-radius:4px;cursor:pointer}
+@media(max-width:500px){
+ #meldSeats{order:1;flex:1 0 100%}
+ #meldSeats button{flex:1}
+ #opponentOption{margin-left:12px}
+}
+:is(#earlier,#later,#mLeft,#mRight) svg{transform:rotate(var(--turn))}
 #seatOption{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-size:13px;font-weight:550;min-height:33px;margin-left:auto}
 #seatStick{accent-color:var(--tea);margin:0;width:16px;height:16px}
 #riverSeats{flex:1 0 100%}

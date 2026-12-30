@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildMeld,diagram} from './layout.mjs';
-import {riverAt,withRiverDefaults} from './state.mjs';
+import {meldsAt,riverAt,withOpponentDefaults,withRiverDefaults} from './state.mjs';
 
 const seats=[0,1,2,3];
 const colors=['1z','2z','3z','4z'];
-const overlaps=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+// Scaling rows with multiple kans can leave touching edges a few ulps apart.
+const overlaps=(a,b)=>Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>1e-9
+  &&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>1e-9;
 const centerX=b=>b.x+b.w/2;
 const centerY=b=>b.y+b.h/2;
 function table(view,counts,riverRotated=false){
@@ -100,6 +102,66 @@ test('the central indicators fit between all sticks and rivers, including a pair
       assert.equal(layout.hits.filter(b=>/^u\d+$/.test(b.key)).length,uraVisible?n:0);
       assert.equal(layout.hits.some(b=>b.key==='indicators'),slots&&indicatorWall&&n<5);
     }
+  }
+});
+
+test('each opponent faces their own melds, with the first group to the right of their concealed tiles',()=>{
+  for(const view of ['flat','3d'])for(const slots of [false,true])for(const seat of [1,2,3]){
+    const v=withOpponentDefaults(table(view,[9,7,10,6],true));
+    v.showOpponents=true;
+    meldsAt(v,seat).push(buildMeld('chi','left','4s',3));
+    const layout=diagram(v,{slots});
+    check(layout);
+    const {pieces,hits}=layout,angle=[0,-1,2,1][seat];
+    const backs=pieces.filter(b=>b.concealed&&b.angle===angle);
+    assert.equal(backs.length,10);
+    assert.equal(pieces.filter(b=>b.concealed).length,36);
+    assert.ok(backs.every(b=>b.code===v.back&&b.standing===(view==='3d')));
+    const called=pieces.find(b=>b.code==='4s'),next=pieces.find(b=>b.code==='3s');
+    assert.equal(called.angle,[null,2,1,0][seat]);
+    assert.equal(next.angle,angle);
+    const along=seat===2?centerX:centerY,sign=seat===3?1:-1;
+    assert.ok(backs.every(b=>sign*(along(called)-along(b))>0));
+    assert.ok(sign*(along(next)-along(called))>0);
+    assert.equal(hits.filter(b=>b.key==='concealed').length,slots?3:0);
+    assert.ok(hits.some(b=>b.seat===seat&&b.key==='m0'));
+  }
+});
+
+test('opponent rows fit between full rivers, four sticks and the winning hand, including four kans',()=>{
+  for(const view of ['flat','3d'])for(const slots of [false,true])for(const showOpponents of [false,true]){
+    for(const n of [0,1,2,3,4]){
+      const v=withOpponentDefaults(table(view,[24,24,24,24]));
+      Object.assign(v,{showOpponents,win:'ron',uraVisible:true,indicatorWall:true,
+        indicators:Array(5).fill('8s'),ura:Array(5).fill('7s'),hand:['3m']});
+      for(const seat of seats){
+        riverAt(v,seat).riichi=true;
+        const groups=meldsAt(v,seat);
+        for(let i=0;i<n;i++)groups.push(buildMeld(['daiminkan','kakan','ankan','daiminkan'][i],'right','9p'));
+      }
+      const layout=diagram(v,{slots});
+      check(layout);
+      assert.equal(layout.pieces.filter(b=>b.concealed).length,showOpponents?3*(13-3*n):0);
+      assert.equal(layout.hits.filter(b=>b.key==='concealed').length,slots&&showOpponents&&n<4?3:0);
+      assert.equal(layout.hits.filter(b=>b.key.startsWith('m')).length,n*4);
+      assert.equal(layout.pieces.filter(b=>b.code===v.back&&!b.concealed).length,n>=3?8:0);
+    }
+  }
+});
+
+test('called marks can sit on dark sideways tiles and only appear on visible rivers',()=>{
+  for(const view of ['flat','3d'])for(const rotated of [false,true]){
+    const v=withOpponentDefaults(table(view,[8,7,10,9],rotated));
+    for(const seat of seats)riverAt(v,seat).called=[2];
+    v.opponentMelds[1].push(buildMeld('pon','left','8p'));
+    const marked=()=>diagram(v).pieces.filter(b=>b.called);
+    assert.equal(marked().length,4);
+    assert.ok(marked().every(b=>b.tsumogiri&&b.angle===[-1,2,1,0][colors.indexOf(b.code)]));
+    v.fourRivers=false;
+    assert.deepEqual(marked().map(b=>b.code),[v.river[2]]);
+    assert.ok(!diagram(v).pieces.some(b=>b.code==='8p'));
+    v.riverVisible=false;
+    assert.equal(marked().length,0);
   }
 });
 

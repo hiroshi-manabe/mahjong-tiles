@@ -1,4 +1,4 @@
-import {handLimit,indicatorLimit,riverAt,riverLimit} from './state.mjs';
+import {handLimit,indicatorLimit,riverAt,riverLimit,meldsAt} from './state.mjs';
 import {face,rowKeys,isSeparateDraw,isWinning} from './row.mjs';
 
 // Coordinates in the same 120 × 160 units as an upright tile SVG.
@@ -53,6 +53,7 @@ function riverLayout(model,slots,{depth,turned,edge},seat){
     const angle=[0,-1,2,1][side]-(sideways?1:0);
     const box={x,y:(Math.floor(i/6)+1)*rowDepth-h,w:width,h,angle:angle===-2?2:angle,code};
     if(model.tsumogiri?.includes(i))box.tsumogiri=true;
+    if(model.called?.includes(i))box.called=true;
     x+=box.w;
     w=Math.max(w,x);
     return box;
@@ -123,12 +124,95 @@ function placeGroup(group,x,y){
   }
 }
 
+// Opponents' concealed tiles are silhouettes. Build the row from the
+// owner's left, then turn the faces while keeping one camera for the table.
+function opponentRow(model,seat,bounds,slots){
+  const melds=meldsAt(model,seat);
+  if(!model.showOpponents&&!melds.length)return null;
+  const {depth,turned,standing,edge}=bounds;
+  const side=seat!==2,turn=[0,-1,2,1][seat];
+  const parts=[];
+  function block(tiles,key,lip){
+    const length=Math.max(...tiles.map(b=>b.x+b.w));
+    for(const b of tiles){
+      if(seat!==3)b.x=length-b.x-b.w;
+      if(seat===1)b.y=-b.y-b.h;
+      if(side)[b.x,b.y,b.w,b.h]=[b.y,b.x,b.h,b.w];
+      b.h+=lip;
+      b.angle=[0,1,2,-1][(turn+b.angle+4)%4];
+    }
+    // The near edge of each side tile is covered by the next tile down.
+    if(side&&edge)tiles.sort((a,b)=>a.y-b.y);
+    const x=Math.min(...tiles.map(b=>b.x)),y=Math.min(...tiles.map(b=>b.y));
+    const w=Math.max(...tiles.map(b=>b.x+b.w))-x,h=Math.max(...tiles.map(b=>b.y+b.h))-y;
+    for(const b of tiles){b.x-=x;b.y-=y}
+    parts.push({pieces:tiles,w,h,key});
+  }
+  const n=handLimit(melds.length);
+  if(model.showOpponents){
+    // Only 16 mm of depth shows on the sides of an upright 21 × 28 mm tile.
+    const w=side?turned:tileW,h=side&&edge?tileW*16/21:side?tileH:standing;
+    block(Array.from({length:n},(_,i)=>({x:i*w,y:0,w,h,angle:0,code:model.back,
+      concealed:true,standing:!!edge})),slots&&melds.length<4?'concealed':null,side&&edge?67.5:0);
+  }
+  for(const [i,meld] of melds.entries()){
+    const {boxes}=meldLayout(meld,model.back);
+    // Project only the screen's vertical axis. An added kan shares the
+    // called tile's position along the row and extends toward the center.
+    let u=0,taken=0;
+    const tiles=boxes.map(b=>{
+      const stacked=b.y+b.h<0;
+      const w=side?(b.angle?depth:turned):b.w;
+      const h=side?b.h:(b.angle?turned:depth);
+      const x=stacked?taken:u;
+      if(b.angle)taken=x;
+      if(!stacked)u+=w;
+      return {...b,x,y:stacked?h:0,w,h};
+    });
+    block(tiles,'m'+i,edge);
+  }
+  if(seat!==3)parts.reverse();
+  const pieces=[],hits=[];
+  let cursor=0;
+  const thickness=Math.max(...parts.map(p=>side?p.w:p.h));
+  for(const [i,p] of parts.entries()){
+    if(i)cursor+=p.pieces[0].concealed||parts[i-1].pieces[0].concealed?56:32;
+    const x=side?(seat===1?thickness-p.w:0):cursor,y=side?cursor:0;
+    for(const b of p.pieces)pieces.push({...b,x:b.x+x,y:b.y+y});
+    if(p.key)hits.push({seat,key:p.key,x,y,w:p.w,h:p.h});
+    cursor+=side?p.h:p.w;
+  }
+  // Keep even four kans inside the table without shrinking the rivers.
+  const scale=Math.min(1,1800/cursor);
+  for(const b of [...pieces,...hits])for(const k of ['x','y','w','h'])b[k]*=scale;
+  return {pieces,hits,w:(side?thickness:cursor)*scale,h:(side?cursor:thickness)*scale};
+}
+
+function frameTable(model,slots,bounds,pieces,hits,sideGap,endGap,rivers){
+  const [right,across,left]=[1,2,3].map(seat=>opponentRow(model,seat,bounds,slots));
+  if(!right&&!across&&!left)return;
+  const gap=56;
+  const halfWidth=Math.max(sideGap+Math.max(rivers[1]?.w||0,rivers[3]?.w||0)+gap+
+    Math.max(left?.w||0,right?.w||0),(across?.w||0)/2,800);
+  const halfHeight=Math.max((left?.h||0)/2,(right?.h||0)/2,
+    endGap+Math.max(rivers[0]?.h||0,rivers[2]?.h||0),600);
+  function add(row,x,y){
+    placeGroup(row,x,y);
+    pieces.push(...row.pieces);
+    hits.push(...row.hits);
+  }
+  if(across)add(across,model.showOpponents?-across.w/2:-halfWidth,-halfHeight-gap-across.h);
+  if(left)add(left,-halfWidth,model.showOpponents?-left.h/2:halfHeight-left.h);
+  if(right)add(right,halfWidth-right.w,model.showOpponents?-right.h/2:-halfHeight);
+}
+
 // Keep the four rivers around a common center, even when one player
 // has discarded fewer tiles. Sticks run along the inside of each river.
 function tableLayout(model,slots,bounds,indicators){
   const seats=[0,1,2,3].map(seat=>riverAt(model,seat));
   const rivers=seats.map((player,seat)=>riverLayout(player,slots,bounds,seat));
-  if(!indicators&&!rivers.some(Boolean)&&!seats.some(player=>player.riichi))return null;
+  if(!indicators&&!rivers.some(Boolean)&&!seats.some(player=>player.riichi)
+    &&!model.showOpponents&&!model.opponentMelds?.some(groups=>groups.length))return null;
   const {stick,edge}=bounds;
   const inset=26,thickness=42,length=edge?366:stickWidth;
   const centerWidth=indicators?.fullWidth||indicators?.w||0;
@@ -156,6 +240,7 @@ function tableLayout(model,slots,bounds,indicators){
       pieces.push({code:'stick',angle:side?1:0,x:x-w/2,y:y-h/2,w,h});
     }
   }
+  frameTable(model,slots,bounds,pieces,hits,sideGap,endGap,rivers);
   // Give the hand slightly more visual weight. A short river on one
   // side must not shift the center line above the player's hand.
   const boxes=[...pieces,...hits,...Object.values(labels)];

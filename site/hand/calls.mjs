@@ -1,6 +1,19 @@
-import {handLimit} from './state.mjs';
+import {handLimit,meldsAt} from './state.mjs';
 import {buildMeld} from './layout.mjs';
 import {face,removeRowTile} from './row.mjs';
+
+// An opponent has no selectable concealed tiles. Reuse the same planner
+// with just that seat's melds, then commit only those groups on Apply.
+export function callModel(v,seat){
+  return seat?{hand:[],draw:null,melds:meldsAt(v,seat)}:v;
+}
+export function applyCallPlan(v,seat,plan){
+  if(seat)v.opponentMelds[seat-1]=plan.next.melds;
+  else Object.assign(v,plan.next);
+}
+export function callSourceSeat(seat,from){
+  return (seat+{left:3,across:2,right:1}[from])%4;
+}
 
 // Plan against a copy. The dialog, enabled choices and final edit all use the
 // same result. Every tile in the row (even the called tile) can be regrouped.

@@ -3,6 +3,7 @@
 Needs Blender 5.2 and Pillow with WebP support. The Pages build uses the
 checked-in sprites and does not run Blender. Use --extras to regenerate
 only the five coloured backs and both orientations of the riichi stick.
+Use --opponents for just the standing and rotated opponent backs.
 """
 from pathlib import Path
 from math import cos, radians, sin
@@ -74,7 +75,7 @@ def render(directory):
     group = bpy.data.collections.new('Sprites')
     scene.collection.children.link(group)
     models = context['ROOT'] / 'models'
-    extras = '--extras' in sys.argv or '--side-stick' in sys.argv
+    extras = any(flag in sys.argv for flag in ('--extras', '--side-stick', '--opponents'))
     pieces = {p.name.removesuffix('-engraved.glb'): context['read_tile'](p)
               for p in sorted(models.glob('5z-engraved.glb' if extras else '*-engraved.glb'))}
     stick = context['read_tile'](HERE.parents[1] / 'accessories/models/stick-ivory-1000.glb')
@@ -98,31 +99,45 @@ def render(directory):
         for ob in list(group.objects):
             bpy.data.objects.remove(ob, do_unlink=True)
         is_stick = codes == ['stick']
-        standing = pose == 'stand'
-        turn = 0 if standing else int(pose)
-        pitch = radians(22 if standing else 65)
+        standing = pose.startswith('stand')
+        turn = int(pose.removeprefix('stand') or 0)
+        side = standing and turn % 2 == 1
+        pitch = radians(22 if standing and not side else 65)
         # Orthographic extents of the bounding box. Centre the two-pixel
         # safety border on the same projected baseline for every pose.
-        width, depth, height = (21,28,16) if turn % 2 == 0 else (28,21,16)
-        if standing:
-            depth, height = height, depth
+        width, depth, height = (21,16,28) if standing else (21,28,16)
+        if turn % 2:
+            width, depth = depth, width
         if is_stick:
             width, depth, height = (7,66,3) if turn % 2 else (66,7,3)
         w = width * DENSITY
         h = 2 * round((depth*sin(pitch) + height*cos(pitch)) * DENSITY / 2)
         # A single row keeps lighting and reflections consistent. Outside
         # the crop, a blank tile on each end evens out edge reflections.
+        # Keep neighbours the same colour as the standing tile or their
+        # reflections leave narrow mismatched stripes along dark backs.
+        concealed = standing and codes[0] in COAT
         cell_w = w + 2*BORDER
+        if concealed:
+            cell_w *= 2 if side else 3
         sx, sy = len(codes) * cell_w, h + 2*BORDER
-        if not is_stick:
-            for side in [-1, 1]:
+        if not is_stick and not concealed:
+            for end in [-1, 1]:
                 blank = make_piece('5z', standing, turn)
-                place(blank, (side*(sx+cell_w)/(2*DENSITY), depth/2, height/2))
+                place(blank, (end*(sx+cell_w)/(2*DENSITY), depth/2, height/2))
         regions = {}
         for i, code in enumerate(codes):
             cx, cy = i*cell_w + cell_w//2, sy//2
             x = (cx-sx/2) / DENSITY
             place(make_piece(code, standing, turn), (x, depth/2, height/2))
+            if concealed:
+                # Along the sides the final tile exposes its near edge,
+                # so only bake the contact shadow of the tile behind it.
+                offsets = [(0, depth+.1)] if side else [(-width-.4, 0), (width+.4, 0)]
+                for dx, dy in offsets:
+                    neighbor = make_piece(code, standing, turn)
+                    neighbor.visible_camera = False
+                    place(neighbor, (x+dx, depth/2+dy, height/2))
             regions[f'{code}-{pose}'] = [cx-w//2-BORDER, cy-h//2-BORDER,
                                           cx+w//2+BORDER, cy+h//2+BORDER]
         center = (depth*sin(pitch) + height*cos(pitch))/2
@@ -136,6 +151,11 @@ def render(directory):
         subprocess.run([os.environ.get('HAND_PYTHON', 'python3'), SCRIPT, 'extract',
                         scene.render.filepath, json.dumps(regions)], check=True)
 
+    if '--side-stick' not in sys.argv:
+        for pose in ['stand2', 'stand1', 'stand-1', '1', '-1', '2']:
+            sheet(list(COAT), pose)
+    if '--opponents' in sys.argv:
+        return
     sheet(['stick'], '1')
     if '--side-stick' in sys.argv:
         return

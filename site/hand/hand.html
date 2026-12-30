@@ -56,7 +56,8 @@
 <button id="exitPreview" data-tip="exit"></button>
 </div>
 <div class="horizontal" id="below">
-<div class="bar"><strong id="count" role="status"></strong><span id="hint" class="muted"></span></div>
+<div class="bar"><strong id="count" role="status"></strong><span id="hint" class="muted"></span>
+<label id="opponentOption" hidden><input id="showOpponents" type="checkbox"><span data-t="showOpponents"></span></label></div>
 <div class="bar minor">
 <label id="spacing"><input id="separateDraw" type="checkbox" checked><span data-t="separateDraw"></span></label>
 <button id="sort" data-icon="sort" data-label="sort"></button><button id="notation" data-icon="entry" data-label="notation"></button><button id="clear" data-icon="clear" data-label="clear"></button>
@@ -80,13 +81,13 @@
 <strong id="selected"></strong><div class="bar minor">
 <button id="earlier" data-icon="left" data-tip="earlier"></button>
 <button id="later" data-icon="left" data-tip="later"></button>
-<button id="toDraw" data-t="toDraw"></button><button id="markRiichi" data-t="markRiichi" hidden></button><button id="markTsumogiri" data-t="tsumogiri" hidden></button><button id="remove" data-t="remove"></button>
+<button id="toDraw" data-t="toDraw"></button><button id="markRiichi" data-t="markRiichi" hidden></button><button id="markTsumogiri" data-t="tsumogiri" hidden></button><button id="markCalled" data-t="calledDiscard" hidden></button><button id="remove" data-t="remove"></button>
 </div></div>
 <div id="faces" class="palette"></div>
 </section>
 <aside class="panel">
 <section id="calls">
-<div class="horizontal"><h2 data-t="calls"></h2><span id="meldCount" class="muted"></span></div>
+<div class="horizontal"><h2 data-t="calls"></h2><div id="meldSeats" role="group" class="segments" data-tip="meldSeat" hidden></div><span id="meldCount" class="muted"></span></div>
 <div id="addMeld"></div>
 <p class="muted" id="callHint"></p>
 </section>
@@ -117,7 +118,7 @@
 <div id="callStatus" role="status"></div>
 <div class="horizontal footer">
 <div id="moveGroup" class="bar minor">
-<button id="mLeft" data-icon="left" data-tip="earlier"></button><button id="mRight" class="mirror" data-icon="left" data-tip="later"></button>
+<button id="mLeft" data-icon="left" data-tip="earlier"></button><button id="mRight" data-icon="left" data-tip="later"></button>
 <button id="removeMeld" data-t="remove"></button></div>
 <button id="applyMeld" class="primary"></button></div>
 </dialog>

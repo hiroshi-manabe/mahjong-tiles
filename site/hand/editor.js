@@ -15,11 +15,14 @@ const labels={
   flat:['平面','Flat'],'3d':['立体','3D'],river:['河','River'],
   riverMode:['河','Rivers'],none:['なし','None'],single:['一家','One'],four:['四家','Four'],
   riverSeat:['編集する河','River to edit'],self:['自家','You'],tsumogiri:['ツモ切り','Tsumogiri'],
+  showOpponents:['他家の手牌を表示','Show opponents’ hands'],meldSeat:['副露・暗槓を編集する人','Player for melds'],
+  opponentHint:['他家の手牌を押しても面子を追加できます。','You can also tap an opponent’s concealed tiles to add a meld.'],
+  calledDiscard:['鳴かれた牌','Called'],calledHint:['鳴かれた牌に斜線を付けます。','Hatch a discard that was called.'],
   fourExample:['四家の例','Fill all four'],
   riverRotate:['河を180°回転','Rotate river 180°'],riverClear:['河を消去','Clear river'],riverExample:['例を使う','Use example'],
   riverNotation:['河を入力','Enter discards'],markRiichi:['横向き','Sideways'],
   riverStart:['牌を選ぶと河に追加できます。','Choose tiles to add discards.'],
-  riverHelp:['河の牌を選ぶと横向きやツモ切りにできます。','Select a discard to mark it sideways or as tsumogiri.'],
+  riverHelp:['捨て牌にリーチ・ツモ切り・鳴きの印を付けられます。','Mark discards for riichi, tsumogiri or calls.'],
   riverHint:['捨てた順に牌を選びます。6枚ごとに改行します。','Choose discards in order. Each row holds six tiles.'],
   riverFull:['河がいっぱいです。牌を選ぶと差し替えられます。','River full. Select a discard to replace it.'],
   riverPrevious:['1つ前に移動','Move earlier'],riverNext:['1つ後に移動','Move later'],
@@ -88,7 +91,7 @@ function toast(text){
   timer=setTimeout(()=>$('toast').hidden=true,3100);
 }
 const copy=v=>JSON.parse(JSON.stringify(v));
-const blank=()=>withRiverDefaults({hand:[],draw:null,melds:[],riichi:false,back:'yellow',bg:'transparent'});
+const blank=()=>withOpponentDefaults({hand:[],draw:null,melds:[],riichi:false,back:'yellow',bg:'transparent'});
 function example(key){
   const def={
     puzzle:{...parseNotation('234567m23405p67s + 8p')},
@@ -110,7 +113,7 @@ async function loadFlat(key){
 const storeKey='mahjong-tiles.hand.v1';
 const here=new URL(location.href);
 here.search='';here.hash='';
-const decodeHand=fragment=>withRiverDefaults(parseHandFragment(fragment));
+const decodeHand=fragment=>withOpponentDefaults(parseHandFragment(fragment));
 const incoming=decodeHand(location.hash);
 let recovered=false,pending=null;
 let shared=!!incoming,which='add',ready=false,warned=false;
@@ -134,6 +137,8 @@ const seatNames=['self','right','across','left'];
 const seatName=seat=>t(seatNames[seat]);
 let activeSeat=current().riverRotated?2:0;
 const activeRiver=(v=current(),seat=activeSeat)=>v.fourRivers?riverAt(v,seat):v;
+const meldSeat=()=>current().fourRivers?activeSeat:0;
+const meldModel=()=>callModel(current(),meldSeat());
 const changeRiver=(fn,focus='river')=>change(v=>fn(activeRiver(v)),focus);
 function applyExample(v,key){
   const {riichi,...row}=example(key);
@@ -189,7 +194,10 @@ function buildPalette(container,pick){
     }
   }
 }
-const spriteKey=box=>box.code+'-'+(box.standing?'stand':box.code==='stick'?Math.abs(box.angle%2):box.angle);
+function spriteKey(box){
+  if(box.standing)return box.code+'-stand'+(box.concealed?box.angle:'');
+  return box.code+'-'+(box.code==='stick'?Math.abs(box.angle%2):box.angle);
+}
 const loading=new Map();
 function loadSprite(key){
   if(!loading.has(key)){
@@ -216,9 +224,21 @@ function discardImage(img,dim){
   }
   return shaded.get(img);
 }
+// Hatch the face only so the mark stays separate from adjacent tiles and
+// the near edge in 3D. The underlying discard may also be a tsumogiri.
+function hatch(c,{x,y,w,h,angle},solid){
+  if(solid)h*=(angle%2?108.5/147.5:145/184);
+  c.save();c.translate(x,y);
+  c.beginPath();c.roundRect(2,2,w-4,h-4,9);c.clip();
+  c.strokeStyle='rgba(34, 40, 46, .46)';c.lineWidth=4;
+  c.beginPath();
+  for(let u=-h;u<=w;u+=w/8){c.moveTo(u,h);c.lineTo(u+h,0)}
+  c.stroke();c.restore();
+}
 function draw(canvas,layout,bg='transparent'){
   // Keep even a four-kan table within the canvas budget on mobile Safari.
-  const scale=layout.hits?.some(b=>b.seat!==undefined)?Math.min(2,4096/layout.w,4096/layout.h):2;
+  const scale=layout.hits?.some(b=>b.seat!==undefined)||layout.pieces.some(b=>b.concealed)
+    ?Math.min(2,4096/layout.w,4096/layout.h):2;
   canvas.width=Math.ceil(layout.w*scale);canvas.height=Math.ceil(layout.h*scale);
   const c=canvas.getContext('2d');c.scale(scale,scale);c.imageSmoothingQuality='high';
   if(bg!=='transparent'){
@@ -230,6 +250,7 @@ function draw(canvas,layout,bg='transparent'){
       const img=discardImage(cache[spriteKey(box)],box.tsumogiri);
       // The transparent 2px border leaves room for antialiasing in Blender.
       if(img)c.drawImage(img,2,2,img.width-4,img.height-4,x,y,w,h);
+      if(box.called&&img)hatch(c,box,true);
       continue;
     }
     const img=discardImage(cache[code],box.tsumogiri);
@@ -241,6 +262,7 @@ function draw(canvas,layout,bg='transparent'){
       c.fillStyle='#12291f44';c.beginPath();c.roundRect(-a/2,-b/2,a,b,9);c.fill();
     }
     c.restore();
+    if(box.called)hatch(c,box,false);
   }
   function label({x,y,w,h},key){
     c.fillStyle='#12463c';
@@ -277,8 +299,11 @@ function riverDescriptions(v){
     v.riverVisible&&v.river.length?t('river')+' '+handNotation({hand:v.river}):''];
   return seatNames.map((_,seat)=>{
     const r=riverAt(v,seat);
-    if(!r.river.length&&!r.riichi)return '';
-    return [seatName(seat),handNotation({hand:r.river}),r.riichi?t('riichiStick'):''].filter(Boolean).join(' ');
+    const groups=seat?meldsAt(v,seat):[];
+    const backs=seat&&v.showOpponents;
+    if(!r.river.length&&!r.riichi&&!groups.length&&!backs)return '';
+    return [backs?concealedCount(seat,groups.length):seatName(seat),handNotation({hand:r.river}),r.riichi?t('riichiStick'):'',
+      ...groups.map(g=>t(g.type)+' '+g.tiles.join(' '))].filter(Boolean).join(' ');
   });
 }
 function paint(){
@@ -312,11 +337,16 @@ function paint(){
   if(viewOnly)return;
   for(const box of layout.hits){
     const key=box.key,group=key.startsWith('m'),index=+key.slice(1);
-    const slot=key.startsWith('empty');
+    const slot=key.startsWith('empty'),backs=key==='concealed',owner=box.seat??0;
     const btn=button($('hits'),'',()=>{
+      if(group||backs){
+        if(v.fourRivers)activeSeat=owner;
+        which=owner?'river':'add';
+        openMeld(backs?-1:index,'pon');
+        return;
+      }
       if(box.seat!==undefined)activeSeat=box.seat;
-      if(group)openMeld(index);
-      else if(pending)replace(slot?'add':key,pending);
+      if(pending)replace(slot?'add':key,pending);
       else select(slot?'add':key);
     });
     place(btn,box,layout);btn.dataset.hit=key;
@@ -326,12 +356,15 @@ function paint(){
       if(key==='draw')element('span',btn).textContent=t(isWinning(v)?'blankWin':'blankDraw');
       else if(key==='river'||+key.slice(5)===v.hand.length)btn.innerHTML=symbol('add');
     }
-    tip(btn,group?t(v.melds[index].type)+' · '+t('editMeld'):slot?t('next'):key==='indicators'?t('nextIndicator'):caption(key,box.seat));
+    if(group||backs){
+      const name=backs?t('addMeld'):t(meldsAt(v,owner)[index].type)+' · '+t('editMeld');
+      tip(btn,(v.fourRivers?seatName(owner)+' · ':'')+name);
+    }else tip(btn,slot?t('next'):key==='indicators'?t('nextIndicator'):caption(key,box.seat));
     if(isMovableTile(key)||group||isDiscard(key)||isIndicator(key)||isUra(key)){
       btn.draggable=true;
       btn.ondragstart=e=>{
         e.dataTransfer.setData('text/plain',key);
-        if(box.seat!==undefined)e.dataTransfer.setData('application/x-river-seat',String(box.seat));
+        if(box.seat!==undefined||group)e.dataTransfer.setData('application/x-mahjong-seat',String(owner));
       };
       btn.ondragover=e=>e.preventDefault();
       btn.ondrop=e=>{
@@ -342,11 +375,14 @@ function paint(){
         }
         const from=+src.slice(1);
         if(!/^[mriu]\d+$/.test(src)||src[0]!==key[0])return;
-        if(box.seat!==undefined){
-          if(e.dataTransfer.getData('application/x-river-seat')!==String(box.seat))return;
-          activeSeat=box.seat;
+        if(box.seat!==undefined||group){
+          if(e.dataTransfer.getData('application/x-mahjong-seat')!==String(owner))return;
+          activeSeat=owner;
         }
-        if(group&&current().melds[from])change(d=>d.melds.splice(index,0,...d.melds.splice(from,1)));
+        if(group&&meldsAt(current(),owner)[from])change(d=>{
+          const groups=meldsAt(d,owner);
+          groups.splice(index,0,...groups.splice(from,1));
+        },owner?'river':'add');
         else if(!group&&tileAt(src)){
           if(isDiscard(key))changeRiver(r=>moveDiscard(r,from,index),key);
           else change(d=>moveIndicator(d,from,index,isUra(key)),key);
@@ -386,12 +422,14 @@ function refreshRivers(v,r){
   tip($('riverTarget'),(v.fourRivers?seatName(activeSeat)+' · ':'')+t('river')+' '+r.river.length+' / '+riverLimit);
   $('riverTools').hidden=!v.riverVisible;
   $('riverInfo').hidden=$('riverRotate').hidden=$('stickSection').hidden=v.fourRivers;
-  $('riverSeats').hidden=$('seatOption').hidden=!v.fourRivers;
+  $('riverSeats').hidden=$('seatOption').hidden=$('opponentOption').hidden=$('meldSeats').hidden=!v.fourRivers;
   if(v.fourRivers){
+    $('showOpponents').checked=v.showOpponents;
     for(const [seat,b] of Array.from($('riverSeats').children).entries()){
       const item=riverAt(v,seat);
       b.textContent=seatName(seat)+' '+item.river.length;
       pressed(b,seat===activeSeat);
+      pressed($('meldSeats').children[seat],seat===activeSeat);
     }
     $('seatStick').checked=r.riichi;
     tip($('seatStick'),seatName(activeSeat)+' · '+t('riichiStick'));
@@ -407,6 +445,7 @@ function refreshRivers(v,r){
 }
 function refreshSelection(){
   const v=current(),onHand=which[0]==='h',n=Number(which.slice(1)),code=tileAt(which);
+  if(v.fourRivers&&(which==='add'||which==='draw'||onHand))activeSeat=0;
   const r=activeRiver(v);
   const onRiver=isDiscard(which),addingRiver=which==='river';
   const onIndicator=isIndicator(which),addingIndicator=which==='indicators';
@@ -455,9 +494,10 @@ function refreshSelection(){
   const direction=onRiver?(v.fourRivers?-activeSeat*90:v.riverRotated?180:0):0;
   $('earlier').style.setProperty('--turn',direction+'deg');
   $('later').style.setProperty('--turn',(direction+180)+'deg');
-  $('markRiichi').hidden=$('markTsumogiri').hidden=!onRiver;
+  $('markRiichi').hidden=$('markTsumogiri').hidden=$('markCalled').hidden=!onRiver;
   pressed($('markRiichi'),onRiver&&r.riverRiichi===n);
   pressed($('markTsumogiri'),onRiver&&r.tsumogiri.includes(n));
+  pressed($('markCalled'),onRiver&&r.called.includes(n));
   $('toDraw').hidden=!onHand&&which!=='draw';
   $('toDraw').disabled=which==='draw'&&(!v.draw||!room);
   $('toDraw').textContent=t(onHand?(win?'toWin':'toDraw'):'toHand');
@@ -504,7 +544,6 @@ function render(){
   const kan=v.melds.some(g=>g.tiles.length===4);
   $('count').textContent=count+' / 14'+(lang==='ja'?(kan?'枚相当':'枚'):(kan?' (kan = 3)':' tiles'));
   $('count').title=t('countHint');
-  $('meldCount').textContent=v.melds.length+' / 4';
   $('undo').disabled=!stack.at;$('redo').disabled=stack.at===stack.list.length-1;
   $('sort').disabled=movableKeys(v).length<2;
   $('separateDraw').checked=v.separateDraw;
@@ -527,10 +566,12 @@ function render(){
 // A selected tile takes priority when it can be part of that group.
 const suggestions=new Map();
 function showCalls(v,selected){
+  const seat=meldSeat(),source=meldModel();
+  $('meldCount').textContent=source.melds.length+' / 4';
   let available=0;
   for(const b of $('addMeld').children){
     const type=b.dataset.type;
-    const choice=(selected&&proposeMeld(v,type,'across',selected))||bestMeld(v,type,starterTiles[type]);
+    const choice=(!seat&&selected&&proposeMeld(source,type,'across',selected))||bestMeld(source,type,starterTiles[type]);
     b.disabled=!choice;
     const group=choice?.meld||buildMeld(type,'across',starterTiles[type],2);
     suggestions.set(type,group);
@@ -540,37 +581,43 @@ function showCalls(v,selected){
       b.dataset.preview=key;
     }
     if(!b.disabled)available++;
-    b.title=b.disabled?t('noRoom'):t(type);
+    b.title=b.disabled?t(seat?'fourGroups':'noRoom'):(v.fourRivers?seatName(seat)+' · ':'')+t(type);
   }
-  $('callHint').textContent=t(available?'callHint':v.melds.length===4?'fourGroups':'onlyEdit');
+  $('callHint').textContent=seat?
+    [concealedCount(seat,source.melds.length),source.melds.length===4?t('fourGroups'):v.showOpponents?t('opponentHint'):''].join(' '):
+    t(available?'callHint':source.melds.length===4?'fourGroups':'onlyEdit');
+}
+function concealedCount(seat,groups){
+  const n=handLimit(groups);
+  return lang==='ja'?seatName(seat)+'の手牌は'+n+'枚。':seatName(seat)+' · '+n+' concealed '+(n===1?'tile.':'tiles.');
 }
 // A call is edited privately until Apply. A click on a five cycles its exact ink.
 let draft,editing;
 const sourceIndex=group=>group.type==='ankan'?1:calledIndex(group.type,group.from);
 const called=()=>draft.tiles[sourceIndex(draft)];
 const startRank=()=>Math.min(...draft.tiles.map(k=>Number(face(k)[0])));
-const plan=()=>planMeld(current(),draft,editing,{autoInk:false});
+const plan=()=>planMeld(meldModel(),draft,editing,{autoInk:false});
 function openMeld(index,type){
   pending=null;refreshSelection();
   editing=index;
-  draft=copy(index>=0?current().melds[index]:suggestions.get(type));
+  draft=copy(index>=0?meldModel().melds[index]:suggestions.get(type));
   refreshMeld();$('meldDialog').showModal();
 }
 function setKind(type){
   const code=called();
   if(editedPon(type,code)){
-    const extra=proposeMeld(current(),'kakan',draft.from,face(code),editing).meld.tiles[3];
+    const extra=proposeMeld(meldModel(),'kakan',draft.from,face(code),editing).meld.tiles[3];
     draft={type,from:draft.from,tiles:[...draft.tiles,extra]};
   }else if(type==='pon'&&draft.type==='kakan'&&editing>=0){
     draft={type,from:draft.from,tiles:draft.tiles.slice(0,3)};
   }else{
-    const candidate=proposeMeld(current(),type,draft.from,code,editing);
-    draft=(candidate||proposeMeld(current(),type,'across',starterTiles[type],editing)||bestMeld(current(),type,starterTiles[type])).meld;
+    const source=meldModel(),candidate=proposeMeld(source,type,draft.from,code,editing);
+    draft=(candidate||proposeMeld(source,type,'across',starterTiles[type],editing)||bestMeld(source,type,starterTiles[type])).meld;
   }
   refreshMeld();
 }
 function editedPon(type,code){
-  const old=current().melds[editing];
+  const old=meldModel().melds[editing];
   return type==='kakan'&&draft.type==='pon'&&old?.type==='pon'&&face(old.tiles[0])===face(code);
 }
 function changeSource(from){
@@ -579,12 +626,13 @@ function changeSource(from){
   refreshMeld();
 }
 function chooseMeldTile(code){
-  const proposal=proposeMeld(current(),draft.type,draft.from,code,editing);
+  const proposal=proposeMeld(meldModel(),draft.type,draft.from,code,editing);
   if(proposal){draft=proposal.meld;refreshMeld()}
 }
 function describePlan(result){
   if(!result)return t('noRoom');
   const {taken,added,next,moved,usedDraw,promoted}=result;
+  if(meldSeat())return concealedCount(meldSeat(),next.melds.length);
   const parts=[];
   if(promoted)parts.push(t('promote'));
   const win=isWinning(next);
@@ -595,10 +643,10 @@ function describePlan(result){
   return parts.join(' · ');
 }
 function refreshMeld(){
-  const result=plan();
+  const result=plan(),source=meldModel(),seat=meldSeat();
   const {type,from,tiles}=draft,chi=type==='chi',hidden=type==='ankan';
   const code=called();
-  $('meldTitle').textContent=t(result?.promoted?'promote':editing>=0?'editMeld':'addMeld');
+  $('meldTitle').textContent=(current().fourRivers?seatName(seat)+' · ':'')+t(result?.promoted?'promote':editing>=0?'editMeld':'addMeld');
   $('applyMeld').textContent=t(editing>=0||result?.promoted?'apply':result?.taken.length?'convert':'add');
   $('applyMeld').disabled=!result;
   $('callStatus').textContent=describePlan(result);
@@ -606,23 +654,29 @@ function refreshMeld(){
   const pickCode=result?.promoted?tiles[3]:code;
   $('calledName').textContent=tileName(pickCode);
   $('moveGroup').hidden=editing<0;
-  $('mLeft').disabled=editing<1;$('mRight').disabled=editing>=current().melds.length-1;
+  $('mLeft').disabled=editing<1;$('mRight').disabled=editing>=source.melds.length-1;
+  $('mLeft').style.setProperty('--turn',-seat*90+'deg');
+  $('mRight').style.setProperty('--turn',(180-seat*90)+'deg');
+  tip($('mLeft'),t(seat?'riverPrevious':'earlier'));
+  tip($('mRight'),t(seat?'riverNext':'later'));
+  // The dialog preview is always from the caller's perspective. Use the
+  // seat names on the actual table when choosing whom they called from.
   $('fromField').hidden=hidden||chi;
   $('runsField').hidden=!chi;
   segments($('types'),kinds,type,k=>{if(k!==type)setKind(k)});
   if(editing<0)for(const b of $('types').children){
     const kind=b.dataset.value;
-    b.disabled=!bestMeld(current(),kind,starterTiles[kind]);
+    b.disabled=!bestMeld(source,kind,starterTiles[kind]);
   }
-  segments($('from'),['left','across','right'],from,changeSource);
+  segments($('from'),['left','across','right'],from,changeSource,k=>seatName(callSourceSeat(seat,k)));
   if(chi){
     const runs=chiStarts(code).sort((a,b)=>a-b);
-    const run=n=>planMeld(current(),buildMeld('chi','left',code,n),editing);
+    const run=n=>planMeld(source,buildMeld('chi','left',code,n),editing);
     segments($('runs'),runs,startRank(),n=>{draft=run(n).meld;refreshMeld()},n=>[n,n+1,n+2].join(''));
     for(const b of $('runs').children)b.disabled=!run(+b.dataset.value);
   }
   for(const b of $('meldFaces').querySelectorAll('button')){
-    const proposal=proposeMeld(current(),type,from,b.dataset.code,editing);
+    const proposal=proposeMeld(source,type,from,b.dataset.code,editing);
     b.disabled=!proposal;pressed(b,b.dataset.code===pickCode);
   }
   $('meldArt').replaceChildren();
@@ -646,11 +700,16 @@ function applyGroup(offset=0){
   if(!result)return;
   const v=result.next;
   if(offset)v.melds.splice(editing+offset,0,...v.melds.splice(editing,1));
-  change(item=>Object.assign(item,v));
+  const seat=meldSeat();
+  change(item=>applyCallPlan(item,seat,result),seat?'river':'add');
   $('meldDialog').close();
 }
 $('applyMeld').onclick=()=>applyGroup();
-$('removeMeld').onclick=()=>{change(v=>v.melds.splice(editing,1));$('meldDialog').close()};
+$('removeMeld').onclick=()=>{
+  const seat=meldSeat();
+  change(v=>meldsAt(v,seat).splice(editing,1),seat?'river':'add');
+  $('meldDialog').close();
+};
 for(const [id,d] of [['mLeft',-1],['mRight',1]])$(id).onclick=()=>applyGroup(d);
 function moveTile(src,dest){
   let key;
@@ -702,7 +761,8 @@ function chooseRiverMode(mode){
   },mode==='none'?'add':'river');
 }
 $('riverRotate').onclick=()=>change(v=>v.riverRotated=!v.riverRotated,which);
-$('riverClear').onclick=()=>changeRiver(r=>{r.river=[];r.riverRiichi=null;r.tsumogiri=[]});
+$('showOpponents').onchange=()=>change(v=>v.showOpponents=$('showOpponents').checked,which);
+$('riverClear').onclick=()=>changeRiver(r=>{r.river=[];r.riverRiichi=null;r.tsumogiri=[];r.called=[]});
 $('riverExample').onclick=()=>change(v=>{
   if(!v.fourRivers){
     v.river=parseRiverNotation('1z9m3z1p2s8p 9s7m6s3p4m9p');v.riverRiichi=10;
@@ -723,10 +783,12 @@ $('riverExample').onclick=()=>change(v=>{
 $('markRiichi').onclick=()=>changeRiver(r=>{
   const pos=+which.slice(1);r.riverRiichi=r.riverRiichi===pos?null:pos;
 },which);
-$('markTsumogiri').onclick=()=>changeRiver(r=>{
-  const pos=+which.slice(1);
-  r.tsumogiri=r.tsumogiri.includes(pos)?r.tsumogiri.filter(i=>i!==pos):[...r.tsumogiri,pos].sort((a,b)=>a-b);
-},which);
+for(const [id,key] of [['markTsumogiri','tsumogiri'],['markCalled','called']]){
+  $(id).onclick=()=>changeRiver(r=>{
+    const pos=+which.slice(1),marks=r[key];
+    r[key]=marks.includes(pos)?marks.filter(i=>i!==pos):[...marks,pos].sort((a,b)=>a-b);
+  },which);
+}
 $('seatStick').onchange=()=>changeRiver(r=>r.riichi=$('seatStick').checked,which);
 $('riichi').onclick=()=>change(v=>v.riichi=!v.riichi,which);
 $('separateDraw').onchange=()=>change(v=>v.separateDraw=$('separateDraw').checked,which);
@@ -757,6 +819,7 @@ $('textForm').onsubmit=e=>{
     r.river=values;
     if(r.riverRiichi>=values.length)r.riverRiichi=null;
     r.tsumogiri=r.tsumogiri.filter(i=>i<values.length);
+    r.called=r.called.filter(i=>i<values.length);
   });
   else change(v=>{
     if(handNotation(v)!==handNotation(values))v.drawIndex=null;
@@ -835,7 +898,8 @@ function localize(){
   });
   segments($('viewMode'),['flat','3d'],null,key=>change(v=>v.view=key,which));
   segments($('riverMode'),['none','single','four'],null,chooseRiverMode);
-  segments($('riverSeats'),[0,1,2,3],null,seat=>{
+  $('markCalled').title=t('calledHint');
+  for(const id of ['riverSeats','meldSeats'])segments($(id),[0,1,2,3],null,seat=>{
     activeSeat=seat;select('river');
   },seatName);
   segments($('winMode'),['normal','tsumo','ron'],null,key=>{

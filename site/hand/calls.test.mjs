@@ -1,12 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bestMeld,planMeld,proposeMeld} from './calls.mjs';
+import {applyCallPlan,bestMeld,callModel,callSourceSeat,planMeld,proposeMeld} from './calls.mjs';
 import {buildMeld} from './layout.mjs';
-import {handLimit,parseHandFragment,parseNotation,validHand} from './state.mjs';
+import {handLimit,parseHandFragment,parseNotation,validHand,withOpponentDefaults} from './state.mjs';
 
 const make=(text,melds=[])=>({...parseNotation(text,melds.length),melds,back:'blue',bg:'transparent',riichi:false});
 const count=v=>v.hand.length+Number(!!v.draw)+3*v.melds.length;
 const fromRow=(v,type,code)=>proposeMeld(v,type,'across',code);
+
+test('calling directions are relative to the player whose meld is being edited',()=>{
+  for(const seat of [0,1,2,3]){
+    assert.deepEqual(['left','across','right'].map(from=>callSourceSeat(seat,from)),
+      [[3,2,1],[0,3,2],[1,0,3],[2,1,0]][seat]);
+  }
+});
+
+test('opponents can add and promote a pon without taking tiles from the bottom hand',()=>{
+  const v=withOpponentDefaults(make('123456789m555p7s + 0p'));
+  v.riverVisible=v.fourRivers=true;
+  const before=structuredClone(v);
+  for(const seat of [1,2,3]){
+    for(const type of ['pon','kakan']){
+      const plan=fromRow(callModel(v,seat),type,'5p');
+      assert.deepEqual(plan.taken,[]);
+      assert.equal(plan.promoted,type==='kakan');
+      applyCallPlan(v,seat,plan);
+      assert.ok(validHand(v));
+      before.opponentMelds[seat-1]=[buildMeld(type,'across','5p')];
+      assert.deepEqual(v,before);
+    }
+  }
+});
 
 test('a full two-call hand can become three groups without silently adding tiles',()=>{
   const row=parseHandFragment('#hand1=AboHCBCDTPQbAWVXEkkk');

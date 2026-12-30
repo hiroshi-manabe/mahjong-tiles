@@ -18,8 +18,10 @@ const hsLegacy=['hand','draw','melds','riichi','back','bg'];
 const hsRiver=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
 const hsDisplay=[...hsRiver,'separateDraw','drawIndex','indicators','indicatorWall'];
 const hsWin=[...hsDisplay,'win','uraVisible','ura'];
-const hsCurrent=[...hsWin,'fourRivers','tsumogiri','otherRivers'];
+const hsTable=[...hsWin,'fourRivers','tsumogiri','otherRivers'];
+const hsCurrent=[...hsTable,'showOpponents','opponentMelds','called'];
 const hsSeat=['river','riverRiichi','riichi','tsumogiri'];
+const hsMarkedSeat=[...hsSeat,'called'];
 export const riverLimit=24;
 export const indicatorLimit=5;
 
@@ -43,6 +45,21 @@ export function withRiverDefaults(v){
     ...withWinDefaults(v)};
 }
 
+// Existing four-river diagrams keep their compact layout. Starting a
+// table from any other hand shows the three concealed hands by default.
+const hsDefaultOpponents=v=>!v.fourRivers;
+export function withOpponentDefaults(v){
+  const hand=withRiverDefaults(v);
+  if(!hand)return null;
+  return {showOpponents:hsDefaultOpponents(hand),opponentMelds:[[],[],[]],called:[],...hand,
+    otherRivers:hand.otherRivers.map(r=>({called:[],...r}))};
+}
+
+// A rotated single river does not change which player owns a meld.
+export function meldsAt(v,seat){
+  return seat===0?v.melds:v.opponentMelds?.[seat-1]??[];
+}
+
 // Keep the original river on the hand so switching back to one river
 // restores it. Its 180° rotation determines which end of the table it owns.
 export function riverAt(v,seat){
@@ -60,16 +77,26 @@ function hsValidRiver(v){
     &&typeof v.riverVisible==='boolean'&&typeof v.riverRotated==='boolean';
 }
 
-function hsValidMarks(v){
-  return Array.isArray(v.tsumogiri)&&v.tsumogiri.length<=v.river.length
-    &&Array.from(v.tsumogiri).every((n,i,a)=>Number.isInteger(n)&&n>=0&&n<v.river.length&&(!i||n>a[i-1]));
+function hsValidMarks(r,marks){
+  return Array.isArray(marks)&&marks.length<=r.river.length
+    &&Array.from(marks).every((n,i,a)=>Number.isInteger(n)&&n>=0&&n<r.river.length&&(!i||n>a[i-1]));
+}
+
+function hsValidMelds(groups){
+  return Array.isArray(groups)&&groups.length<=4&&Array.from(groups).every(m=>
+    hsFields(m,['type','from','tiles'])&&hsTypes.includes(m.type)&&hsSources.includes(m.from)
+    &&hsTiles(m.tiles,4)&&m.tiles.length===hsSize(m.type));
 }
 
 function hsValidTable(v){
-  return typeof v.fourRivers==='boolean'&&(!v.fourRivers||v.riverVisible)&&hsValidMarks(v)
+  const extended=Object.hasOwn(v,'opponentMelds');
+  const marks=r=>hsValidMarks(r,r.tsumogiri)&&(!extended||hsValidMarks(r,r.called));
+  return typeof v.fourRivers==='boolean'&&(!v.fourRivers||v.riverVisible)&&marks(v)
     &&Array.isArray(v.otherRivers)&&v.otherRivers.length===3
-    &&Array.from(v.otherRivers).every(r=>hsFields(r,hsSeat)&&typeof r.riichi==='boolean'
-      &&hsValidDiscards(r)&&hsValidMarks(r));
+    &&Array.from(v.otherRivers).every(r=>hsFields(r,extended?hsMarkedSeat:hsSeat)
+      &&typeof r.riichi==='boolean'&&hsValidDiscards(r)&&marks(r))
+    &&(!extended||(typeof v.showOpponents==='boolean'&&Array.isArray(v.opponentMelds)
+      &&v.opponentMelds.length===3&&Array.from(v.opponentMelds).every(hsValidMelds)));
 }
 
 // Keep the draw's insertion point when switching back to a separate draw.
@@ -104,17 +131,15 @@ function hsFitRow(row,limit){
 
 // Enforce slot capacity while allowing partial hands and ambiguous shapes.
 export function validHand(v){
-  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsDisplay)||hsFields(v,hsWin)||hsFields(v,hsCurrent))
-    &&Array.isArray(v.melds)&&hsTiles(v.hand,handLimit(v.melds.length))
+  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsDisplay)||hsFields(v,hsWin)
+    ||hsFields(v,hsTable)||hsFields(v,hsCurrent))
+    &&hsValidMelds(v.melds)&&hsTiles(v.hand,handLimit(v.melds.length))
     &&hsCodes.includes(v.draw)
     &&(!Object.hasOwn(v,'river')||hsValidRiver(v))
     &&(!Object.hasOwn(v,'indicators')||hsValidDisplay(v))
     &&(!Object.hasOwn(v,'win')||hsValidWin(v))
     &&(!Object.hasOwn(v,'fourRivers')||hsValidTable(v))
-    &&typeof v.riichi==='boolean'&&hsBacks.includes(v.back)&&hsBackgrounds.includes(v.bg)
-    &&Array.from(v.melds).every(m=>
-      hsFields(m,['type','from','tiles'])&&hsTypes.includes(m.type)&&hsSources.includes(m.from)
-      &&hsTiles(m.tiles,4)&&m.tiles.length===hsSize(m.type));
+    &&typeof v.riichi==='boolean'&&hsBacks.includes(v.back)&&hsBackgrounds.includes(v.bg);
 }
 
 export function handFragment(v){
@@ -123,11 +148,10 @@ export function handFragment(v){
   // declaration tile. Leave it empty so the remaining offsets stay stable.
   const style=10*hsBackgrounds.indexOf(v.bg)+2*hsBacks.indexOf(v.back)+Number(v.riichi);
   const tile=k=>hsAlphabet[hsCodes.indexOf(k)];
+  const meld=({type,from,tiles})=>hsAlphabet[3*hsTypes.indexOf(type)+hsSources.indexOf(from)]
+    +tiles.map(tile).join('');
   let out=hsAlphabet[style]+tile(v.draw)+tile(null)
-    +hsAlphabet[v.hand.length]+hsAlphabet[v.melds.length]+v.hand.map(tile).join('');
-  for(const {type,from,tiles} of v.melds){
-    out+=hsAlphabet[3*hsTypes.indexOf(type)+hsSources.indexOf(from)]+tiles.map(tile).join('');
-  }
+    +hsAlphabet[v.hand.length]+hsAlphabet[v.melds.length]+v.hand.map(tile).join('')+v.melds.map(meld).join('');
   if(!Object.hasOwn(v,'river'))return '#hand1='+out;
   // hand2 appends flags, discard count, one-based riichi position (0 for
   // none), and the discards in chronological order even when rotated.
@@ -141,7 +165,10 @@ export function handFragment(v){
   // then an explicit count so truncated indicator lists fail validation.
   out+=hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
     +hsAlphabet[v.indicators.length]+v.indicators.map(tile).join('');
-  const table=v.fourRivers||v.tsumogiri?.length||v.otherRivers?.some(r=>r.riichi||r.river.length);
+  const called=v.called?.length||v.otherRivers?.some(r=>r.called?.length);
+  const extended=v.opponentMelds&&(v.showOpponents!==hsDefaultOpponents(v)
+    ||v.opponentMelds.some(groups=>groups.length)||called);
+  const table=extended||v.fourRivers||v.tsumogiri?.length||v.otherRivers?.some(r=>r.riichi||r.river.length);
   if(!Object.hasOwn(v,'win')||(!table&&v.win==='normal'&&!v.uraVisible&&!v.ura.length))return '#hand3='+out;
   // hand4 stores the winning method, visibility and paired lower indicators.
   // Hidden indicators survive in local history even after leaving a win view.
@@ -150,21 +177,27 @@ export function handFragment(v){
   if(!table)return '#hand4='+out;
   // hand5 adds the four-river toggle and the other three sticks. Each
   // six-tile row uses one character as a bit mask for its dark discards.
-  function marks(r){
+  function marks(r,key='tsumogiri'){
     const masks=Array(Math.ceil(r.river.length/6)).fill(0);
-    for(const i of r.tsumogiri)masks[Math.floor(i/6)]|=1<<(i%6);
+    for(const i of r[key])masks[Math.floor(i/6)]|=1<<(i%6);
     return masks.map(mask=>hsAlphabet[mask]).join('');
   }
-  const tableFlags=v.otherRivers.reduce((f,r,i)=>f|(r.riichi?2<<i:0),Number(v.fourRivers));
+  // hand6 uses the two remaining bits for concealed rows and called
+  // discard masks. Meld lists follow in seat order (right, across, left).
+  let tableFlags=v.otherRivers.reduce((f,r,i)=>f|(r.riichi?2<<i:0),Number(v.fourRivers));
+  if(extended)tableFlags|=(v.showOpponents?16:0)|(called?32:0);
   out+=hsAlphabet[tableFlags]+marks(v);
   for(const r of v.otherRivers)out+=discards(r)+marks(r);
-  return '#hand5='+out;
+  if(!extended)return '#hand5='+out;
+  for(const groups of v.opponentMelds)out+=hsAlphabet[groups.length]+groups.map(meld).join('');
+  if(called)for(const r of [v,...v.otherRivers])out+=marks(r,'called');
+  return '#hand6='+out;
 }
 
 export function parseHandFragment(hash){
-  // Up to 67 hand4 characters, one flag, three more count/position
-  // pairs, 72 additional discards and 16 row masks.
-  if(typeof hash!=='string'||!/^#hand[12345]=[A-Za-z0-9_-]{5,162}$/.test(hash))return null;
+  // 162 hand5 characters plus three counts, twelve five-character
+  // kans and sixteen six-bit masks for called discards.
+  if(typeof hash!=='string'||!/^#hand[1-6]=[A-Za-z0-9_-]{5,241}$/.test(hash))return null;
   const version=Number(hash[5]),legacy=version===1;
   const data=Array.from(hash.slice(7),c=>hsAlphabet.indexOf(c));
   const [style,draw,oldDiscard,count,groups]=data;
@@ -176,6 +209,16 @@ export function parseHandFragment(hash){
     pos+=n;
     return tiles;
   }
+  function readMelds(n){
+    if(n===undefined||n>4)return null;
+    const melds=[];
+    for(let i=0;i<n;i++){
+      const tag=data[pos++],type=hsTypes[Math.floor(tag/3)],from=hsSources[tag%3];
+      if(!type||pos+hsSize(type)>data.length)return null;
+      melds.push({type,from,tiles:take(hsSize(type))});
+    }
+    return melds;
+  }
   function readDiscards(r){
     if(pos+2>data.length)return false;
     const length=data[pos++],riichi=data[pos++];
@@ -184,21 +227,18 @@ export function parseHandFragment(hash){
     r.river=take(length);
     return true;
   }
-  function readMarks(r){
-    r.tsumogiri=[];
+  function readMarks(r,key='tsumogiri'){
+    r[key]=[];
     for(let start=0;start<r.river.length;start+=6){
       if(pos>=data.length)return false;
       const mask=data[pos++];
-      for(let bit=0;bit<6;bit++)if(mask&(1<<bit))r.tsumogiri.push(start+bit);
+      for(let bit=0;bit<6;bit++)if(mask&(1<<bit))r[key].push(start+bit);
     }
     return true;
   }
-  const v={hand:take(count),draw:hsCodes[draw],melds:[],riichi:!!(style%2),
+  const v={hand:take(count),draw:hsCodes[draw],melds:readMelds(groups),riichi:!!(style%2),
     back:hsBacks[Math.floor(style/2)%5],bg:hsBackgrounds[Math.floor(style/10)]};
-  for(let i=0;i<groups;i++){
-    const tag=data[pos++],type=hsTypes[Math.floor(tag/3)],from=hsSources[tag%3];
-    v.melds.push({type,from,tiles:take(hsSize(type))});
-  }
+  if(!v.melds)return null;
   if(legacy){
     if(!hsFitRow(v,limit))return null;
   }else{
@@ -224,16 +264,29 @@ export function parseHandFragment(hash){
       v.uraVisible=!!(winFlags&4);
       v.ura=take(length);
     }
-    if(version===5){
+    if(version>=5){
       if(pos>=data.length)return null;
       const tableFlags=data[pos++];
-      if(tableFlags>15||!readMarks(v))return null;
+      if((version===5&&tableFlags>15)||!readMarks(v))return null;
       v.fourRivers=!!(tableFlags&1);
       v.otherRivers=[];
       for(let i=0;i<3;i++){
         const r={riichi:!!(tableFlags&(2<<i))};
         if(!readDiscards(r)||!readMarks(r))return null;
         v.otherRivers.push(r);
+      }
+      if(version===6){
+        v.showOpponents=!!(tableFlags&16);
+        v.opponentMelds=[];
+        for(let i=0;i<3;i++){
+          const melds=readMelds(data[pos++]);
+          if(!melds)return null;
+          v.opponentMelds.push(melds);
+        }
+        for(const r of [v,...v.otherRivers]){
+          if(!(tableFlags&32))r.called=[];
+          else if(!readMarks(r,'called'))return null;
+        }
       }
     }
   }
