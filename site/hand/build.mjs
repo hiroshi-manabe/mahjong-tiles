@@ -34,6 +34,7 @@ async function projected(assets,dir,standalone){
   const files=Object.keys(assets.names).flatMap(code=>
     ['stand',0,1,2,-1].map(angle=>code+'-'+angle));
   for(const code of [...Object.keys(palette),'stick'])files.push(code+'-0');
+  files.push('stick-1');
   if(!standalone)await mkdir(join(dir,'art3d'),{recursive:true});
   assets.sprites={};
   await Promise.all(files.map(async key=>{

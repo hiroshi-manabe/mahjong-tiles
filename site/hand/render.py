@@ -2,7 +2,7 @@
 
 Needs Blender 5.2 and Pillow with WebP support. The Pages build uses the
 checked-in sprites and does not run Blender. Use --extras to regenerate
-only the five coloured backs and riichi stick.
+only the five coloured backs and both orientations of the riichi stick.
 """
 from pathlib import Path
 from math import cos, radians, sin
@@ -74,7 +74,7 @@ def render(directory):
     group = bpy.data.collections.new('Sprites')
     scene.collection.children.link(group)
     models = context['ROOT'] / 'models'
-    extras = '--extras' in sys.argv
+    extras = '--extras' in sys.argv or '--side-stick' in sys.argv
     pieces = {p.name.removesuffix('-engraved.glb'): context['read_tile'](p)
               for p in sorted(models.glob('5z-engraved.glb' if extras else '*-engraved.glb'))}
     stick = context['read_tile'](HERE.parents[1] / 'accessories/models/stick-ivory-1000.glb')
@@ -107,7 +107,7 @@ def render(directory):
         if standing:
             depth, height = height, depth
         if is_stick:
-            width, depth, height = 66,7,3
+            width, depth, height = (7,66,3) if turn % 2 else (66,7,3)
         w = width * DENSITY
         h = 2 * round((depth*sin(pitch) + height*cos(pitch)) * DENSITY / 2)
         # A single row keeps lighting and reflections consistent. Outside
@@ -136,6 +136,9 @@ def render(directory):
         subprocess.run([os.environ.get('HAND_PYTHON', 'python3'), SCRIPT, 'extract',
                         scene.render.filepath, json.dumps(regions)], check=True)
 
+    sheet(['stick'], '1')
+    if '--side-stick' in sys.argv:
+        return
     codes = [] if extras else list(pieces)
     for pose in ['stand', '0', '1', '-1', '2']:
         for start in range(0,len(codes),8):

@@ -17,7 +17,9 @@ const hsTiles=(a,max)=>Array.isArray(a)&&a.length<=max
 const hsLegacy=['hand','draw','melds','riichi','back','bg'];
 const hsRiver=[...hsLegacy,'view','river','riverVisible','riverRotated','riverRiichi'];
 const hsDisplay=[...hsRiver,'separateDraw','drawIndex','indicators','indicatorWall'];
-const hsCurrent=[...hsDisplay,'win','uraVisible','ura'];
+const hsWin=[...hsDisplay,'win','uraVisible','ura'];
+const hsCurrent=[...hsWin,'fourRivers','tsumogiri','otherRivers'];
+const hsSeat=['river','riverRiichi','riichi','tsumogiri'];
 export const riverLimit=24;
 export const indicatorLimit=5;
 
@@ -32,10 +34,42 @@ export function withWinDefaults(v){
   return v==null?null:{win:'normal',uraVisible:false,ura:[],...withHandDefaults(v)};
 }
 
-function hsValidRiver(v){
-  return (v.view==='flat'||v.view==='3d')&&hsTiles(v.river,riverLimit)
-    &&typeof v.riverVisible==='boolean'&&typeof v.riverRotated==='boolean'
+export function emptyRiver(){
+  return {river:[],riverRiichi:null,riichi:false,tsumogiri:[]};
+}
+
+export function withRiverDefaults(v){
+  return v==null?null:{fourRivers:false,tsumogiri:[],otherRivers:Array.from({length:3},emptyRiver),
+    ...withWinDefaults(v)};
+}
+
+// Keep the original river on the hand so switching back to one river
+// restores it. Its 180° rotation determines which end of the table it owns.
+export function riverAt(v,seat){
+  if(seat===1||seat===3)return v.otherRivers[seat-1];
+  if(seat===0||seat===2)return seat===(v.riverRotated?2:0)?v:v.otherRivers[1];
+}
+
+function hsValidDiscards(v){
+  return hsTiles(v.river,riverLimit)
     &&(v.riverRiichi===null||(Number.isInteger(v.riverRiichi)&&v.riverRiichi>=0&&v.riverRiichi<v.river.length));
+}
+
+function hsValidRiver(v){
+  return (v.view==='flat'||v.view==='3d')&&hsValidDiscards(v)
+    &&typeof v.riverVisible==='boolean'&&typeof v.riverRotated==='boolean';
+}
+
+function hsValidMarks(v){
+  return Array.isArray(v.tsumogiri)&&v.tsumogiri.length<=v.river.length
+    &&Array.from(v.tsumogiri).every((n,i,a)=>Number.isInteger(n)&&n>=0&&n<v.river.length&&(!i||n>a[i-1]));
+}
+
+function hsValidTable(v){
+  return typeof v.fourRivers==='boolean'&&(!v.fourRivers||v.riverVisible)&&hsValidMarks(v)
+    &&Array.isArray(v.otherRivers)&&v.otherRivers.length===3
+    &&Array.from(v.otherRivers).every(r=>hsFields(r,hsSeat)&&typeof r.riichi==='boolean'
+      &&hsValidDiscards(r)&&hsValidMarks(r));
 }
 
 // Keep the draw's insertion point when switching back to a separate draw.
@@ -70,12 +104,13 @@ function hsFitRow(row,limit){
 
 // Enforce slot capacity while allowing partial hands and ambiguous shapes.
 export function validHand(v){
-  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsDisplay)||hsFields(v,hsCurrent))
+  return (hsFields(v,hsLegacy)||hsFields(v,hsRiver)||hsFields(v,hsDisplay)||hsFields(v,hsWin)||hsFields(v,hsCurrent))
     &&Array.isArray(v.melds)&&hsTiles(v.hand,handLimit(v.melds.length))
     &&hsCodes.includes(v.draw)
     &&(!Object.hasOwn(v,'river')||hsValidRiver(v))
     &&(!Object.hasOwn(v,'indicators')||hsValidDisplay(v))
     &&(!Object.hasOwn(v,'win')||hsValidWin(v))
+    &&(!Object.hasOwn(v,'fourRivers')||hsValidTable(v))
     &&typeof v.riichi==='boolean'&&hsBacks.includes(v.back)&&hsBackgrounds.includes(v.bg)
     &&Array.from(v.melds).every(m=>
       hsFields(m,['type','from','tiles'])&&hsTypes.includes(m.type)&&hsSources.includes(m.from)
@@ -98,23 +133,38 @@ export function handFragment(v){
   // none), and the discards in chronological order even when rotated.
   const flags=(v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0)
     |(v.separateDraw===false?8:0)|(v.indicatorWall?16:0);
-  out+=hsAlphabet[flags]+hsAlphabet[v.river.length]
-    +hsAlphabet[v.riverRiichi===null?0:v.riverRiichi+1]+v.river.map(tile).join('');
+  const discards=r=>hsAlphabet[r.river.length]+hsAlphabet[r.riverRiichi===null?0:r.riverRiichi+1]
+    +r.river.map(tile).join('');
+  out+=hsAlphabet[flags]+discards(v);
   if(!Object.hasOwn(v,'indicators'))return '#hand2='+out;
   // hand3 adds joined draw and wall flags, one-based draw position (0 for default),
   // then an explicit count so truncated indicator lists fail validation.
   out+=hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
     +hsAlphabet[v.indicators.length]+v.indicators.map(tile).join('');
-  if(!Object.hasOwn(v,'win')||(v.win==='normal'&&!v.uraVisible&&!v.ura.length))return '#hand3='+out;
+  const table=v.fourRivers||v.tsumogiri?.length||v.otherRivers?.some(r=>r.riichi||r.river.length);
+  if(!Object.hasOwn(v,'win')||(!table&&v.win==='normal'&&!v.uraVisible&&!v.ura.length))return '#hand3='+out;
   // hand4 stores the winning method, visibility and paired lower indicators.
   // Hidden indicators survive in local history even after leaving a win view.
   const winFlags=hsWins.indexOf(v.win)|(v.uraVisible?4:0);
-  return '#hand4='+out+hsAlphabet[winFlags]+hsAlphabet[v.ura.length]+v.ura.map(tile).join('');
+  out+=hsAlphabet[winFlags]+hsAlphabet[v.ura.length]+v.ura.map(tile).join('');
+  if(!table)return '#hand4='+out;
+  // hand5 adds the four-river toggle and the other three sticks. Each
+  // six-tile row uses one character as a bit mask for its dark discards.
+  function marks(r){
+    const masks=Array(Math.ceil(r.river.length/6)).fill(0);
+    for(const i of r.tsumogiri)masks[Math.floor(i/6)]|=1<<(i%6);
+    return masks.map(mask=>hsAlphabet[mask]).join('');
+  }
+  const tableFlags=v.otherRivers.reduce((f,r,i)=>f|(r.riichi?2<<i:0),Number(v.fourRivers));
+  out+=hsAlphabet[tableFlags]+marks(v);
+  for(const r of v.otherRivers)out+=discards(r)+marks(r);
+  return '#hand5='+out;
 }
 
 export function parseHandFragment(hash){
-  // The longest hand has four kans, 24 discards and five indicator pairs.
-  if(typeof hash!=='string'||!/^#hand[1234]=[A-Za-z0-9_-]{5,67}$/.test(hash))return null;
+  // Up to 67 hand4 characters, one flag, three more count/position
+  // pairs, 72 additional discards and 16 row masks.
+  if(typeof hash!=='string'||!/^#hand[12345]=[A-Za-z0-9_-]{5,162}$/.test(hash))return null;
   const version=Number(hash[5]),legacy=version===1;
   const data=Array.from(hash.slice(7),c=>hsAlphabet.indexOf(c));
   const [style,draw,oldDiscard,count,groups]=data;
@@ -126,6 +176,23 @@ export function parseHandFragment(hash){
     pos+=n;
     return tiles;
   }
+  function readDiscards(r){
+    if(pos+2>data.length)return false;
+    const length=data[pos++],riichi=data[pos++];
+    if(length>riverLimit||riichi>length||pos+length>data.length)return false;
+    r.riverRiichi=riichi===0?null:riichi-1;
+    r.river=take(length);
+    return true;
+  }
+  function readMarks(r){
+    r.tsumogiri=[];
+    for(let start=0;start<r.river.length;start+=6){
+      if(pos>=data.length)return false;
+      const mask=data[pos++];
+      for(let bit=0;bit<6;bit++)if(mask&(1<<bit))r.tsumogiri.push(start+bit);
+    }
+    return true;
+  }
   const v={hand:take(count),draw:hsCodes[draw],melds:[],riichi:!!(style%2),
     back:hsBacks[Math.floor(style/2)%5],bg:hsBackgrounds[Math.floor(style/10)]};
   for(let i=0;i<groups;i++){
@@ -135,14 +202,11 @@ export function parseHandFragment(hash){
   if(legacy){
     if(!hsFitRow(v,limit))return null;
   }else{
-    if(pos+3>data.length)return null;
-    const flags=data[pos++],length=data[pos++],riichi=data[pos++];
-    if(flags>(version>=3?31:7)||length>riverLimit||riichi>length)return null;
+    const flags=data[pos++];
+    if(flags>(version>=3?31:7)||!readDiscards(v))return null;
     v.view=flags&1?'3d':'flat';
     v.riverVisible=!!(flags&2);
     v.riverRotated=!!(flags&4);
-    v.riverRiichi=riichi===0?null:riichi-1;
-    v.river=take(length);
     if(version>=3){
       if(pos+2>data.length)return null;
       const index=data[pos++],count=data[pos++];
@@ -152,13 +216,25 @@ export function parseHandFragment(hash){
       v.drawIndex=index===0?null:index-1;
       v.indicators=take(count);
     }
-    if(version===4){
+    if(version>=4){
       if(pos+2>data.length)return null;
       const winFlags=data[pos++],length=data[pos++];
       if(winFlags>7||length>v.indicators.length)return null;
       v.win=hsWins[winFlags&3];
       v.uraVisible=!!(winFlags&4);
       v.ura=take(length);
+    }
+    if(version===5){
+      if(pos>=data.length)return null;
+      const tableFlags=data[pos++];
+      if(tableFlags>15||!readMarks(v))return null;
+      v.fourRivers=!!(tableFlags&1);
+      v.otherRivers=[];
+      for(let i=0;i<3;i++){
+        const r={riichi:!!(tableFlags&(2<<i))};
+        if(!readDiscards(r)||!readMarks(r))return null;
+        v.otherRivers.push(r);
+      }
     }
   }
   if(pos!==data.length)return null;

@@ -1,25 +1,33 @@
 import {isWinning} from './row.mjs';
+import {emptyRiver} from './state.mjs';
 
 // River indices always follow discard order. Only the layout reverses them.
 export function moveDiscard(v,from,to){
   const [tile]=v.river.splice(from,1);
   v.river.splice(to,0,tile);
-  const marked=v.riverRiichi;
-  if(marked===null)return;
-  if(marked===from)v.riverRiichi=to;
-  else if(from<marked&&marked<=to)v.riverRiichi--;
-  else if(to<=marked&&marked<from)v.riverRiichi++;
+  function moved(i){
+    if(i===from)return to;
+    if(from<i&&i<=to)return i-1;
+    if(to<=i&&i<from)return i+1;
+    return i;
+  }
+  if(v.riverRiichi!==null)v.riverRiichi=moved(v.riverRiichi);
+  if(v.tsumogiri)v.tsumogiri=v.tsumogiri.map(moved).sort((a,b)=>a-b);
 }
 
 export function removeDiscard(v,i){
   v.river.splice(i,1);
   if(v.riverRiichi===i)v.riverRiichi=null;
   else if(v.riverRiichi>i)v.riverRiichi--;
+  if(v.tsumogiri)v.tsumogiri=v.tsumogiri.filter(n=>n!==i).map(n=>n>i?n-1:n);
 }
 
 // Only share visible information. Local history retains hidden rows.
 export function visibleHand(v){
-  const hand=v.riverVisible?v:{...v,river:[],riverRiichi:null,riverRotated:false};
+  let hand=v.riverVisible?v:{...v,river:[],riverRiichi:null,riverRotated:false};
+  if(v.otherRivers&&!v.fourRivers){
+    hand={...hand,tsumogiri:v.riverVisible?v.tsumogiri:[],otherRivers:v.otherRivers.map(emptyRiver)};
+  }
   if(v.ura&&(!isWinning(v)||!v.uraVisible))return {...hand,uraVisible:false,ura:[]};
   return hand;
 }

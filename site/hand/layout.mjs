@@ -1,4 +1,4 @@
-import {handLimit,indicatorLimit} from './state.mjs';
+import {handLimit,indicatorLimit,riverAt,riverLimit} from './state.mjs';
 import {face,rowKeys,isSeparateDraw,isWinning} from './row.mjs';
 
 // Coordinates in the same 120 × 160 units as an upright tile SVG.
@@ -31,48 +31,63 @@ export function meldLayout(meld,back){
 // so rows advance by the face depth only. The next row covers that edge.
 const flatBounds={standing:160,depth:160,turned:120,edge:0,stick:42,gap:96};
 const solidBounds={standing:183,depth:145,turned:108.5,edge:39,stick:46,gap:84};
+const stickWidth=396;
 
-function riverLayout(model,slots,{depth,turned,edge}){
+function riverLayout(model,slots,{depth,turned,edge},seat){
   const codes=[...(model.river||[])];
-  // The palette can start a new row without a whole blank row on the mat.
-  if(slots&&(!codes.length||codes.length%6))codes.push(null);
+  // On the full table each river needs its own target even at a row break.
+  const table=seat!==undefined;
+  if(slots&&codes.length<riverLimit&&(table||!codes.length||codes.length%6))codes.push(null);
   if(!codes.length)return null;
+  const side=seat??(model.riverRotated?2:0);
+  const vertical=side%2===1;
+  // Start in the player's coordinates. Only distances along the screen's
+  // vertical axis are foreshortened, whichever way the tiles face.
+  const rowDepth=vertical?tileH:depth;
   let x=0,w=0;
   const boxes=codes.map((code,i)=>{
     if(i%6===0)x=0;
     const sideways=i===model.riverRiichi;
-    const faceDepth=sideways?turned:depth;
-    const box={x,y:(Math.floor(i/6)+1)*depth-faceDepth,w:sideways?tileH:tileW,
-      h:faceDepth+edge,angle:sideways?-1:0,code};
+    const h=sideways?(vertical?tileW:turned):rowDepth;
+    const width=vertical?(sideways?depth:turned):(sideways?tileH:tileW);
+    const angle=[0,-1,2,1][side]-(sideways?1:0);
+    const box={x,y:(Math.floor(i/6)+1)*rowDepth-h,w:width,h,angle:angle===-2?2:angle,code};
+    if(model.tsumogiri?.includes(i))box.tsumogiri=true;
     x+=box.w;
     w=Math.max(w,x);
     return box;
   });
   const top=Math.min(...boxes.map(b=>b.y));
-  const rows=Math.ceil(codes.length/6),h=rows*depth+edge-top;
+  const rows=Math.ceil(codes.length/6),h=rows*rowDepth-top;
   const hits=boxes.map((b,i)=>{
     b.y-=top;
-    // Turn the entire river, including the uneven margins of a short row.
-    // Each tile keeps its chronological index in either orientation.
-    if(model.riverRotated){
-      b.x=w-b.x-b.w;
-      b.y=h-b.y-b.h;
-      b.angle+=2;
-    }
-    const front=model.riverRotated?i<6:Math.floor(i/6)===rows-1;
+    if(side===1||side===2)b.x=w-b.x-b.w;
+    if(side===2||side===3)b.y=h-b.y-b.h;
+    if(vertical)[b.x,b.y,b.w,b.h]=[b.y,b.x,b.h,b.w];
+    // All four exposed near edges point toward the same camera.
+    b.h+=edge;
+    const front=[Math.floor(i/6)===rows-1,i%6===0,i<6,i%6===5||i===codes.length-1][side];
     const hit={x:b.x,y:b.y,w:b.w,h:front?b.h:b.h-edge};
+    if(table)hit.seat=seat;
     return b.code?{...hit,key:'r'+i}:{...hit,key:'river',empty:true};
   });
-  // A turned 3D river has the latest tiles behind the earliest ones.
   const pieces=boxes.filter(b=>b.code);
-  if(edge&&model.riverRotated)pieces.sort((a,b)=>a.y-b.y);
-  return {w,h,pieces,hits};
+  if(edge&&(table||side))pieces.sort((a,b)=>a.y-b.y);
+  return {w:vertical?h:w,h:(vertical?w:h)+edge,pieces,hits};
 }
 
 // The two replacement stacks are drawn from the left, top tile first.
 // Reveal the lower layer by spreading the stacks into two complete rows.
 // The compact paired view includes only the columns actually turned up.
 function indicatorLayout({back,indicators,indicatorWall,ura=[]},{depth,edge},slots,paired){
+  if(!indicatorWall&&!paired){
+    const width=indicators.length*tileW,labelWidth=208;
+    const w=Math.max(width,labelWidth),height=depth+edge;
+    const hits=indicators.map((_,i)=>({x:(w-width)/2+i*tileW,y:0,w:tileW,h:height,key:'i'+i}));
+    const pieces=hits.map(({x,y,w,h},i)=>({x,y,w,h,angle:0,code:indicators[i]}));
+    const indicatorLabel={x:(w-labelWidth)/2,y:height+14,w:labelWidth,h:46};
+    return {w,h:height+60,pieces,hits,labels:{indicatorLabel}};
+  }
   const kans=indicators.length-1;
   const scale=indicatorWall ? .75 : 1,w=tileW*scale,h=(depth+edge)*scale;
   const lift=paired?h+12:(edge||24)*scale;
@@ -99,6 +114,56 @@ function indicatorLayout({back,indicators,indicatorWall,ura=[]},{depth,edge},slo
     if(slots&&i===indicators.length)hits.push({...box,key:'indicators'});
   }
   return {w:labelSpace+(columns-first)*w,fullWidth:labelSpace+columns*w,h:h+lift,pieces,hits,labels};
+}
+
+function placeGroup(group,x,y){
+  for(const box of [...group.pieces,...group.hits,...Object.values(group.labels||{})]){
+    box.x+=x;
+    box.y+=y;
+  }
+}
+
+// Keep the four rivers around a common center, even when one player
+// has discarded fewer tiles. Sticks run along the inside of each river.
+function tableLayout(model,slots,bounds,indicators){
+  const seats=[0,1,2,3].map(seat=>riverAt(model,seat));
+  const rivers=seats.map((player,seat)=>riverLayout(player,slots,bounds,seat));
+  if(!indicators&&!rivers.some(Boolean)&&!seats.some(player=>player.riichi))return null;
+  const {stick,edge}=bounds;
+  const inset=26,thickness=42,length=edge?366:stickWidth;
+  const centerWidth=indicators?.fullWidth||indicators?.w||0;
+  const sideGap=Math.max((5*tileW+tileH)/2+inset,centerWidth/2+thickness+2*inset);
+  const endGap=Math.max(length/2+stick+2*inset,(indicators?.h||0)/2+stick+2*inset,
+    (rivers[1]?.h||0)/2+inset,(rivers[3]?.h||0)/2+inset);
+  const pieces=[],hits=[],labels=indicators?.labels||{};
+  if(indicators){
+    placeGroup(indicators,-indicators.w/2,-indicators.h/2);
+    pieces.push(...indicators.pieces);
+    hits.push(...indicators.hits);
+  }
+  for(const [seat,river] of rivers.entries()){
+    const side=seat%2===1,sign=seat<2?1:-1;
+    if(river){
+      const {w,h}=river;
+      const x=side?sign*(sideGap+w/2):0,y=side?0:sign*(endGap+h/2);
+      placeGroup(river,x-w/2,y-h/2);
+      pieces.push(...river.pieces);
+      hits.push(...river.hits);
+    }
+    if(seats[seat].riichi){
+      const w=side?thickness:stickWidth,h=side?length:stick;
+      const x=side?sign*(sideGap-inset-w/2):0,y=side?0:sign*(endGap-inset-h/2);
+      pieces.push({code:'stick',angle:side?1:0,x:x-w/2,y:y-h/2,w,h});
+    }
+  }
+  // Give the hand slightly more visual weight. A short river on one
+  // side must not shift the center line above the player's hand.
+  const boxes=[...pieces,...hits,...Object.values(labels)];
+  for(const b of boxes)for(const key of ['x','y','w','h'])b[key]*=7/8;
+  const half=Math.max(...boxes.map(b=>Math.abs(b.x+b.w/2)+b.w/2));
+  const top=Math.min(...boxes.map(b=>b.y)),bottom=Math.max(...boxes.map(b=>b.y+b.h));
+  for(const b of boxes){b.x+=half;b.y-=top}
+  return {w:half*2,h:bottom-top,pieces,hits,labels};
 }
 
 // Only the editor reserves empty positions. Preview and PNGs use the compact row.
@@ -148,33 +213,28 @@ export function diagram(model,{slots=false}={}){
     hits.push({key:'m'+index,x:cursor,y:-h,w,h});
     cursor+=w;
   }
-  // Single indicators sit to the right. The wall has its own row above.
+  // Outside the full table, single indicators sit to the right and the wall above.
   const handWidth=cursor;
   const paired=win&&model.uraVisible;
-  const rows=(model.indicatorWall||paired)&&model.indicators?.length
-    ?indicatorLayout(model,bounds,slots,paired):null;
+  const indicators=model.indicators?.length?indicatorLayout(model,bounds,slots,paired):null;
+  const table=model.riverVisible&&model.fourRivers&&tableLayout(model,slots,bounds,indicators);
+  const rows=!table&&(model.indicatorWall||paired)&&indicators;
   const wall=model.indicatorWall&&rows;
-  if(!rows&&model.indicators?.length){
-    const width=model.indicators.length*tileW;
-    const labelWidth=208;
+  if(!table&&!rows&&indicators){
     if(cursor)cursor+=70;
-    const mid=cursor+Math.max(width,labelWidth)/2;
-    labels.indicatorLabel={x:mid-labelWidth/2,y:14,w:labelWidth,h:46};
-    const h=depth+edge;
-    for(const [i,code] of model.indicators.entries()){
-      const box={x:mid-width/2+i*tileW,y:-h,w:tileW,h};
-      pieces.push({...box,code,angle:0});
-      hits.push({...box,key:'i'+i});
-    }
-    cursor+=Math.max(width,labelWidth);
+    placeGroup(indicators,cursor,-depth-edge);
+    pieces.push(...indicators.pieces);
+    hits.push(...indicators.hits);
+    Object.assign(labels,indicators.labels);
+    cursor+=indicators.w;
   }
   // Stack upward from the hand. A rotated river gets its stick on the far side.
-  const river=model.riverVisible&&riverLayout(model,slots,bounds);
-  const stickAbove=river&&model.river.length&&model.riverRotated;
+  const river=table||(model.riverVisible&&riverLayout(model,slots,bounds));
+  const singleStick=!table&&model.riichi;
+  const stickAbove=singleStick&&river&&model.river.length&&model.riverRotated;
   let top=Math.max(0,...hits.map(box=>-box.y));
   let mid=(handWidth||cursor)/2;
-  const stickWidth=396;
-  const side=Math.max(model.riichi?stickWidth/2:0,river?river.w/2:0);
+  const side=Math.max(singleStick?stickWidth/2:0,river?river.w/2:0);
   let left=Math.max(0,side-mid),width=left+Math.max(cursor,mid+side);
   if(wall){
     // Reserve the initial seven columns so the river and stick don't drift
@@ -190,17 +250,15 @@ export function diagram(model,{slots=false}={}){
     top+=stick+(top?26:0);
     pieces.push({code:'stick',angle:0,x:mid-stickWidth/2,y:-top,w:stickWidth,h:stick});
   }
-  if(model.riichi&&!stickAbove)addStick();
+  if(singleStick&&!stickAbove)addStick();
   if(river){
     top+=river.h+(top?bounds.gap:0);
-    for(const box of [...river.pieces,...river.hits]){
-      box.x+=mid-river.w/2;
-      box.y-=top;
-    }
+    placeGroup(river,mid-river.w/2,-top);
     pieces.push(...river.pieces);
     hits.push(...river.hits);
+    Object.assign(labels,river.labels);
   }
-  if(model.riichi&&stickAbove)addStick();
+  if(stickAbove)addStick();
   let bottom=Math.max(0,...Object.values(labels).map(b=>b.y+b.h));
   if(rows){
     let y;
@@ -215,10 +273,7 @@ export function diagram(model,{slots=false}={}){
       width+=rows.w+(width?70:0);
       y=bottom-rows.h;
     }
-    for(const box of [...rows.pieces,...rows.hits,...Object.values(rows.labels)]){
-      box.x+=width-left-rows.w;
-      box.y+=y;
-    }
+    placeGroup(rows,width-left-rows.w,y);
     pieces.push(...rows.pieces);
     hits.push(...rows.hits);
     Object.assign(labels,rows.labels);

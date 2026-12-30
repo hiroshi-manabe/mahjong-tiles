@@ -24,9 +24,9 @@ Turn on **Show dead wall** to place the indicators above the hand. The first ind
 
 For a riichi win, turn on **Show ura-dora** and use **Ura** to fill the lower row. Each dora indicator, including every kan indicator, has a matching ura slot. The riichi stick is a separate option. Compare a tsumo win with a closed kan using [just the indicators](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand4=BgoKBBCDNTPZabgMUUUUBAAACNaFCfB) or [the dead wall diagram](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand4=BgoKBBCDNTPZabgMUUUURAAACNaFCfB).
 
-Choose **Add river** and enter up to 24 discards in order, six per row. Select a discard and choose **Sideways** to mark a riichi declaration. **Rotate river 180°** turns the entire arrangement, including the sideways tile. Hiding the river keeps your discards in the browser and omits them from PNGs and links created with **Share**.
+Under **Rivers**, choose **One** or **Four**. Each player can have up to 24 discards in rows of six. In [this four-player example](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand5=KRoNABCDEFGLMNTOZaDJAeIgKVRcGZABNAAFEBJAfAShcLFiHSCJIchKIUjMDLCEKAgUHiSAjahMIJ), the player across from you has declared riichi. Choose a seat or tap **+** in its river to add tiles. **Enter discards** accepts a whole river in discard order.
 
-**Riichi stick** places a 1,000-point stick above the hand. With a rotated river, the stick moves above the discards.
+Select a discard and choose **Sideways** to mark a riichi declaration or **Tsumogiri** to darken a tile discarded immediately after drawing it. Each seat has its own **Riichi stick**. In **One**, rotating the river 180° moves the stick above it. Switching to **Four** places that river across from you if rotated, or in front of you if upright. Hidden rivers stay in your browser and are omitted from PNGs and links created with **Share**.
 
 Save a PNG with a transparent, felt or white background. Editor and image-only links encode the draw and the hidden tiles in closed kans. Use a PNG to keep that information private.
 
