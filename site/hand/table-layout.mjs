@@ -22,17 +22,28 @@ export function tablePoint(b,x,y,z){
 }
 
 function photoHit(tiles,key,seat,empty=false){
+  const across=key==='concealed'&&seat===2;
   const points=[];
   for(const b of tiles){
     for(const i of [-1,1])for(const j of [-1,1]){
       if(!b.standing)points.push(tablePoint(b,i*10,j*13.3,8));
-      else if(seat)points.push(tablePoint(b,i*10,14,j*7.7));
+      else if(across){
+        // Across the table the colored backs are visible down to the felt.
+        points.push(tablePoint(b,i*10.5,14,j*8),tablePoint(b,i*10.5,-14,j*8));
+      }else if(seat)points.push(tablePoint(b,i*10,14,j*7.7));
       else points.push(tablePoint(b,i*10,j*13.5,8));
     }
   }
-  const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
-  const x=Math.min(...xs),y=Math.min(...ys);
-  const hit={key,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};
+  const xs=points.map(p=>p.x),x=Math.min(...xs),w=Math.max(...xs)-x;
+  // Fit the target along the row so its lower edge follows the tile bases.
+  let slope=0;
+  if(across&&tiles.length>1){
+    const a=tablePoint(tiles[0],0,0,0),b=tablePoint(tiles.at(-1),0,0,0);
+    slope=(b.y-a.y)/(b.x-a.x);
+  }
+  const ys=points.map(p=>p.y-slope*(p.x-x-w/2)),y=Math.min(...ys);
+  const hit={key,x,y,w,h:Math.max(...ys)-y};
+  if(slope)hit.slope=slope;
   if(seat!=null)hit.seat=seat;
   if(empty)hit.empty=true;
   return hit;
@@ -147,14 +158,26 @@ export function tableDiagram(model){
   const extra=full?Math.min(4,live):0;
   const spacing=21.32;
   function wall(s,count,u,v,angle){
+    let lastTop;
     for(let i=0;i<count;i++){
       const d=Math.floor(i/2)*spacing;
-      tile(s,back,u+d*Math.cos(rad*angle),v+d*Math.sin(rad*angle),angle,'back',i%2);
+      const b=tile(s,back,u+d*Math.cos(rad*angle),v+d*Math.sin(rad*angle),angle,'back',i%2);
+      if(b.level)lastTop=b;
     }
+    return lastTop;
   }
   const across=Math.min(34,live-extra),left=Math.min(32,live-extra-across);
   const tight=rows[1]>2||rows[2]>2||rows[3]>2||paired;
-  wall(2,across,tight?-172:-196,rows[2]===4?-205:-184,tight?0:3.4);
+  const top=wall(2,across,tight?-172:-196,rows[2]===4?-205:-184,tight?0:3.4);
+  // With a fourth row of discards, the remaining double stacks can hide
+  // the lower right of the opposite hand. Leave the wall outside the target.
+  const hand=hits.find(h=>h.key==='concealed'&&h.seat===2);
+  if(rows[2]===4&&top&&hand){
+    const corner=tablePoint(top,10.5,-14,8);
+    const x=(corner.x-hand.x)/hand.w;
+    const y=(corner.y-hand.y-hand.slope*(corner.x-hand.x-hand.w/2))/hand.h;
+    if(x<1&&y<1)hand.cutout={x,y};
+  }
   wall(3,left,-145,rows[3]===4?-205:-192,0);
   if(live-extra-across-left>0)wall(0,live-extra-across-left,-133,-206,0);
 

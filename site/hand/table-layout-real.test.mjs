@@ -7,7 +7,10 @@ import {drawCount,photoWidth,photoHeight,projectTable,tableDiagram,tablePoint} f
 const seats=[0,1,2,3];
 const example='#hand7=KRoKBEFGLMNTOZaACBDyIAeIKVRcGZABNAAVAAJAfAShcLFiHAAIHchKIjMDLAAJAgUiSAjahMAABDkkkABAXWY';
 const quarters=b=>(Math.round(2*Math.atan2(b.s,b.c)/Math.PI)+4)%4;
-const contains=(b,p)=>p.x>=b.x&&p.y>=b.y&&p.x<=b.x+b.w&&p.y<=b.y+b.h;
+function contains(b,p){
+  const x=(p.x-b.x)/b.w,y=(p.y-b.y-(b.slope||0)*(p.x-b.x-b.w/2))/b.h;
+  return x>=0&&y>=0&&x<=1&&y<=1&&(!b.cutout||x<b.cutout.x||y<b.cutout.y);
+}
 function table(lengths=[0,0,0,0]){
   const v=withOpponentDefaults({view:'real',riverVisible:true,fourRivers:true,showOpponents:true,
     hand:Array(13).fill('2p'),draw:'1p',melds:[],back:'green',bg:'felt',riichi:false});
@@ -147,6 +150,30 @@ test('each player’s called tile faces the source, including the extra tile in 
       }
     }
   }
+});
+
+test('the opposite hand target covers each standing tile from its top to the base of its back',()=>{
+  for(let n=0;n<4;n++){
+    const v=table();
+    for(let i=0;i<n;i++)meldsAt(v,2).push(buildMeld('pon','right',(i+1)+'m'));
+    const {hits,pieces}=check(v);
+    const hit=hits.find(h=>h.key==='concealed'&&h.seat===2);
+    const tiles=pieces.filter(b=>b.standing&&quarters(b)===2);
+    assert.equal(tiles.length,handLimit(n));
+    for(const b of tiles){
+      assert.ok(contains(hit,tablePoint(b,0,14,6)));
+      assert.ok(contains(hit,tablePoint(b,0,-12,-8)));
+    }
+  }
+});
+
+test('the far wall only masks the part of the opposite hand it covers',()=>{
+  const {hits,pieces}=check(table([8,9,19,9]));
+  const hit=hits.find(h=>h.key==='concealed'&&h.seat===2);
+  const row=pieces.filter(b=>b.standing&&quarters(b)===2);
+  assert.ok(contains(hit,tablePoint(row.at(-1),0,-12,-8)));
+  assert.ok(contains(hit,tablePoint(row[0],0,0,-8)));
+  assert.ok(!contains(hit,tablePoint(row[0],0,-12,-8)));
 });
 
 test('partial hands retain separate draw, empty hand slots and four river targets',()=>{

@@ -284,6 +284,12 @@ function draw(canvas,layout,bg='transparent'){
 function place(btn,box,layout){
   for(const [prop,part,base] of [['left','x','w'],['top','y','h'],['width','w','w'],['height','h','h']])
     btn.style[prop]=box[part]*100/layout[base]+'%';
+  if(box.slope)btn.style.transform='skewY('+Math.atan(box.slope)+'rad)';
+  if(box.cutout){
+    const x=box.cutout.x*100+'%',y=box.cutout.y*100+'%';
+    // Leave room for the hover and keyboard outlines around the visible edges.
+    btn.style.clipPath='polygon(-20% -50%,120% -50%,120% '+y+','+x+' '+y+','+x+' 150%,-20% 150%)';
+  }
 }
 function meldCanvas(container,group,back){
   const {w,h,boxes}=meldLayout(group,back);
