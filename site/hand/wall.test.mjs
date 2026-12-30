@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildMeld,diagram} from './layout.mjs';
-import {withHandDefaults} from './state.mjs';
+import {withHandDefaults,withRiverDefaults} from './state.mjs';
 
 const base=withHandDefaults({hand:['2m','3m'],draw:'4m',melds:[],back:'yellow',bg:'transparent',riichi:false});
 const faces=['4p','5s','0p-dotted','1z','7z'];
@@ -18,6 +18,21 @@ test('the labeled display is the default and an empty wall occupies no space',()
     assert.deepEqual(diagram({...v,indicatorWall:false},{slots}),plain);
     const empty={...v,indicators:[]};
     assert.deepEqual(diagram({...empty,indicatorWall:true},{slots}),diagram(empty,{slots}));
+  }
+});
+
+test('all dead wall tiles match nearby melds or discards, including paired indicators',()=>{
+  for(const view of ['flat','3d'])for(const rivers of [0,1,4])for(const slots of [false,true]){
+    const v=withRiverDefaults({...base,view,riverVisible:!!rivers,fourRivers:rivers===4,river:['9s'],
+      melds:[buildMeld('pon','left','6z')],indicatorWall:true});
+    for(const paired of [false,true])for(let count=1;count<=5;count++){
+      const {pieces}=diagram({...v,win:paired?'ron':'normal',uraVisible:paired,
+        indicators:faces.slice(0,count),ura:paired?faces.slice(-count):[]},{slots});
+      const tile=pieces.find(b=>!b.angle&&b.code===(rivers?'9s':'6z'));
+      const wall=pieces.filter(isWall);
+      assert.equal(wall.length,14-(count-1));
+      for(const b of wall)assert.deepEqual([b.w,b.h],[tile.w,tile.h]);
+    }
   }
 });
 

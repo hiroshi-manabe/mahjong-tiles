@@ -90,8 +90,8 @@ function indicatorLayout({back,indicators,indicatorWall,ura=[]},{depth,edge},slo
     return {w,h:height+60,pieces,hits,labels:{indicatorLabel}};
   }
   const kans=indicators.length-1;
-  const scale=indicatorWall ? .75 : 1,w=tileW*scale,h=(depth+edge)*scale;
-  const lift=paired?h+12:(edge||24)*scale;
+  const w=tileW,h=depth+edge;
+  const lift=paired?h+12:(edge||24);
   const pieces=[],hits=[],labels={};
   const labelSpace=paired?128:0;
   if(paired){
