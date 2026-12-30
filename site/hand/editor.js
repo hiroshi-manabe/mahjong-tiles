@@ -12,7 +12,9 @@ const labels={
   toWin:['和了牌にする','Set as winning tile'],nextWin:['次の1枚が和了牌になります。','The next tile is the winning tile.'],
   movedToWin:['手牌の末尾を和了牌に移します。','The last tile becomes the winning tile.'],
   usedWin:['和了牌を含む','includes winning tile'],
-  flat:['平面','Flat'],'3d':['立体','3D'],river:['河','River'],
+  flat:['平面','Flat'],'3d':['立体','3D'],real:['写実','Realistic'],river:['河','River'],
+  realSample:['副露のある四家の作例を開く ↗','Open a table with calls ↗'],
+  tableDora:['表示牌は下家側に並びます。','Indicators appear on the right side of the table.'],
   riverMode:['河','Rivers'],none:['なし','None'],single:['一家','One'],four:['四家','Four'],
   riverSeat:['編集する河','River to edit'],self:['自家','You'],tsumogiri:['ツモ切り','Tsumogiri'],
   showOpponents:['他家の手牌を表示','Show opponents’ hands'],meldSeat:['副露・暗槓を編集する人','Player for melds'],
@@ -308,16 +310,29 @@ function riverDescriptions(v){
 }
 function paint(){
   const revision=++paintRevision;
-  const v=current(),output=diagram(v),layout=diagram(v,{slots:true});
+  const v=current(),real=v.view==='real';
+  if(!real)releasePhotoBuffer();
+  const output=real?tableDiagram(v):diagram(v),layout=real?output:diagram(v,{slots:true});
   const empty=!output.pieces.length;
-  $('mat').dataset.bg=v.bg;
+  $('mat').dataset.bg=real?'table':v.bg;
   $('frame').style.width=(v.fourRivers?100:Math.min(100,layout.w/18.4))+'%';
   $('hits').replaceChildren();
   const missing=v.view==='3d'?[...new Set(output.pieces.map(spriteKey))].filter(k=>!cache[k]):[];
+  if(real&&!cache.cloth)missing.push('cloth');
   function updateBoard(complete){
     for(const id of ['share','save','copy','preview'])$(id).disabled=empty||!complete;
     $('art').dataset.ready=String(complete);
     $('mat').setAttribute('aria-busy',String(!complete));
+    if(real){
+      if(!complete)return;
+      paintTable($('art'),output,cache,palette,t);
+      if(!viewOnly){
+        const board=$('board');
+        board.width=output.w;board.height=output.h;
+        board.getContext('2d').drawImage($('art'),0,0);
+      }
+      return;
+    }
     if(complete)draw($('art'),output,v.bg);
     if(!viewOnly)draw($('board'),layout);
   }
@@ -331,7 +346,7 @@ function paint(){
   const row=isSeparateDraw(v)?v:{hand:rowKeys(v).map(k=>tileAt(k))};
   $('art').setAttribute('aria-label',[isWinning(v)?t(v.win):'',handNotation(row),...v.melds.map(g=>t(g.type)+' '+g.tiles.join(' ')),
     v.indicators.length?t('indicators')+' '+handNotation({hand:v.indicators}):'',
-    output.uraLabel?t('ura')+' '+v.indicators.map((_,i)=>v.ura[i]||'–').join(' '):'',
+    output.uraLabel||output.paired?t('ura')+' '+v.indicators.map((_,i)=>v.ura[i]||'–').join(' '):'',
     v.indicators.length&&v.indicatorWall?rinshanStatus(v):'',
     ...riverDescriptions(v)].filter(Boolean).join(' · '));
   if(viewOnly)return;
@@ -467,7 +482,7 @@ function refreshSelection(){
   $('indicatorHelp').textContent=win&&!v.indicators.length&&!addingIndicator?t('uraStart'):
     editingUra?t(lower<0?'uraFull':'uraHelp'):
     v.indicatorWall&&v.indicators.length?rinshanStatus(v):
-    t(!addingIndicator?(v.fourRivers?'indicatorsCenter':'indicatorsOnly'):v.indicators.length===indicatorLimit?'indicatorFull':'indicatorHelp');
+    t(!addingIndicator?(v.view==='real'?'tableDora':v.fourRivers?'indicatorsCenter':'indicatorsOnly'):v.indicators.length===indicatorLimit?'indicatorFull':'indicatorHelp');
   $('indicatorClear').hidden=editingUra?!v.ura.length:!v.indicators.length||!(addingIndicator||onIndicator);
   tip($('indicatorClear'),t(editingUra?'uraClear':'indicatorClear'));
   refreshRivers(v,r);
@@ -557,6 +572,10 @@ function render(){
   for(const b of $('winMode').children)pressed(b,b.dataset.value===v.win);
   const mode=v.fourRivers?'four':v.riverVisible?'single':'none';
   $('workspace').classList.toggle('four',v.fourRivers);
+  $('workspace').classList.toggle('real',v.view==='real');
+  $('viewMode').querySelector('[data-value="real"]').hidden=!v.fourRivers;
+  $('bg').parentElement.hidden=v.view==='real';
+  $('realSample').hidden=v.view!=='real';
   for(const b of $('riverMode').children)pressed(b,b.dataset.value===mode);
   for(const b of $('backs').children)pressed(b,b.dataset.value===v.back);
   for(const b of $('bg').children)pressed(b,b.dataset.value===v.bg);
@@ -758,6 +777,7 @@ function chooseRiverMode(mode){
   change(v=>{
     v.riverVisible=mode!=='none';
     v.fourRivers=mode==='four';
+    if(!v.fourRivers&&v.view==='real')v.view='3d';
   },mode==='none'?'add':'river');
 }
 $('riverRotate').onclick=()=>change(v=>v.riverRotated=!v.riverRotated,which);
@@ -793,7 +813,7 @@ $('seatStick').onchange=()=>changeRiver(r=>r.riichi=$('seatStick').checked,which
 $('riichi').onclick=()=>change(v=>v.riichi=!v.riichi,which);
 $('separateDraw').onchange=()=>change(v=>v.separateDraw=$('separateDraw').checked,which);
 $('sort').onclick=()=>change(sortRow);
-$('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view,win:v.win,separateDraw:v.separateDraw,indicatorWall:v.indicatorWall}));
+$('clear').onclick=()=>change(v=>Object.assign(v,blank(),{back:v.back,bg:v.bg,view:v.view==='real'?'3d':v.view,win:v.win,separateDraw:v.separateDraw,indicatorWall:v.indicatorWall}));
 $('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
 function openNotation(river){
   const v=current(),limit=handLimit(v.melds.length),win=isWinning(v);
@@ -896,7 +916,8 @@ function localize(){
   segments($('examples'),['puzzle','open','riichi','ankan','kakan','daiminkan'],null,key=>{
     change(v=>applyExample(v,key));
   });
-  segments($('viewMode'),['flat','3d'],null,key=>change(v=>v.view=key,which));
+  segments($('viewMode'),['flat','3d','real'],null,key=>change(v=>v.view=key,which));
+  $('realSample').href='?lang='+lang+'#hand7=KRoKBEFGLMNTOZaACBDyIAeIKVRcGZABNAAVAAJAfAShcLFiHAAIHchKIjMDLAAJAgUiSAjahMAABDkkkABAXWY';
   segments($('riverMode'),['none','single','four'],null,chooseRiverMode);
   $('markCalled').title=t('calledHint');
   for(const id of ['riverSeats','meldSeats'])segments($(id),[0,1,2,3],null,seat=>{
@@ -940,8 +961,9 @@ async function init(){
   }
   if(viewOnly){
     // A shared image needs only its own faces or projected sprites.
-    if(incoming.view==='flat'){
-      const used=new Set(diagram(incoming).pieces.map(box=>box.code));
+    if(incoming.view!=='3d'){
+      const layout=incoming.view==='real'?tableDiagram(incoming):diagram(incoming);
+      const used=new Set(layout.pieces.map(box=>box.code));
       await Promise.all([...used].map(loadFlat));
     }
     paint();return;

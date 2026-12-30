@@ -38,7 +38,9 @@ async function projected(assets,dir,standalone){
   }
   files.push('stick-0','stick-1');
   if(!standalone)await mkdir(join(dir,'art3d'),{recursive:true});
-  assets.sprites={};
+  const cloth=await readFile(new URL('table/cloth.webp',import.meta.url));
+  assets.sprites={cloth:standalone?'data:image/webp;base64,'+cloth.toString('base64'):'table.webp'};
+  if(!standalone)await writeFile(join(dir,'table.webp'),cloth);
   await Promise.all(files.map(async key=>{
     const path='art3d/'+key+'.webp';
     const bytes=await readFile(new URL(path,import.meta.url));
@@ -62,7 +64,7 @@ export async function build({root,out,standalone=false}){
     }
   }
   await projected(assets,dir,standalone);
-  const [html,css,...scripts]=await Promise.all(['hand.html','hand.css','state.mjs','row.mjs','layout.mjs','calls.mjs','river.mjs','indicators.mjs','editor.js'].map(source));
+  const [html,css,...scripts]=await Promise.all(['hand.html','hand.css','state.mjs','row.mjs','layout.mjs','table-layout.mjs','table-paint.mjs','calls.mjs','river.mjs','indicators.mjs','editor.js'].map(source));
   const app=scripts.map(f=>f.replace(/^import .* from '\.\/.*\.mjs';$/gm,'').replace(/^export /gm,'')).join('\n');
   let page=wrap(html.replace('@@CSS@@',()=>css)
     .replace('@@DATA@@',()=>JSON.stringify(assets).replaceAll('<','\\u003c'))

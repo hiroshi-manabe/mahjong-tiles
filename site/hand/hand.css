@@ -230,6 +230,11 @@ h1{font-size:16px}
 #mat[data-bg=white] #hits button.empty{background:#eff5f1;border-color:#9fb9ae;color:#45695d}
 #mat[data-bg=white] #hits button.empty[aria-pressed=true]{background:#fff9ed;border-color:#c48a26;color:#ac7620}
 #hits.picking button:not([data-hit^=m]){cursor:copy}
+#realSample{display:inline-block;margin-top:12px;font-size:13px}
+#workspace #mat[data-bg=table]{padding:0;background:#061b19;overflow:hidden}
+#mat[data-bg=table]:before{display:none}
+html:not([data-view]) #mat[data-bg=table] #board{aspect-ratio:1.44}
+#viewMode button:has(+button[hidden]){border-top-right-radius:8px;border-bottom-right-radius:8px}
 #callStatus,#prompt,#indicatorTools{background:#eaf3eb;color:#184d40;border-radius:8px;font-size:13px;padding:9px 11px;margin-top:12px;font-weight:530}
 #tilePanel #indicatorTools{padding:6px 9px;min-height:40px;gap:3px 10px}
 #indicatorTools .bar{gap:14px}
@@ -296,6 +301,7 @@ h1{font-size:16px}
 .four #mat{padding:clamp(10px,1.5vw,21px)}
 @media(min-width:881px){
  #workspace.four{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(420px,1fr);grid-template-rows:auto 1fr;column-gap:clamp(14px,1.5vw,22px);align-items:start}
+ #workspace.four.real{grid-template-columns:minmax(0,1.6fr) minmax(420px,1fr)}
  .four #tableArea{grid-area:1/1/3/2;min-width:0;position:sticky;top:12px}
  .four #panels{grid-template-columns:100%;gap:12px;min-width:0}
  .four .panel{padding:15px}

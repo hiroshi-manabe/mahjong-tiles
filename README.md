@@ -16,11 +16,11 @@ See these tiles in [Tsukikage Mahjong](https://github.com/hiroshi-manabe/tsukika
 
 Build a hand in **Flat** or **3D**. Turn off **Separate draw** to close the gap without rearranging the tiles. **Sort** then includes the draw. Turn the option back on to return that tile to the right.
 
-Choose **Tsumo** or **Ron** to set the winning tile apart on the right and label it. In 3D, the hand lies face-up alongside the melds. **In play** restores the draw's previous position. [Try a ron win with two calls](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand4=AboHCBCDTPQbAWVXEkkkBAAABNCA).
+Choose **Tsumo** or **Ron** to set the winning tile apart on the right and label it. In **3D** and **Realistic**, the hand lies face-up alongside the melds. **In play** restores the draw's previous position. [Try a ron win with two calls](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand4=AboHCBCDTPQbAWVXEkkkBAAABNCA).
 
 Choose **Dora indicators** above the tile palette and select up to five tiles in reveal order. The [default view](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN) shows the four of circles as the indicator beside the hand, with the five of circles sorted into the hand.
 
-Turn on **Show dead wall** to place the indicators above the hand. The first indicator starts in the third stack from the left. Each additional indicator reveals the next tile to the right and removes one rinshan tile from the left. Compare the dead wall [before a kan](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN) and [after one kan](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY). **Tile backs** sets the color for the dead wall and closed kans.
+In **Flat** and **3D**, turn on **Show dead wall** to place the indicators above the hand. The first indicator starts in the third stack from the left. Each additional indicator reveals the next tile to the right and removes one rinshan tile from the left. Compare the dead wall [before a kan](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN) and [after one kan](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY). **Tile backs** sets the color for the dead wall and closed kans.
 
 For a riichi win, turn on **Show ura-dora** and use **Ura** to fill the lower row. Each dora indicator, including every kan indicator, has a matching ura slot. The riichi stick is a separate option. Compare a tsumo win with a closed kan using [just the indicators](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand4=BgoKBBCDNTPZabgMUUUUBAAACNaFCfB) or [the dead wall diagram](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand4=BgoKBBCDNTPZabgMUUUURAAACNaFCfB).
 
@@ -30,7 +30,9 @@ Try [a table with a red dragon pon on the right and a bamboo chi on the left](ht
 
 Select a discard and choose **Sideways** to mark a riichi declaration, **Tsumogiri** to darken a tile discarded immediately after drawing it, or **Called** to add diagonal lines. These marks are independent of the melds. Each seat has its own **Riichi stick**. In **One**, rotating the river 180° moves the stick above it. Switching to **Four** places that river across from you if rotated, or in front of you if upright. Hidden rivers and hidden opponents’ melds stay in your browser and are omitted from PNGs and links created with **Share**.
 
-Save a PNG with a transparent, felt or white background. Editor and image-only links encode the draw and the hidden tiles in closed kans. Use a PNG to keep that information private.
+With **Rivers** set to **Four**, choose **Realistic** to see the whole table from a fixed 41° angle. In [this example with three calls and a riichi declaration](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=en#hand7=KRoKBEFGLMNTOZaACBDyIAeIKVRcGZABNAAVAAJAfAShcLFiHAAIHchKIjMDLAAJAgUiSAjahMAABDkkkABAXWY), the dora indicator is the four of circles in the wall on the right. **Save PNG** captures the felt table at 2880 × 2000 pixels. Switching to **One** or **None** returns you to **3D**.
+
+In **Flat** and **3D**, you can save a PNG with a transparent, felt or white background. Editor and image-only links encode the draw and the hidden tiles in closed kans. Use a PNG to keep that information private.
 
 ## Mahjong scenes
 

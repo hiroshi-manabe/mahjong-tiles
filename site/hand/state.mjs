@@ -73,7 +73,8 @@ function hsValidDiscards(v){
 }
 
 function hsValidRiver(v){
-  return (v.view==='flat'||v.view==='3d')&&hsValidDiscards(v)
+  const real=v.view==='real'&&v.riverVisible===true&&v.fourRivers===true;
+  return (v.view==='flat'||v.view==='3d'||real)&&hsValidDiscards(v)
     &&typeof v.riverVisible==='boolean'&&typeof v.riverRotated==='boolean';
 }
 
@@ -144,6 +145,10 @@ export function validHand(v){
 
 export function handFragment(v){
   if(!validHand(v))return null;
+  // A hand5 table switched to the realistic view needs the three hand6
+  // meld lists, even when all opponents' concealed tiles are hidden.
+  const real=v.view==='real';
+  if(real&&!v.opponentMelds)v=withOpponentDefaults(v);
   // All link formats reserve the third character for the former standalone
   // declaration tile. Leave it empty so the remaining offsets stay stable.
   const style=10*hsBackgrounds.indexOf(v.bg)+2*hsBacks.indexOf(v.back)+Number(v.riichi);
@@ -155,7 +160,7 @@ export function handFragment(v){
   if(!Object.hasOwn(v,'river'))return '#hand1='+out;
   // hand2 appends flags, discard count, one-based riichi position (0 for
   // none), and the discards in chronological order even when rotated.
-  const flags=(v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0)
+  const flags=(real?32:v.view==='3d'?1:0)|(v.riverVisible?2:0)|(v.riverRotated?4:0)
     |(v.separateDraw===false?8:0)|(v.indicatorWall?16:0);
   const discards=r=>hsAlphabet[r.river.length]+hsAlphabet[r.riverRiichi===null?0:r.riverRiichi+1]
     +r.river.map(tile).join('');
@@ -166,7 +171,7 @@ export function handFragment(v){
   out+=hsAlphabet[v.drawIndex===null?0:v.drawIndex+1]
     +hsAlphabet[v.indicators.length]+v.indicators.map(tile).join('');
   const called=v.called?.length||v.otherRivers?.some(r=>r.called?.length);
-  const extended=v.opponentMelds&&(v.showOpponents!==hsDefaultOpponents(v)
+  const extended=real||v.opponentMelds&&(v.showOpponents!==hsDefaultOpponents(v)
     ||v.opponentMelds.some(groups=>groups.length)||called);
   const table=extended||v.fourRivers||v.tsumogiri?.length||v.otherRivers?.some(r=>r.riichi||r.river.length);
   if(!Object.hasOwn(v,'win')||(!table&&v.win==='normal'&&!v.uraVisible&&!v.ura.length))return '#hand3='+out;
@@ -191,13 +196,13 @@ export function handFragment(v){
   if(!extended)return '#hand5='+out;
   for(const groups of v.opponentMelds)out+=hsAlphabet[groups.length]+groups.map(meld).join('');
   if(called)for(const r of [v,...v.otherRivers])out+=marks(r,'called');
-  return '#hand6='+out;
+  return (real?'#hand7=':'#hand6=')+out;
 }
 
 export function parseHandFragment(hash){
   // 162 hand5 characters plus three counts, twelve five-character
   // kans and sixteen six-bit masks for called discards.
-  if(typeof hash!=='string'||!/^#hand[1-6]=[A-Za-z0-9_-]{5,241}$/.test(hash))return null;
+  if(typeof hash!=='string'||!/^#hand[1-7]=[A-Za-z0-9_-]{5,241}$/.test(hash))return null;
   const version=Number(hash[5]),legacy=version===1;
   const data=Array.from(hash.slice(7),c=>hsAlphabet.indexOf(c));
   const [style,draw,oldDiscard,count,groups]=data;
@@ -243,8 +248,11 @@ export function parseHandFragment(hash){
     if(!hsFitRow(v,limit))return null;
   }else{
     const flags=data[pos++];
-    if(flags>(version>=3?31:7)||!readDiscards(v))return null;
-    v.view=flags&1?'3d':'flat';
+    // hand7 uses the last display bit for the realistic view. It cannot
+    // also select the diagram's 3D view, and older links reserve this bit.
+    if(version===7?(flags&33)!==32:flags>(version>=3?31:7))return null;
+    if(!readDiscards(v))return null;
+    v.view=flags&32?'real':flags&1?'3d':'flat';
     v.riverVisible=!!(flags&2);
     v.riverRotated=!!(flags&4);
     if(version>=3){
@@ -275,7 +283,7 @@ export function parseHandFragment(hash){
         if(!readDiscards(r)||!readMarks(r))return null;
         v.otherRivers.push(r);
       }
-      if(version===6){
+      if(version>=6){
         v.showOpponents=!!(tableFlags&16);
         v.opponentMelds=[];
         for(let i=0;i<3;i++){

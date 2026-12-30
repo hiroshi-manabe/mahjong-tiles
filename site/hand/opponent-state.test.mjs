@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {handFragment,parseHandFragment,withOpponentDefaults,riverAt,meldsAt} from './state.mjs';
+import {handFragment,parseHandFragment,withOpponentDefaults,riverAt,meldsAt,validHand} from './state.mjs';
 import {moveDiscard,removeDiscard,visibleHand} from './river.mjs';
 
 const legacy='#hand5=KRoNABCDEFGLMNTOZaDJAeIgKVRcGZABNAAFEBJAfAShcLFiHSCJIchKIUjMDLCEKAgUHiSAjahMIJ';
@@ -82,7 +82,36 @@ test('called marks can coexist with sideways and dark tiles and follow reorderin
   assert.deepEqual(parseHandFragment(handFragment(v)),v);
 });
 
-test('hand6 supports 16 kans, 96 called discards and five paired indicators',()=>{
+test('switching between 3D and realistic keeps the four-player diagram and its original link intact',()=>{
+  const original='#hand6=KRoKBEFGLMNTOZaACBDTIAeIKVRcGZABNAAVAAJAfAShcLFiHAAIHchKIjMDLAAJAgUiSAjahMAABDkkkABAXWY';
+  for(const hash of [legacy,original]){
+    const previous=parseHandFragment(hash);
+    const v={...previous,view:'real'};
+    const link=handFragment(v);
+    assert.match(link,/^#hand7=/);
+    const restored=parseHandFragment(link);
+    assert.deepEqual(restored,withOpponentDefaults(v));
+    assert.equal(handFragment(visibleHand(restored)),link);
+    assert.equal(handFragment({...restored,view:'3d'}),hash);
+  }
+});
+
+test('realistic links require four visible rivers and a single unambiguous view flag',()=>{
+  const v={...newTable(),view:'real'};
+  for(const fields of [{fourRivers:false},{riverVisible:false},{fourRivers:false,riverVisible:false}]){
+    const invalid={...v,...fields};
+    assert.equal(validHand(invalid),false);
+    assert.equal(handFragment(invalid),null);
+  }
+  const link='#hand7=KooAAiAAAAAARAAAAAAAAA';
+  assert.equal(handFragment(parseHandFragment(link)),link);
+  for(const bad of [link.replace('hand7','hand6'),link.replace('i','C'),link.replace('i','j'),
+    link.replace('i','g'),link.replace('R','Q')]){
+    assert.equal(parseHandFragment(bad),null);
+  }
+});
+
+test('hand6 and hand7 support 16 kans, 96 called discards and five paired indicators',()=>{
   const v={...newTable(),win:'ron',uraVisible:true,
     indicators:Array(5).fill('2m'),ura:Array(5).fill('3m')};
   for(let seat=0;seat<4;seat++){
@@ -91,11 +120,14 @@ test('hand6 supports 16 kans, 96 called discards and five paired indicators',()=
     r.river=Array(24).fill('0s-dotted');
     r.called=Array.from(r.river,(_,i)=>i);
   }
-  const hash=handFragment(v);
-  assert.equal(hash.length,7+241);
-  assert.deepEqual(parseHandFragment(hash),v);
-  for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
-  assert.equal(parseHandFragment(hash+'A'),null);
+  for(const view of ['flat','real']){
+    const model={...v,view};
+    const hash=handFragment(model);
+    assert.equal(hash.length,7+241);
+    assert.deepEqual(parseHandFragment(hash),model);
+    for(let i=0;i<hash.length;i++)assert.equal(parseHandFragment(hash.slice(0,i)),null);
+    assert.equal(parseHandFragment(hash+'A'),null);
+  }
 });
 
 test('invalid seat counts, melds and called indices cannot create links',()=>{

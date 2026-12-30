@@ -16,11 +16,11 @@
 
 手牌や副露を **平面** と **立体** で表示できます。**「ツモ牌を離す」** をオフにすると、並び順を保ったまま隙間が詰まり、**「理牌」** でツモ牌も一緒に並べ替えられます。オンに戻すと、元のツモ牌が右端に戻ります。
 
-**「ツモ和了」** または **「ロン和了」** を選ぶと、和了牌が手牌の右端に離れて表示され、「ツモ」「ロン」の印が付きます。立体では手牌も倒した状態になります。**「通常」** に戻すと、元のツモ牌の位置に戻ります。[副露のあるロン和了の例](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=AboHCBCDTPQbAWVXEkkkBAAABNCA)
+**「ツモ和了」** または **「ロン和了」** を選ぶと、和了牌が手牌の右端に離れて表示され、「ツモ」「ロン」の印が付きます。「立体」と「写実」では手牌も倒した状態になります。**「通常」** に戻すと、元のツモ牌の位置に戻ります。[副露のあるロン和了の例](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=AboHCBCDTPQbAWVXEkkkBAAABNCA)
 
 牌の選択欄で **「ドラ表示牌」** を選び、めくった順に5枚まで追加できます。[初期表示の例](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZPMLeIgKVRcGZMDSJBN)では、手牌の右にドラ表示牌の四筒があり、ツモった五筒が手牌の中に並んでいます。
 
-**「王牌を表示」** をオンにすると、手牌の上に王牌が現れ、左から3列目がドラ表示牌になります。槓ドラ表示牌を追加するたびに右隣の牌がめくれ、左端の嶺上牌が1枚ずつ減ります。[槓の前](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN)と[1回槓した後](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY)を見比べられます。**「牌の背色」** は王牌と暗槓に共通です。
+「平面」と「立体」では **「王牌を表示」** をオンにすると、手牌の上に王牌が現れ、左から3列目がドラ表示牌になります。槓ドラ表示牌を追加するたびに右隣の牌がめくれ、左端の嶺上牌が1枚ずつ減ります。[槓の前](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJBN)と[1回槓した後](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand3=BOoNABCDFGHMNVWZZZfMLeIgKVRcGZMDSJCNY)を見比べられます。**「牌の背色」** は王牌と暗槓に共通です。
 
 リーチ和了の図では **「裏ドラを表示」** をオンにし、**「裏ドラ」** で下段の表示牌を選びます。槓ドラの下には槓裏の表示牌が入ります。リーチ棒の表示とは独立しています。暗槓のあるツモ和了を[表示牌だけの図](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=BgoKBBCDNTPZabgMUUUUBAAACNaFCfB)と[王牌付きの図](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand4=BgoKBBCDNTPZabgMUUUURAAACNaFCfB)で見比べられます。
 
@@ -30,7 +30,9 @@
 
 捨て牌を選んで **「横向き」** を押すとリーチ宣言牌になり、**「ツモ切り」** を押すと牌が暗くなります。**「鳴かれた牌」** で斜線を付けられます。河の印は面子の編集とは独立しています。**「リーチ棒」** は各家ごとに表示できます。「一家」で河を180°回転すると、リーチ棒も河の上に移ります。「四家」に切り替えると、回転した河は対面に、回転していない河は自家に置かれます。非表示にした河とそれに伴って隠れた他家の面子はブラウザーに残り、保存するPNGと「共有」で作るリンクからは除かれます。
 
-画像は背景を透明・緑の卓・白から選んでPNGで保存できます。編集用リンクと画像表示用リンクには、手牌に混ぜたツモ牌や暗槓の伏せ牌の情報も含まれます。どの牌かを隠したいときはPNGをお使いください。
+**「河」** を **「四家」** にすると、**「写実」** を選んで俯角41°の固定視点から卓全体を見渡せます。[三家が副露し、対面がリーチした作例](https://hiroshi-manabe.github.io/mahjong-tiles/hand/?lang=ja#hand7=KRoKBEFGLMNTOZaACBDyIAeIKVRcGZABNAAVAAJAfAShcLFiHAAIHchKIjMDLAAJAgUiSAjahMAABDkkkABAXWY)では、下家側の山にドラ表示牌の四筒が見えます。緑の卓全体を2880 × 2000ピクセルのPNGで保存できます。「一家」か「なし」に切り替えると「立体」に戻ります。
+
+「平面」と「立体」では、背景を透明・緑の卓・白から選んでPNGで保存できます。編集用リンクと画像表示用リンクには、手牌に混ぜたツモ牌や暗槓の伏せ牌の情報も含まれます。どの牌かを隠したいときはPNGをお使いください。
 
 ## 麻雀の画像素材
 
